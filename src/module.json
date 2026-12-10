@@ -26,8 +26,8 @@
                 "type": "system",
                 "manifest": "https://raw.githubusercontent.com/the-metalworks/cosmere-rpg/main/src/system.json",
                 "compatibility": {
-                    "minimum": "2.0.5",
-                    "verified": "2.0.5"
+                    "minimum": "3.0.0",
+                    "verified": "3.1.2"
                 }
             }
         ]

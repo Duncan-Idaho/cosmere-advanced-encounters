@@ -55,6 +55,8 @@ npm run build      # le module, dans build/
 npm run lint
 npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
 npm run audit:movement -- <données>…   # actions à relire (voir README) ; à la main, quand le contenu change
+npm run test:e2e   # banc en jeu (tests/e2e/ : Playwright et lot Quench), sur le poste seulement, hors CI
+MANIFEST_URL=… npm run test:release   # installation d'une pré-release par l'URL de son manifeste
 ```
 
 - Rollup, TypeScript ; entrée `src/index.ts` ; `src/module.json`, gabarits et `lang/` copiés dans `build/`.
@@ -62,7 +64,10 @@ npm run audit:movement -- <données>…   # actions à relire (voir README) ; à
   `pwsh -File <atelier>/scripts/instance.ps1 lancer -Nom cae -Module <ce clone>\build` (le module lié remplace la
   référence amont du même identifiant). Le module Quench doit être actif dans l'instance.
 - **Jamais** `npm run link` (`scripts/link-foundry.js`) : il vise les données Foundry de l'humain.
-- Système cible : **Cosmere RPG 3** (décision de l'humain du 2026-12-10). La 2.x n'est pas visée.
+- Banc `tests/e2e/` : instance neuve à chaque lancement (`cae-e2e-<empreinte du dossier>`), modules de règles
+  téléchargés depuis la source, arrêt par pid. Avant une pré-release, tout rejouer sur `main` à jour.
+- Système cible : **Cosmere RPG 3** (décision de l'humain du 2026-12-10), déclaré `minimum` 3.0.0 dans
+  `module.json` ; la 2.x n'est plus déclarée ni essayée.
 
 ## Méthode d'essai
 

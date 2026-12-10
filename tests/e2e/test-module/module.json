@@ -1,0 +1,7 @@
+{
+    "id": "cae-e2e-fixtures",
+    "title": "Cosmere Advanced Encounters : actions d'essai (banc Playwright, jamais publié)",
+    "version": "0.0.0",
+    "compatibility": { "minimum": "13", "verified": "13" },
+    "esmodules": ["index.js"]
+}
