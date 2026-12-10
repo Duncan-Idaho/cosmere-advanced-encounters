@@ -54,6 +54,7 @@ npm ci             # lance aussi le build (postinstall)
 npm run build      # le module, dans build/
 npm run lint
 npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
+npm run audit:movement -- <données>…   # actions à relire (voir README) ; à la main, quand le contenu change
 ```
 
 - Rollup, TypeScript ; entrée `src/index.ts` ; `src/module.json`, gabarits et `lang/` copiés dans `build/`.
