@@ -36,8 +36,9 @@
 >   group `feet`, read in the item description); `{ compute(ctx) }` returning feet, or `null` to ask the player.
 >   `ctx.options.consumeResponse` carries the resource spent, when the system gives one.
 > - `mode`: `'walk' | 'fly' | 'swim'`; defaults to the token's movement mode.
-> - `ask`: variable amount, the player is asked (prefilled by `distance`). Until the prompt exists, the prefilled
->   amount is used, and nothing when there is none.
+> - `ask`: variable amount. The player who used the action gets a prompt, in squares, prefilled by `distance` when it
+>   can be computed. The action is counted at once; the movement is added when the player confirms. “None” or closing the
+>   prompt adds nothing.
 > - `texts`: SHA-256 hashes (hex, a prefix is enough) of the action's lowercased plain-text description. With several
 >   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
 > - A module's registration replaces the built-in entry for that id.

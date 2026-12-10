@@ -7,19 +7,20 @@
 // L'API est posée sur le module à `init` ; le hook est émis à `ready`, une fois tous les modules chargés.
 import { MODULE_ID } from '../constants';
 import { BUILTIN_MOVEMENTS } from './builtin-list';
-import { defaultAsker, MovementAsker, MovementEntries, MovementRegistry } from './engine';
+import { MovementAsker, MovementEntries, MovementRegistry } from './engine';
+import { popupAsker } from './popup';
 
 export const REGISTER_MOVEMENT_HOOK = `${MODULE_ID}.registerMovement`;
 
 export const movementRegistry = new MovementRegistry(BUILTIN_MOVEMENTS);
 
-let asker: MovementAsker = defaultAsker;
-/** Demande au joueur un montant variable (popup : autre tâche) ; remplaçable pour les essais. */
+let asker: MovementAsker = popupAsker;
+/** Demande au joueur un montant variable (popup) ; remplaçable pour les essais. */
 export function getMovementAsker(): MovementAsker {
     return asker;
 }
 export function setMovementAsker(nouveau: MovementAsker | undefined): void {
-    asker = nouveau ?? defaultAsker;
+    asker = nouveau ?? popupAsker;
 }
 
 export interface MovementApi {

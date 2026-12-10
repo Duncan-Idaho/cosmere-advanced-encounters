@@ -77,6 +77,13 @@
             "blink": "teleportation"
         },
         "prompts":{
+            "movement":{
+                "title": "{item}: movement",
+                "distance": "Distance ({mode}, in squares)",
+                "hint": "1 square = {feet} feet",
+                "add": "Add movement",
+                "none": "None"
+            },
             "bossTurnSpeedSelect":{
                 "title": "Boss speed",
                 "content": "Which boss turn is this action being taken from?",

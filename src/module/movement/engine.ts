@@ -48,7 +48,7 @@ export interface MovementQuestion {
 }
 export type MovementAsker = (question: MovementQuestion) => number | null | Promise<number | null>;
 
-/** Demande par défaut, tant que la popup n'existe pas : garde le montant prérempli, sinon rien. */
+/** Sans moyen de demander (essais) : garde le montant prérempli, sinon rien. En jeu : `popupAsker`. */
 export const defaultAsker: MovementAsker = ({ feet }) => feet;
 
 const PREFIXE_EMPREINTE = 'cosmere-advanced-encounters/movement:';
@@ -188,27 +188,70 @@ export interface MovementResult {
     feet: number;
 }
 
-/** Déplacement que l'action ajoute ; `undefined` : rien (action inconnue, ou aucun montant). */
-export async function movementFor(registry: MovementRegistry, ctx: MovementContext, asker: MovementAsker = defaultAsker): Promise<MovementResult | undefined> {
+/** Ce que l'action va ajouter, avant toute demande au joueur. */
+export interface MovementPlan {
+    entry: MovementEntry;
+    mode: BudgetMode;
+    /** Montant calculé (prérempli s'il faut demander) ; `null` : inconnu. */
+    feet: number | null;
+    ask: boolean;
+}
+
+export function planMovement(registry: MovementRegistry, ctx: MovementContext): MovementPlan | undefined {
     const entry = registry.entryFor(ctx.item);
     if (!entry) return undefined;
     const mode = movementMode(entry, ctx);
-    let feet = resolveDistance(entry.distance, ctx, mode);
-    if (entry.ask || feet === null) feet = nombreValide(await asker({ ctx, entry, mode, feet }));
+    const feet = resolveDistance(entry.distance, ctx, mode);
+    return { entry, mode, feet, ask: entry.ask === true || feet === null };
+}
+
+async function completePlan(plan: MovementPlan, ctx: MovementContext, asker: MovementAsker): Promise<MovementResult | undefined> {
+    const { entry, mode } = plan;
+    const feet = plan.ask ? nombreValide(await asker({ ctx, entry, mode, feet: plan.feet })) : plan.feet;
     if (!feet) return undefined;
     return { mode, feet };
 }
 
+/** Déplacement que l'action ajoute ; `undefined` : rien (action inconnue, ou aucun montant). */
+export async function movementFor(registry: MovementRegistry, ctx: MovementContext, asker: MovementAsker = defaultAsker): Promise<MovementResult | undefined> {
+    const plan = planMovement(registry, ctx);
+    return plan && completePlan(plan, ctx, asker);
+}
+
+/** Le drapeau est relu au moment d'écrire : il a pu changer pendant que le joueur répondait. */
+async function addToCombatant(ctx: MovementContext, flagScope: string, resultat: MovementResult): Promise<void> {
+    const budget = addToBudget(ctx.combatant.getFlag(flagScope, 'remainingMovementFromLastAction'), resultat.mode, resultat.feet);
+    await ctx.combatant.setFlag(flagScope, 'remainingMovementFromLastAction', budget);
+}
+
+export interface StartedMovement {
+    /** Le joueur doit répondre : l'appelant n'attend pas `done` (le décompte de l'action ne doit pas tarder). */
+    asked: boolean;
+    done: Promise<MovementResult | undefined>;
+}
+
 /** Ajoute au budget `remainingMovementFromLastAction` du combattant le déplacement donné par l'action. */
+export function startMovement(
+    registry: MovementRegistry,
+    ctx: MovementContext,
+    flagScope: string,
+    asker: MovementAsker = defaultAsker,
+): StartedMovement {
+    const plan = planMovement(registry, ctx);
+    if (!plan) return { asked: false, done: Promise.resolve(undefined) };
+    const done = completePlan(plan, ctx, asker).then(async (resultat) => {
+        if (resultat) await addToCombatant(ctx, flagScope, resultat);
+        return resultat;
+    });
+    return { asked: plan.ask, done };
+}
+
+/** Comme `startMovement`, en attendant la fin. */
 export async function applyMovement(
     registry: MovementRegistry,
     ctx: MovementContext,
     flagScope: string,
     asker: MovementAsker = defaultAsker,
 ): Promise<MovementResult | undefined> {
-    const resultat = await movementFor(registry, ctx, asker);
-    if (!resultat) return undefined;
-    const budget = addToBudget(ctx.combatant.getFlag(flagScope, 'remainingMovementFromLastAction'), resultat.mode, resultat.feet);
-    await ctx.combatant.setFlag(flagScope, 'remainingMovementFromLastAction', budget);
-    return resultat;
+    return startMovement(registry, ctx, flagScope, asker).done;
 }

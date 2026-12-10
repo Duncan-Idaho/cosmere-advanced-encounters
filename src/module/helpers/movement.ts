@@ -2,7 +2,7 @@ import { CosmereActor, CosmereItem } from "@src/declarations/cosmere-rpg/documen
 import { MovementType } from "@src/declarations/cosmere-rpg/types/cosmere";
 import { AdvancedCosmereCombatant } from "../documents/combatant";
 import { MODULE_ID } from "../constants";
-import { applyMovement } from "../movement/engine";
+import { startMovement } from "../movement/engine";
 import { getMovementAsker, movementRegistry } from "../movement";
 
 export interface QueuedMoveData {
@@ -13,18 +13,28 @@ export interface QueuedMoveData {
 /**
  * Ajoute au budget du combattant le déplacement donné par l'action, seulement si elle figure dans le registre des
  * modules ou dans la liste intégrée (voir `../movement`). Une action absente n'ajoute rien.
+ * Montant à demander : la popup s'ouvre chez ce client (celui qui a utilisé l'action) et la fonction rend la main sans
+ * attendre la réponse, pour que l'action soit décomptée tout de suite.
  */
 export async function applyMovementFromItem(combatant: AdvancedCosmereCombatant, item: CosmereItem, options: CosmereItem.UseOptions = {}){
     //TODO: Reset movement if this item isn't a move item, unless the actor has the mobile feature or equivalent
-    const result = await applyMovement(
+    const movement = startMovement(
         movementRegistry,
         { actor: combatant.actor, item, combatant, options },
         MODULE_ID,
         getMovementAsker(),
     );
-    if(result){
-        console.log(`${MODULE_ID}: ${item.name} adds ${result.feet} feet of ${result.mode} movement`);
+    const done = movement.done.then((result) => {
+        if(result){
+            console.log(`${MODULE_ID}: ${item.name} adds ${result.feet} feet of ${result.mode} movement`);
+        }
+    });
+    if(movement.asked){
+        // Combat terminé ou combattant retiré pendant la popup : rien à ajouter.
+        done.catch((error) => console.warn(`${MODULE_ID}: movement of ${item.name} not added`, error));
+        return;
     }
+    await done;
 }
 
 export async function getDefaultMovementItemForType(actor: CosmereActor, movementType: MovementType | "blink"): Promise<CosmereItem | undefined>{
