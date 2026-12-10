@@ -62,3 +62,21 @@ npm run audit:movement -- <données>…   # actions à relire (voir README) ; à
   `pwsh -File <atelier>/scripts/instance.ps1 lancer -Nom cae -Module <ce clone>\build` (le module lié remplace la
   référence amont du même identifiant). Le module Quench doit être actif dans l'instance.
 - **Jamais** `npm run link` (`scripts/link-foundry.js`) : il vise les données Foundry de l'humain.
+- Système cible : **Cosmere RPG 3** (décision de l'humain du 2026-12-10). La 2.x n'est pas visée.
+
+## Méthode d'essai
+
+Avant d'écrire des bancs d'essai, de corriger un défaut rapporté par l'humain ou de préparer une recette, lire
+`C:\Users\edoua\gw\cache\foundry-atelier\notes\methode-essais.md` (copie en lecture seule de la note de l'atelier, à ne
+pas modifier). Les points **[H]** s'imposent à ce module. En bref :
+
+- Une fonction visible en jeu a au moins un essai qui fait le geste du joueur : vraie souris ou vrai clavier de
+  Playwright, depuis l'interface, en traversant les dialogues du système, sur du contenu réel, en MJ et en joueur.
+- Un correctif commence par un essai qui échoue. « Non reproduit » n'est pas une conclusion : demander le cas exact à
+  l'humain (source, clavier, réglages).
+- Le défaut d'un autre module (système, Argon, HUD) ne se contourne pas ici : dire la cause, proposer la correction
+  ailleurs.
+- Les modules de règles se téléchargent depuis la source à chaque mise en place d'une instance ; rien de leur contenu
+  n'entre dans le dépôt.
+- Une demande se reformule et se fait valider avant de coder ; une recette reçoit un tableau « attendu / livré ».
+- Si la note se trompe ou s'il manque une leçon apprise ici, le signaler à l'humain dans l'issue en cours.
