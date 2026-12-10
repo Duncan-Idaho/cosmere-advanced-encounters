@@ -28,6 +28,6 @@ fs.writeFileSync(packageLockJsonPath, JSON.stringify(packageLockJson, undefined,
 
 let moduleJson = JSON.parse(fs.readFileSync(moduleJsonPath, "utf8"));
 moduleJson.version = version;
-let moduleDownloadLink = `https://github.com/posadist-revolution/cosmere-advanced-encounters/releases/download/release-${version}/cosmere-advanced-encounters-release-${version}.zip`
+let moduleDownloadLink = `https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/download/release-${version}/cosmere-advanced-encounters-release-${version}.zip`
 moduleJson.download = moduleDownloadLink;
 fs.writeFileSync(moduleJsonPath, JSON.stringify(moduleJson, undefined, "    "));
