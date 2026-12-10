@@ -53,6 +53,7 @@ Une connaissance nouvelle sur Foundry, Argon ou le système Cosmere : la signale
 npm ci             # lance aussi le build (postinstall)
 npm run build      # le module, dans build/
 npm run lint
+npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
 ```
 
 - Rollup, TypeScript ; entrée `src/index.ts` ; `src/module.json`, gabarits et `lang/` copiés dans `build/`.

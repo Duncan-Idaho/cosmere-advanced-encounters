@@ -13,7 +13,8 @@
         "link": "node ./scripts/link-foundry",
         "zip": "node ./scripts/zip",
         "postinstall": "npm run build",
-        "version": "node ./scripts/version-change"
+        "version": "node ./scripts/version-change",
+        "test": "vitest run"
     },
     "devDependencies": {
         "@eslint/js": "^9.9.0",
@@ -41,7 +42,8 @@
         "sass": "^1.77.8",
         "tslib": "^2.6.3",
         "typescript": "^5.5.4",
-        "typescript-eslint": "^8.2.0"
+        "typescript-eslint": "^8.2.0",
+        "vitest": "^3.2.7"
     },
     "engines": {
         "node": "^20"
