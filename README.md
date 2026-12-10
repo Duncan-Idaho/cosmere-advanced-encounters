@@ -13,6 +13,34 @@
 >   user is keyed by a SHA-256 hash of each action's id. Anyone who owns the content can recompute those hashes; the
 >   hash keeps action names out of this repository, it does not hide them from content owners.
 > - Issues about this fork go [here](https://github.com/Duncan-Idaho/cosmere-advanced-encounters/issues), not upstream.
+>
+> ### Movement added by an action
+>
+> An action adds movement to its combatant's budget only if it is listed: by a module through the API below, or in
+> the fork's built-in list. Action descriptions are no longer parsed; an unlisted action adds nothing (it still counts
+> as a used action).
+>
+> Other modules declare their own actions by `item.system.id` once the hook fires (at `ready`):
+>
+> ```js
+> Hooks.once('cosmere-advanced-encounters.registerMovement', (api) => {
+>     api.registerMovement('my-dash', { distance: { rate: 1 } });            // the mode's full speed
+>     api.registerMovement('my-step', { distance: { feet: 5 }, mode: 'walk' });
+>     api.registerMovement('my-leap', { distance: { regex: /up to (?<feet>\d+) feet/i, fallback: { feet: 10 } } });
+>     api.registerMovement('my-surge', { distance: { compute: ({ actor, item, combatant, options }) => 10 } });
+> });
+> // Also available any time after `init`: game.modules.get('cosmere-advanced-encounters').api.registerMovement(…)
+> ```
+>
+> - `distance`: `{ feet }`; `{ rate: 1 | 0.5 | 0.25 }` (fraction of the mode's speed); `{ regex, fallback? }` (named
+>   group `feet`, read in the item description); `{ compute(ctx) }` returning feet, or `null` to ask the player.
+>   `ctx.options.consumeResponse` carries the resource spent, when the system gives one.
+> - `mode`: `'walk' | 'fly' | 'swim'`; defaults to the token's movement mode.
+> - `ask`: variable amount, the player is asked (prefilled by `distance`). Until the prompt exists, the prefilled
+>   amount is used, and nothing when there is none.
+> - `texts`: SHA-256 hashes (hex, a prefix is enough) of the action's lowercased plain-text description. With several
+>   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
+> - A module's registration replaces the built-in entry for that id.
 
 ---
 
