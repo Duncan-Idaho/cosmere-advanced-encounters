@@ -5,6 +5,7 @@
 > All credit for the module goes to its original author; this fork only aims to fix the movement that actions add
 > to a combatant, and to offer the fix upstream if the authors want it.
 >
+> - Requires the **Cosmere RPG system 3** (verified on 3.1.2). Worlds still on system 2.x should keep the original.
 > - Install: uninstall the original module, then install with the manifest
 >   `https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/latest/download/module.json`.
 >   Going back: uninstall the fork and install the original from Foundry's package browser.
@@ -43,7 +44,21 @@
 >   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
 > - A module's registration replaces the built-in entry for that id.
 >
-> ### Auditing the built-in list (maintainers)
+> ### In-game tests (maintainers)
+
+Not run in CI: they need a Windows machine with the [foundry-atelier](https://github.com/Duncan-Idaho/foundry-atelier)
+test instances (a licensed Foundry 13 copy and an account that owns the Stormlight and Mistborn content).
+
+```
+npm run test:e2e                         # build, new instance, content modules downloaded from source, Playwright + Quench
+MANIFEST_URL=<…/module.json> npm run test:release   # installs a published (pre-)release by its manifest URL
+```
+
+`E2E_KEEP=1` leaves the instance running after the tests; `E2E_INSTANCE` names it. The instance is separate from
+your own Foundry data and is stopped by its pid. `tests/e2e/` plays each case from the actor sheet with a real
+mouse, as GM and as a player, through the system's dialogs.
+
+### Auditing the built-in list (maintainers)
 >
 > Run by hand when the system or a content module changes, on a machine that has the up-to-date content:
 >

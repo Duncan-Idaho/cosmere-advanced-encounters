@@ -30,6 +30,8 @@
 		}
 	},
 	"exclude": [
-		"module.bak/**"
+		"module.bak/**",
+		"tests/e2e/**",
+		"playwright*.config.ts"
 	]
 }
