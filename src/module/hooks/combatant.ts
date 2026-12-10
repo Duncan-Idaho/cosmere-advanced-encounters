@@ -99,16 +99,16 @@ export function activateCombatantHooks(){
 
         switch(item.system.activation.cost.type){
             case ActionCostType.Action:
-                handleUseAction(combatant, item);
+                handleUseAction(combatant, item, options);
                 break;
             case ActionCostType.FreeAction:
-                handleFreeAction(combatant, item);
+                handleFreeAction(combatant, item, options);
                 break;
             case ActionCostType.Reaction:
-                handleReaction(combatant, item);
+                handleReaction(combatant, item, options);
                 break;
             case ActionCostType.Special:
-                handleSpecialAction(combatant, item);
+                handleSpecialAction(combatant, item, options);
                 break;
             default:
                 break;
@@ -288,25 +288,25 @@ async function requeueMoveAfter(combatant: AdvancedCosmereCombatant, movementDat
     }
 }
 
-async function handleFreeAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem){
-    await applyMovementFromItem(combatant, cosmereItem);
+async function handleFreeAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
+    await applyMovementFromItem(combatant, cosmereItem, options);
     let usedAction = new UsedAction(1, cosmereItem.name);
     await combatant.useFreeAction(usedAction);
 }
 
-async function handleSpecialAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem){
-    await applyMovementFromItem(combatant, cosmereItem);
+async function handleSpecialAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
+    await applyMovementFromItem(combatant, cosmereItem, options);
     let usedAction = new UsedAction(1, cosmereItem.name);
     await combatant.useSpecialAction(usedAction);
 }
 
-async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem){
-    await applyMovementFromItem(combatant, cosmereItem);
+async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
+    await applyMovementFromItem(combatant, cosmereItem, options);
     await combatant.useReaction(new UsedAction(1, cosmereItem.name));
 }
 
-async function handleUseAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem){
-    await applyMovementFromItem(combatant, cosmereItem);
+async function handleUseAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
+    await applyMovementFromItem(combatant, cosmereItem, options);
     let usedAction = new UsedAction(cosmereItem.system.activation.cost.value!, cosmereItem.name);
     await combatant.useAction(usedAction);
 }

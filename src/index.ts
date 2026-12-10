@@ -12,6 +12,7 @@ import { AdvancedCosmereCombatTracker } from '@module/applications/combat';
 import { AdvancedCosmereCombatant } from '@module/documents/combatant';
 import { initializeTestHooks } from '@module/tests';
 import { QueuedMoveData } from './module/helpers/movement';
+import { callRegisterMovementHook, exposeMovementApi } from '@module/movement';
 
 declare global {
 	interface LenientGlobalVariableTypes {
@@ -34,6 +35,7 @@ Hooks.once('init', async function() {
     registerModuleSettings();
     registerWelcomeMessage();
     initializeTestHooks();
+    exposeMovementApi();
 	// Preload Handlebars templates.
 	return preloadHandlebarsTemplates();
 });
@@ -46,6 +48,7 @@ Hooks.once('ready', async function() {
     }
     activateCombatantHooks();
     activateCombatHooks();
+    callRegisterMovementHook();
 });
 
 Hooks.on("updateCombatant", async (
