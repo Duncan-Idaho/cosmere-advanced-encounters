@@ -6,6 +6,7 @@ import { registerBossTurnsTestBatch } from "./boss-turns";
 import { registerUseItemTestBatch } from "./items-from-chat";
 import { registerMovementTestBatch } from "./movement";
 import { registerConditionsTestBatch } from "./conditions";
+import { registerActionMovementTestBatch } from "./action-movement";
 
 
 /* TODO: Add tests for:
@@ -49,5 +50,6 @@ export function registerInternalTestBatches(quench: Quench){
     registerTurnsAndOrderTestBatch(quench);
     registerBossTurnsTestBatch(quench);
     registerUseItemTestBatch(quench);
+    registerActionMovementTestBatch(quench);
 
 }
