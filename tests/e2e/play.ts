@@ -111,7 +111,16 @@ export async function answerDialogs(page: Page, done: () => Promise<boolean>): P
         if (answered) continue;
         if ((await movementPopup(page).count()) > 0) return [...seen, 'movement'];
         if (await done()) return seen;
-        if (Date.now() > limit) throw new Error(`dialogues du système : rien après ${seen.join(', ') || 'aucun dialogue'}`);
+        if (Date.now() > limit) {
+            // Ce que la page dit : notifications et fenêtres ouvertes.
+            const context = await page.evaluate(() => {
+                const g = globalThis as any;
+                const notes = [...g.document.querySelectorAll('.notification')].map((n: any) => n.textContent.trim());
+                const open = [...g.foundry.applications.instances.values()].map((a: any) => a.constructor.name);
+                return JSON.stringify({ notes, open });
+            });
+            throw new Error(`dialogues du système : rien après ${seen.join(', ') || 'aucun dialogue'} ${context}`);
+        }
         await page.waitForTimeout(100);
     }
 }

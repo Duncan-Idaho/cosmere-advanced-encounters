@@ -46,10 +46,16 @@ export function registerActionMovementTestBatch(quench: Quench){
                             description: { value: "<p>You move up to 30 feet.</p>" },
                             activation: {
                                 type: "skill_test",
-                                skill: "ath",
                                 cost: { type: "act", value: 1 },
-                                consume: [{ type: "resource", resource: "foc", value: { min: 1, max: 1 } }],
+                                consumption: [{
+                                    type: "resource",
+                                    resource: "foc",
+                                    value: { min: 1, max: 1 },
+                                    // Comme le contenu : la ressource de l'acteur qui porte l'action.
+                                    matchDocument: { steps: [{ target: "ancestor", matchBy: "document-type", documentType: "Actor", matchMode: "first" }] },
+                                }],
                             },
+                            skillTest: { skill: "ath" },
                         },
                     }]);
                     return item;

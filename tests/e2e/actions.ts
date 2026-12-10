@@ -47,7 +47,17 @@ export async function testAction(gm: Page, systemId: string): Promise<string> {
                         activation: {
                             type: 'skill_test',
                             cost: { type: 'act', value: 1 },
-                            consumption: [{ type: 'resource', resource: 'foc', value: { min: 1, max: 1 } }],
+                            consumption: [
+                                {
+                                    type: 'resource',
+                                    resource: 'foc',
+                                    value: { min: 1, max: 1 },
+                                    // Comme le contenu : la ressource de l'acteur qui porte l'action.
+                                    matchDocument: {
+                                        steps: [{ target: 'ancestor', matchBy: 'document-type', documentType: 'Actor', matchMode: 'first' }],
+                                    },
+                                },
+                            ],
                         },
                         skillTest: { skill: 'ath' },
                     },

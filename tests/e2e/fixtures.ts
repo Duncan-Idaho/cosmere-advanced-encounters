@@ -11,7 +11,7 @@ interface WorkerFixtures {
 export const test = base.extend<object, WorkerFixtures>({
     gmSession: [
         async ({ browser }, use) => {
-            const session = await join(browser, process.env.E2E_BASE_URL!, GM);
+            const session = await join(browser, process.env.E2E_BASE_URL!, GM, { canvas: true });
             await use(session);
             await leave(session);
         },
@@ -21,7 +21,7 @@ export const test = base.extend<object, WorkerFixtures>({
         // La session MJ est demandée pour l'ordre de connexion : le module compte sur un MJ actif.
         async ({ browser, gmSession }, use) => {
             void gmSession;
-            const session = await join(browser, process.env.E2E_BASE_URL!, PLAYER);
+            const session = await join(browser, process.env.E2E_BASE_URL!, PLAYER, { canvas: true });
             await use(session);
             await leave(session);
         },
