@@ -49,6 +49,7 @@ export const BUILTIN_MOVEMENTS: Record<string, MovementEntries> = {
         { distance: { feet: 15 }, texts: ['026cef956a35'] },
         { distance: { rate: 1 }, texts: ['41846251879a'] },
     ],
+    'a8534250ff0df0efea2433ddac6346981a37bd63e7d88cf66f94ada3ae82e494': { distance: { feet: 50 }, texts: ['d98d9c0c1f64'] },
     'ab1cd12b91d7f966b13d893bac13cff2a849eb6541dd887328a0d1760117f278': { distance: { rate: 1 }, texts: ['6102108c7f41'] },
     'aedb6ead6d4065d324093450c36328f6c43e956ad320bece8b420590990482f1': { distance: { rate: 0.5 }, texts: ['4380057b4c01', '4b6beecc78b6'] },
     'b2bc841fdde744858478c39131a231c879baa733541171d496792d8ed342d035': { distance: { feet: 15 }, texts: ['4b518b0bd398'] },
