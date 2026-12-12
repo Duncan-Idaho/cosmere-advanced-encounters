@@ -36,6 +36,13 @@ export async function installModules(browser: Browser, baseURL: string, ids: str
         );
 
         page.setDefaultTimeout(TIMEOUT);
+        // La première demande de la liste peut expirer côté Foundry (30 s) et rendre une liste vide : on redemande.
+        await page.evaluate(async () => {
+            for (let essai = 0; essai < 6; essai++) {
+                if ((await (game as any).getPackages({ type: 'module' })).size) return;
+                await new Promise((resolve) => setTimeout(resolve, 15_000));
+            }
+        });
         for (const id of ids) {
             const version = await page.evaluate(async (id) => {
                 const setup = game as any;
