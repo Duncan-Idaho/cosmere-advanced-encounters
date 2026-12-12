@@ -8,9 +8,12 @@ import { CHARACTER } from './constants';
 import { findContent, importContent, upstreamDetects, type Found } from './content';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
-import { answerPopup, closeWindows, movementPopup, newFight, state, useAction } from './play';
+import { answerDialogs, answerPopup, closeWindows, movementPopup, newFight, state, useAction, useFromSheet } from './play';
 
 const HANDBOOK = /^cosmere-rpg-stormlight-handbook\./;
+
+/** Action gratuite dont le texte limite le déplacement au sol. */
+const GROUND_ONLY = 'cce8367f5ea7376b9df9c07e56e8ad6dbcdfa0e6653fc9822812356018cf9616';
 
 interface Sample {
     label: string;
@@ -104,6 +107,33 @@ test.describe('contenu réel', () => {
     }
 
     for (const role of ['MJ', 'joueur'] as const) {
+        test(`déplacement au sol, jeton en vol : la marche, en ${role}`, async ({ gmSession, playerSession }) => {
+            const gm: Page = gmSession.page;
+            const session: Session = role === 'MJ' ? gmSession : playerSession;
+            const page = session.page;
+            const errorsBefore = moduleErrors(session).length;
+            const found = await findContent(gm, GROUND_ONLY, 'Item', HANDBOOK);
+            const { actionId } = await importContent(gm, found, GROUND_ONLY);
+            await refill(gm);
+            const fight = await newFight(gm);
+            const speed = await walkSpeed(gm);
+            try {
+                // Une vitesse de vol différente de la marche, et le jeton en vol.
+                await setFlying(gm, speed + 20);
+                await useFromSheet(page, fight, actionId);
+                // Action gratuite : rien à décompter, on attend le budget.
+                await answerDialogs(page, async () => {
+                    const now = (await state(page, fight))!;
+                    return now.walk + now.fly > 0;
+                });
+                await expect.poll(() => state(gm, fight)).toEqual({ walk: speed, fly: 0, actions: 3, reactions: 1 });
+                expect(moduleErrors(session).length).toBe(errorsBefore);
+            } finally {
+                await setFlying(gm, null);
+                await closeWindows(page);
+            }
+        });
+
         test(`ancienne fausse détection : rien, en ${role}`, async ({ gmSession, playerSession }) => {
             const gm: Page = gmSession.page;
             const session: Session = role === 'MJ' ? gmSession : playerSession;
@@ -124,6 +154,21 @@ test.describe('contenu réel', () => {
         });
     }
 });
+
+/** Pose (`rate`) ou retire (`null`) la vitesse de vol du personnage, et met son jeton en vol. */
+async function setFlying(gm: Page, rate: number | null): Promise<void> {
+    await gm.evaluate(
+        async ({ name, rate }) => {
+            const g = game as any;
+            const actor = g.actors.getName(name);
+            await actor.update({ 'system.movement.fly.rate': { override: rate, useOverride: rate !== null } });
+            for (const token of g.scenes.active.tokens) {
+                if (token.actorId === actor.id) await token.update({ movementAction: rate === null ? 'walk' : 'fly' });
+            }
+        },
+        { name: CHARACTER, rate },
+    );
+}
 
 /** La clé complète n'est pas dans la liste : on la retrouve par son préfixe parmi les actions du livre. */
 async function findContentByPrefix(gm: Page): Promise<{ found: Found; key: string }> {

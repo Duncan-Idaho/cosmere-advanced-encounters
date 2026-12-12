@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import { BUILTIN_MOVEMENTS } from '@module/movement/builtin-list';
-import { MovementContext, MovementEntry, MovementRegistry, movementFor, selectVariant } from '@module/movement/engine';
+import { builtinKey, MovementContext, MovementEntry, MovementRegistry, movementFor, selectVariant } from '@module/movement/engine';
 
 const FICHIER = fileURLToPath(new URL('../../src/module/movement/builtin-list.ts', import.meta.url));
 const HEX64 = /^[0-9a-f]{64}$/;
@@ -70,6 +70,13 @@ describe('liste intégrée : en jeu', () => {
         const vol = contexte('move');
         vol.combatant.token.movementAction = 'fly';
         expect(await movementFor(registre, vol)).toEqual({ mode: 'fly', feet: 40 });
+    });
+
+    it('un déplacement limité au sol ouvre la marche, même jeton en vol', async () => {
+        const entree = BUILTIN_MOVEMENTS['cce8367f5ea7376b9df9c07e56e8ad6dbcdfa0e6653fc9822812356018cf9616'];
+        const vol = contexte('au-sol');
+        vol.combatant.token.movementAction = 'fly';
+        expect(await movementFor(new MovementRegistry({ [builtinKey('au-sol')]: entree }), vol)).toEqual({ mode: 'walk', feet: 25 });
     });
 
     it('une action de surge ajoutée à tort par l’ancien code n’ouvre plus rien', async () => {
