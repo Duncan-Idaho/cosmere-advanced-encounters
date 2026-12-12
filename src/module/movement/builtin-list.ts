@@ -58,7 +58,7 @@ export const BUILTIN_MOVEMENTS: Record<string, MovementEntries> = {
         { distance: { rate: 1 }, ask: true, texts: ['b2e8b98debe8'] },
     ],
     'c6516e65e21393095be78d0516885b415031501a051a8c706d7749d4e7d59f68': { distance: { rate: 0.25 }, texts: ['8a2c609eb999'] },
-    'cce8367f5ea7376b9df9c07e56e8ad6dbcdfa0e6653fc9822812356018cf9616': { distance: { rate: 1 }, texts: ['1842e0400db3', '908462195340', 'a00960b4c13d', '4438825cb434'] },
+    'cce8367f5ea7376b9df9c07e56e8ad6dbcdfa0e6653fc9822812356018cf9616': { distance: { rate: 1 }, mode: 'walk', texts: ['1842e0400db3', '908462195340', 'a00960b4c13d', '4438825cb434'] },
     'cf59c62cc2bacd7143a96ad28e5f486ff6ab13af31af67b284b31f8190d410ed': { ask: true, texts: ['c07a363c9048', 'f1f9172616c7', 'b6dfee313350', '231bdc7454c5'] },
     'cf865fa0b653cb0b86ba607b865a9b29b66a5daa27c24708443ea7f3e66ad60c': { distance: { rate: 1 }, texts: ['9cd69233b41d'] },
     'd0d09d49f632c27a84c8c70decb2a3aff6226f9490998e6cdc1f0dffc429f6e8': { distance: { rate: 1 }, texts: ['ec0f50a7b3f5'] },
