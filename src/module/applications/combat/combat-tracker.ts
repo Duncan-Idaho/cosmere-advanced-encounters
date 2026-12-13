@@ -7,6 +7,7 @@ import { AdvancedCosmereCombatant } from '@module/documents/combatant';
 import { SYSTEM_ID } from '@system/constants';
 import { TEMPLATES } from '@module/helpers/templates.mjs';
 import { ActionGroup, UsedAction } from '@src/module/documents/used-action';
+import { listenToRowClicks } from '@module/tracker-selection';
 
 export interface CosmereTurnContext extends CombatTracker.TurnContext {
     type?: Actor.SubType;
@@ -65,6 +66,11 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
             },
         },
     );
+
+    protected override _attachFrameListeners() {
+        super._attachFrameListeners();
+        listenToRowClicks(this);
+    }
 
     public override async _prepareTrackerContext(
         context: CombatTracker.RenderContext & CosmereTrackerContext,
