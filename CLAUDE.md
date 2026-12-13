@@ -2,8 +2,8 @@
 
 Fork de `posadist-revolution/cosmere-advanced-encounters` (MIT), module Foundry VTT du système Cosmere RPG. Même
 identifiant de module (`cosmere-advanced-encounters`) : le fork s'installe par son manifeste **à la place** de
-l'original, et garde ses drapeaux. But du fork : corriger au minimum le déplacement ajouté par une action, puis
-proposer la correction en amont. Cadrage et décisions de l'humain : Duncan-Idaho/foundry-atelier#49. Le suivi du
+l'original, et garde ses drapeaux. But du fork : corriger au minimum le déplacement ajouté par une action.
+Cadrage et décisions de l'humain : Duncan-Idaho/foundry-atelier#49. Le suivi du
 travail est dans les issues de ce dépôt.
 
 @.claude/contract.md
@@ -27,7 +27,8 @@ Une connaissance nouvelle sur Foundry, Argon ou le système Cosmere : la signale
 
 ## Fork et amont
 
-- **Rien ne s'écrit dans le dépôt amont** (issue, commentaire, PR, push, label) sans décision de l'humain. Sans
+- **Rien ne s'écrit dans le dépôt amont** : aucune PR, issue, commentaire, message, push ni label vers l'amont
+  (décision de l'humain du 2026-12-13, foundry-atelier#68). Le fork suit l'amont en lecture seule. Sans
   dépôt désigné, `gh` vise l'amont dès qu'un remote s'appelle `upstream`, ou dans un clone fait par `gh repo clone`
   (qui ajoute ce remote et en fait le dépôt par défaut). Dans un clone neuf :
   - cloner par `git clone`, **jamais** `gh repo clone` ;
@@ -38,10 +39,8 @@ Une connaissance nouvelle sur Foundry, Argon ou le système Cosmere : la signale
   - passer `--repo Duncan-Idaho/cosmere-advanced-encounters` à toute commande `gh` qui écrit.
 - Une release amont se reporte par une issue de ce dépôt (fusion de `upstream-readonly/main`, essai, pré-release).
 - Garder l'écart avec l'amont **petit** et **séparé** : le mécanisme (registre, recherche, popup) dans ses propres
-  fichiers, la liste intégrée dans un autre ; les fichiers propres au fork (`CLAUDE.md`, `.claude/`, section du
-  README, URL du manifeste) ne vont jamais dans une PR amont. Une PR amont part d'une branche sur
-  `upstream-readonly/main` et ne porte que ce que les auteurs ont accepté ; elle se propose seulement sur décision de
-  l'humain.
+  fichiers, la liste intégrée dans un autre ; les fichiers propres au fork (`CLAUDE.md`, `.claude/`, sections du
+  README, URL du manifeste) restent à part du texte repris de l'amont.
 - Rien ne se publie sur foundryvtt.com : `publish.yml` (amont) ne se lance pas ; l'identifiant y appartient à l'amont.
 - Versions du fork : `1.3.1.1`, `1.3.1.2`… (au-dessus de l'amont installé). Branches de release `release-<version>`,
   comme l'amont (`release.yml`, `prerelease.yml`, `validate-release.yml`).

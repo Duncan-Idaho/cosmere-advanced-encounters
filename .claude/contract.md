@@ -35,9 +35,11 @@ La session ferme l'issue quand sa PR est fusionnée et la CI verte. Les issues `
 ## Quand solliciter l'humain
 
 - Décision irréversible ou structurante (format des données, API publique, identifiants), release stable.
-- Toute contribution ou tout message vers le dépôt amont (`posadist-revolution/cosmere-advanced-encounters`).
 - Relecture d'une action dont le contenu est sous licence et qu'aucune instance de l'atelier ne contient.
 - Sinon, décider seul et écrire la décision dans l'issue.
+
+Interdit, sans rien à demander : toute contribution ou tout message (PR, issue, commentaire) vers le dépôt amont
+(`posadist-revolution/cosmere-advanced-encounters`). Le fork suit l'amont en lecture seule.
 
 ## Modèles
 
