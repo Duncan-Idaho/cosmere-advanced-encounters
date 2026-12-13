@@ -27,13 +27,21 @@ Une connaissance nouvelle sur Foundry, Argon ou le système Cosmere : la signale
 
 ## Fork et amont
 
-- Remote `upstream` : `https://github.com/posadist-revolution/cosmere-advanced-encounters.git` (à ajouter dans un
-  clone neuf : `git remote add upstream …`). Une release amont se reporte par une issue de ce dépôt (fusion de
-  `upstream/main`, essai, pré-release).
+- **Rien ne s'écrit dans le dépôt amont** (issue, commentaire, PR, push, label) sans décision de l'humain. Sans
+  dépôt désigné, `gh` vise l'amont dès qu'un remote s'appelle `upstream`, ou dans un clone fait par `gh repo clone`
+  (qui ajoute ce remote et en fait le dépôt par défaut). Dans un clone neuf :
+  - cloner par `git clone`, **jamais** `gh repo clone` ;
+  - remote de l'amont nommé `upstream-readonly`, sans push :
+    `git remote add upstream-readonly https://github.com/posadist-revolution/cosmere-advanced-encounters.git`, puis
+    `git remote set-url --push upstream-readonly DESACTIVE-pas-de-push-vers-l-amont` ;
+  - `gh repo set-default Duncan-Idaho/cosmere-advanced-encounters`, et vérifier `gh repo set-default --view` ;
+  - passer `--repo Duncan-Idaho/cosmere-advanced-encounters` à toute commande `gh` qui écrit.
+- Une release amont se reporte par une issue de ce dépôt (fusion de `upstream-readonly/main`, essai, pré-release).
 - Garder l'écart avec l'amont **petit** et **séparé** : le mécanisme (registre, recherche, popup) dans ses propres
   fichiers, la liste intégrée dans un autre ; les fichiers propres au fork (`CLAUDE.md`, `.claude/`, section du
-  README, URL du manifeste) ne vont jamais dans une PR amont. Une PR amont part d'une branche sur `upstream/main` et ne
-  porte que ce que les auteurs ont accepté ; elle se propose seulement sur décision de l'humain.
+  README, URL du manifeste) ne vont jamais dans une PR amont. Une PR amont part d'une branche sur
+  `upstream-readonly/main` et ne porte que ce que les auteurs ont accepté ; elle se propose seulement sur décision de
+  l'humain.
 - Rien ne se publie sur foundryvtt.com : `publish.yml` (amont) ne se lance pas ; l'identifiant y appartient à l'amont.
 - Versions du fork : `1.3.1.1`, `1.3.1.2`… (au-dessus de l'amont installé). Branches de release `release-<version>`,
   comme l'amont (`release.yml`, `prerelease.yml`, `validate-release.yml`).
