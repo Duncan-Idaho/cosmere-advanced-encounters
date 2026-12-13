@@ -33,7 +33,8 @@ export async function join(browser: Browser, baseURL: string, userName: string, 
     });
 
     await page.goto('/join');
-    await page.selectOption('select[name="userid"]', { label: userName });
+    // `userid` en V13, `userId` en V14.
+    await page.selectOption('select[name="userid" i]', { label: userName });
     await page.click('button[name="join"]');
     await waitForReady(page);
     return { context, page, errors };

@@ -1,6 +1,6 @@
 // Tracker : le menu contextuel d'une ligne (vrai clic droit) et les infobulles de ses boutons, en MJ et en joueur.
 import type { Page } from '@playwright/test';
-import { MODULE_ID } from './constants';
+import { GENERATION, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
@@ -77,9 +77,10 @@ test.describe('tracker : menu contextuel et infobulles', () => {
         const [toggle, reset, remove, clear, reroll] = await localize(gm, [
             'COSMERE.Combat.ToggleTurn',
             'COSMERE.Combat.ResetActivation',
-            'COMBAT.CombatantRemove',
-            'COMBAT.CombatantClear',
-            'COMBAT.CombatantReroll',
+            // La V14 a renommé les clés des entrées du cœur.
+            GENERATION >= 14 ? 'COMBATANT.ACTIONS.Remove' : 'COMBAT.CombatantRemove',
+            GENERATION >= 14 ? 'COMBATANT.ACTIONS.Clear' : 'COMBAT.CombatantClear',
+            GENERATION >= 14 ? 'COMBATANT.ACTIONS.Reroll' : 'COMBAT.CombatantReroll',
         ]);
         expect(shown.slice(0, 2)).toEqual([toggle, reset]);
         expect(shown).toContain(remove);

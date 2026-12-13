@@ -63,8 +63,13 @@ test instances (a licensed Foundry 13 copy and an account that owns the Stormlig
 
 ```
 npm run test:e2e                         # build, new instance, content modules downloaded from source, Playwright + Quench
+npm run test:e2e:v14                     # the same on Foundry 14, without the content modules
 MANIFEST_URL=<…/module.json> npm run test:release   # installs a published (pre-)release by its manifest URL
 ```
+
+The Cosmere system has no Foundry 14 release yet: `test:e2e:v14` installs system 3.1.2 in the test instance and removes
+`compatibility.maximum` from its manifest. Parts of that system break on Foundry 14; the module's manifest accepts Foundry 14
+but stays `verified` for Foundry 13.
 
 `E2E_KEEP=1` leaves the instance running after the tests; `E2E_INSTANCE` names it. The instance is separate from
 your own Foundry data and is stopped by its pid. `tests/e2e/` plays each case from the actor sheet with a real

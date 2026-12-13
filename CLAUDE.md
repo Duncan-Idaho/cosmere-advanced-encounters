@@ -63,6 +63,7 @@ npm run lint
 npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
 npm run audit:movement -- <données>…   # actions à relire (voir README) ; à la main, quand le contenu change
 npm run test:e2e   # banc en jeu (tests/e2e/ : Playwright et lot Quench), sur le poste seulement, hors CI
+npm run test:e2e:v14   # le même sur Foundry 14 : système 3.1.2 au manifeste ouvert, sans les modules de règles
 MANIFEST_URL=… npm run test:release   # installation d'une pré-release par l'URL de son manifeste
 ```
 
