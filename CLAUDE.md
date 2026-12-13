@@ -3,32 +3,52 @@
 Fork de `posadist-revolution/cosmere-advanced-encounters` (MIT), module Foundry VTT du système Cosmere RPG. Même
 identifiant de module (`cosmere-advanced-encounters`) : le fork s'installe par son manifeste **à la place** de
 l'original, et garde ses drapeaux. But du fork : corriger au minimum le déplacement ajouté par une action.
-Cadrage et décisions de l'humain : Duncan-Idaho/foundry-atelier#49. Le suivi du
-travail est dans les issues de ce dépôt.
+Le suivi du travail est dans les issues de ce dépôt.
 
 @.claude/contract.md
 
-## Atelier Foundry
+## Versions visées
 
-Avant de travailler, lire le `CLAUDE.md` de l'atelier commun, puis ce qu'il indique (manifeste `references.json`,
-notes `notes/*.md`). Le clone de l'atelier n'a aucun fichier extrait : on le lit dans `origin/main`, par Git, sans
-rien y écrire (ni `checkout`, ni `pull`, ni `worktree`).
+| Dépendance | Version | Source |
+| --- | --- | --- |
+| Foundry VTT | 13.351 (travail) ; 14.371 surveillée | code non public : pas de lien |
+| Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
+| Amont | 1.3.1 | `posadist-revolution/cosmere-advanced-encounters`, tag `release-1.3.1` (lecture seule) |
+
+Lire le code d'une dépendance à son tag (clone en lecture seule hors du dépôt), jamais sa branche principale. Ces
+versions sont tenues à jour par des issues de ce dépôt.
+
+## Connaissances nouvelles
+
+Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de l'état de l'issue en
+cours, ou d'une issue sans label.
+
+## Instance de test (`tests/e2e/lanceur/`)
+
+Les bancs et les essais à la main se font dans une instance Foundry jetable, lancée par le lanceur de ce dépôt. Il
+installe les versions de `tests/e2e/lanceur/manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et
+n'écrit jamais dans les données Foundry de la machine.
 
 ```
-git -C C:\Users\edoua\gw\projects\foundry-atelier\repo fetch origin
-git -C C:\Users\edoua\gw\projects\foundry-atelier\repo show origin/main:CLAUDE.md
+pwsh -File tests/e2e/lanceur/instance.ps1 lancer -Nom <nom> -Module <worktree>\build
+pwsh -File tests/e2e/lanceur/instance.ps1 arreter -Nom <nom>     # par pid ; supprimer pour effacer
 ```
 
-Les autres fichiers se lisent de même (`show origin/main:references.json`, `show origin/main:notes/argon.md`).
-Si `fetch` échoue, lire quand même `origin/main` et le signaler : il peut être en retard.
+Prérequis du poste (Windows, PowerShell 7), fournis hors de ce dépôt et réglés une fois pour l'utilisateur Windows :
 
-Une connaissance nouvelle sur Foundry, Argon ou le système Cosmere : la signaler par une issue dans
-`Duncan-Idaho/foundry-atelier`.
+- `FOUNDRY_TEST_ROOT` : racine des instances (défaut `%LOCALAPPDATA%\foundry-test`), avec la copie de Foundry
+  (`foundry/v<génération>/resources/app`) et la licence signée. À la première activation seulement,
+  `FOUNDRY_LICENSE_KEY` dans un fichier env ignoré par Git, donné par `-Secrets` (bancs : `FOUNDRY_SECRETS_FILE`) ; une
+  session ne lit jamais ce fichier.
+- `FOUNDRY_TEST_PROTECTED` : dossiers de la machine où rien ne doit être écrit, séparés par « ; ».
+
+Les fichiers du lanceur sont une copie : on ne les modifie pas ici (une nouvelle copie arrive par une issue de ce
+dépôt) ; un défaut se signale dans « Pour le pilote ».
 
 ## Fork et amont
 
 - **Rien ne s'écrit dans le dépôt amont** : aucune PR, issue, commentaire, message, push ni label vers l'amont
-  (décision de l'humain du 2026-12-13, foundry-atelier#68). Le fork suit l'amont en lecture seule. Sans
+  (décision de l'humain du 2026-12-13). Le fork suit l'amont en lecture seule. Sans
   dépôt désigné, `gh` vise l'amont dès qu'un remote s'appelle `upstream`, ou dans un clone fait par `gh repo clone`
   (qui ajoute ce remote et en fait le dépôt par défaut). Dans un clone neuf :
   - cloner par `git clone`, **jamais** `gh repo clone` ;
@@ -49,10 +69,10 @@ Une connaissance nouvelle sur Foundry, Argon ou le système Cosmere : la signale
 
 - Aucun nom, texte ou description d'action du contenu Stormlight, Mistborn ou du système dans le dépôt, une issue ou
   un message. La liste intégrée des déplacements est indexée par l'empreinte
-  `sha256("cosmere-advanced-encounters/movement:" + item.system.id)` (décision du 2026-12-10, foundry-atelier#49) :
+  `sha256("cosmere-advanced-encounters/movement:" + item.system.id)` (décision du 2026-12-10) :
   ni identifiant en clair, ni texte. Le registre ouvert aux autres modules prend l'identifiant en clair (leur contenu).
 - Relevés, rapports d'audit et correspondances empreinte → nom : hors dépôt
-  (`C:\Users\edoua\gw\cache\analyse-deplacement-48\` pour le relevé d'origine).
+  (dossier de travail de la machine).
 
 ## Développement
 
@@ -68,9 +88,8 @@ MANIFEST_URL=… npm run test:release   # installation d'une pré-release par l'
 ```
 
 - Rollup, TypeScript ; entrée `src/index.ts` ; `src/module.json`, gabarits et `lang/` copiés dans `build/`.
-- Essais en jeu : Quench (`src/module/tests/`, `@ethaks/fvtt-quench`), dans une instance de l'atelier seulement :
-  `pwsh -File <atelier>/scripts/instance.ps1 lancer -Nom cae -Module <ce clone>\build` (le module lié remplace la
-  référence amont du même identifiant). Le module Quench doit être actif dans l'instance.
+- Essais en jeu : Quench (`src/module/tests/`, `@ethaks/fvtt-quench`), dans une instance de test seulement, avec `build/`
+  lié (le module lié remplace la publication amont du même identifiant) ; le module Quench doit y être actif.
 - **Jamais** `npm run link` (`scripts/link-foundry.js`) : il vise les données Foundry de l'humain.
 - Banc `tests/e2e/` : instance neuve à chaque lancement (`cae-e2e-<empreinte du dossier>`), modules de règles
   téléchargés depuis la source, arrêt par pid. Avant une pré-release, tout rejouer sur `main` à jour.
@@ -79,9 +98,7 @@ MANIFEST_URL=… npm run test:release   # installation d'une pré-release par l'
 
 ## Méthode d'essai
 
-Avant d'écrire des bancs d'essai, de corriger un défaut rapporté par l'humain ou de préparer une recette, lire
-`C:\Users\edoua\gw\cache\foundry-atelier\notes\methode-essais.md` (copie en lecture seule de la note de l'atelier, à ne
-pas modifier). Les points **[H]** s'imposent à ce module. En bref :
+Les règles de ce module pour les bancs d'essai, les défauts rapportés par l'humain et les recettes :
 
 - Une fonction visible en jeu a au moins un essai qui fait le geste du joueur : vraie souris ou vrai clavier de
   Playwright, depuis l'interface, en traversant les dialogues du système, sur du contenu réel, en MJ et en joueur.
@@ -92,4 +109,4 @@ pas modifier). Les points **[H]** s'imposent à ce module. En bref :
 - Les modules de règles se téléchargent depuis la source à chaque mise en place d'une instance ; rien de leur contenu
   n'entre dans le dépôt.
 - Une demande se reformule et se fait valider avant de coder ; une recette reçoit un tableau « attendu / livré ».
-- Si la note se trompe ou s'il manque une leçon apprise ici, le signaler à l'humain dans l'issue en cours.
+- Une leçon apprise ici qui vaut ailleurs se signale dans « Pour le pilote ».

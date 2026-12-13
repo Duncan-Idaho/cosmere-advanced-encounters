@@ -17,7 +17,7 @@ test('le module s’installe par l’URL de son manifeste, sans avertissement, e
     expect(manifestUrl, 'MANIFEST_URL : l’adresse du module.json à installer').toBeTruthy();
     const published = (await (await fetch(manifestUrl!)).json()) as { version: string };
 
-    const instance = startInstance([], { withoutModule: true });
+    const instance = startInstance([]);
     try {
         const folder = path.join(instanceFolder(), 'donnees', 'Data', 'modules', MODULE_ID);
         expect(existsSync(folder), 'instance neuve, sans le module').toBe(false);
