@@ -1,5 +1,5 @@
 // Installe les modules de règles depuis la source en ligne de Foundry, comme le fait l'humain : écran de
-// configuration, liste des paquets, installation. La licence de l'instance (celle de l'atelier, au compte
+// configuration, liste des paquets, installation. La licence de l'instance (au compte
 // de l'humain) donne droit au contenu premium ; elle n'est jamais lue ici.
 // Modèle : Duncan-Idaho/cosmere-encounter-hud, tests/e2e/premium.ts (9b90d1a).
 import type { Browser, Page } from '@playwright/test';

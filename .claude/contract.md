@@ -20,7 +20,7 @@ n'est publié sur foundryvtt.com.
 ## Validation
 
 `npm run build` et `npm run lint` verts en local, les essais unitaires quand ils existent, puis la CI verte quand il y
-en a une. Un changement visible en jeu est essayé dans une instance de l'atelier (essais Quench compris) ; ce qui n'a
+en a une. Un changement visible en jeu est essayé dans une instance de test (essais Quench compris) ; ce qui n'a
 pas pu l'être est dit dans l'issue. Aucun nom ni texte d'action sous licence dans le dépôt.
 
 ## Fusion
@@ -35,7 +35,7 @@ La session ferme l'issue quand sa PR est fusionnée et la CI verte. Les issues `
 ## Quand solliciter l'humain
 
 - Décision irréversible ou structurante (format des données, API publique, identifiants), release stable.
-- Relecture d'une action dont le contenu est sous licence et qu'aucune instance de l'atelier ne contient.
+- Relecture d'une action dont le contenu est sous licence et qu'aucune instance de test ne contient.
 - Sinon, décider seul et écrire la décision dans l'issue.
 
 Interdit, sans rien à demander : toute contribution ou tout message (PR, issue, commentaire) vers le dépôt amont

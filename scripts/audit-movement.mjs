@@ -89,7 +89,7 @@ async function main() {
     });
     if (values.help) return console.log(USAGE), 0;
     if (!positionals.length) throw new Error(USAGE);
-    const rapport = resolve(values.rapport ?? join(homedir(), 'gw', 'cache', 'audit-deplacement', 'rapport.md'));
+    const rapport = resolve(values.rapport ?? join(homedir(), '.cache', 'audit-deplacement', 'rapport.md'));
     if (dansLeDepot(rapport)) throw new Error('le rapport cite du contenu sous licence : choisir un chemin hors du dépôt');
 
     const builtin = await listeIntegree();

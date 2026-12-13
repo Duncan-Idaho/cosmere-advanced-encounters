@@ -58,8 +58,8 @@ A personal module, shared publicly in case it helps someone else. It is written 
 >
 > ### In-game tests (maintainers)
 
-Not run in CI: they need a Windows machine with the [foundry-atelier](https://github.com/Duncan-Idaho/foundry-atelier)
-test instances (a licensed Foundry 13 copy and an account that owns the Stormlight and Mistborn content).
+Not run in CI: they need a Windows machine with a licensed Foundry 13
+test instance provided outside this repository (and an account that owns the Stormlight and Mistborn content).
 
 ```
 npm run test:e2e                         # build, new instance, content modules downloaded from source, Playwright + Quench
@@ -86,7 +86,7 @@ mouse, as GM and as a player, through the system's dialogs. It also clicks the c
 > It reads a copy of the compendiums and reports activatable actions that mention movement or distance and have not
 > been reviewed, reviewed actions whose text changed, and listed actions that disappeared. It exits with `1` while
 > anything is left to review. The detailed report quotes licensed text: it is written outside the repository
-> (default `~/gw/cache/audit-deplacement/rapport.md`). It proposes a verdict and never records one: after reviewing,
+> (default `~/.cache/audit-deplacement/rapport.md`). It proposes a verdict and never records one: after reviewing,
 > add the action by hand to `src/module/movement/builtin-list.ts` (it moves its user) or
 > `scripts/movement-reviewed.json` (it does not; hashes only, no effect in game). Pass every content folder at once:
 > an action absent from the folders given is reported as disappeared.
