@@ -1,9 +1,13 @@
 # Cosmere Advanced Encounters (fork)
 
+## About this module
+
+A personal module, shared publicly in case it helps someone else. It is written with AI assistance and developed separately: it is not affiliated with The Metalworks or with any community module, and it does not aim to replace any of them. No contributions or requests are sent to those projects.
+
 > **This is a fork** of [posadist-revolution/cosmere-advanced-encounters](https://github.com/posadist-revolution/cosmere-advanced-encounters) (MIT).
 > It keeps the same module id, so it installs **in place of** the original and keeps your combats' data.
 > All credit for the module goes to its original author; this fork only aims to fix the movement that actions add
-> to a combatant, and to offer the fix upstream if the authors want it.
+> to a combatant.
 >
 > - Requires the **Cosmere RPG system 3** (verified on 3.1.2). Worlds still on system 2.x should keep the original.
 > - Install: uninstall the original module, then install with the manifest
