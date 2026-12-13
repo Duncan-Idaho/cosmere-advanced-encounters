@@ -15,6 +15,14 @@
 >   hash keeps action names out of this repository, it does not hide them from content owners.
 > - Issues about this fork go [here](https://github.com/Duncan-Idaho/cosmere-advanced-encounters/issues), not upstream.
 >
+> ### Selecting tokens from the combat tracker
+>
+> Clicking a combatant's row selects its token and centers the camera (a token you do not own is only centered on,
+> when visible), and the token is selected when its turn starts: the GM gets the combatants no player owns, players
+> get theirs. A double-click still opens the sheet. World settings choose who gets each of these (by default: the GM
+> only), camera centering, and whether a double-click also selects. The system's “End turn” starts nobody's turn, so it
+> selects nothing.
+>
 > ### Movement added by an action
 >
 > An action adds movement to its combatant's budget only if it is listed: by a module through the API below, or in
@@ -56,7 +64,7 @@ MANIFEST_URL=<…/module.json> npm run test:release   # installs a published (pr
 
 `E2E_KEEP=1` leaves the instance running after the tests; `E2E_INSTANCE` names it. The instance is separate from
 your own Foundry data and is stopped by its pid. `tests/e2e/` plays each case from the actor sheet with a real
-mouse, as GM and as a player, through the system's dialogs.
+mouse, as GM and as a player, through the system's dialogs. It also clicks the combat tracker's rows.
 
 ### Auditing the built-in list (maintainers)
 >

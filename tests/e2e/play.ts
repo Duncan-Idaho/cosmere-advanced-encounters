@@ -127,6 +127,8 @@ export async function answerDialogs(page: Page, done: () => Promise<boolean>): P
 
 /** Utilise l'action et attend qu'elle soit décomptée (action, réaction, ou l'une des deux). */
 export async function useAction(page: Page, fight: Fight, actionId: string): Promise<DialogKind[]> {
+    // Un joueur peut recevoir le combat neuf après le MJ.
+    await expect.poll(() => state(page, fight)).not.toBeNull();
     const before = (await state(page, fight))!;
     const counted = async () => {
         const now = (await state(page, fight))!;

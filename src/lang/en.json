@@ -8,6 +8,31 @@
         "cost_manual": "Manual Action",
         "activate_combatant": "Activate Combatant",
         "settings": {
+            "audience": {
+                "off": "Disabled",
+                "gm": "GM only",
+                "all": "Everyone"
+            },
+            "trackerClickSelect": {
+                "name": "Click on a combat tracker row",
+                "hint": "Who selects a token by clicking its row in the combat tracker. A token you do not own is never selected: the camera only centers on it."
+            },
+            "trackerClickPan": {
+                "name": "Center the camera on click",
+                "hint": "Centers the camera on the token when its combat tracker row is clicked."
+            },
+            "trackerDoubleClickNoSelect": {
+                "name": "Double-click without selecting",
+                "hint": "A double-click opens the sheet without selecting the token. A single click then selects after a short delay (about 250 ms)."
+            },
+            "turnStartSelect": {
+                "name": "Select the token at the start of its turn",
+                "hint": "The GM gets the combatants no player owns; players get the combatants they own."
+            },
+            "turnStartPan": {
+                "name": "Center the camera at the start of the turn",
+                "hint": "Centers the camera on the token selected when its turn starts."
+            },
             "pullActionsFromChat": {
                 "name": "Pull actions from chat",
                 "hint": "When enabled, actions used in the chat will automatically be removed from the relevant token's turn actions."
