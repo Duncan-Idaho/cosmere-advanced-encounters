@@ -1,4 +1,6 @@
 // Noms partagés par la mise en place et les essais.
+/** Génération de Foundry du banc : 13, ou 14 (`playwright.v14.config.ts`). */
+export const GENERATION = Number(process.env.E2E_FOUNDRY ?? 13);
 export const MODULE_ID = 'cosmere-advanced-encounters';
 export const FIXTURES_ID = 'cae-e2e-fixtures';
 export const WORLD = 'demo';

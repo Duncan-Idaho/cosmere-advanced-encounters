@@ -1,7 +1,7 @@
 // Actions posées sur le personnage : celles du système (retrouvées par empreinte) et des actions d'essai.
 import type { Page } from '@playwright/test';
 import { builtinKey } from '../../src/module/movement/engine';
-import { CHARACTER } from './constants';
+import { CHARACTER, GENERATION } from './constants';
 
 /** Entrées de la liste intégrée présentes dans le compendium du système : empreinte de leur identifiant. */
 export const SYSTEM_FULL_SPEED = 'a192d6c73cbae6e076a32e0bb33114a66ff8cdf346d9b36fe87316f5a5bba04c';
@@ -30,13 +30,15 @@ export async function systemAction(gm: Page, key: string): Promise<string> {
 
 /** Action d'essai : une action, un focus et un test d'Athlétisme (deux dialogues du système). */
 export async function testAction(gm: Page, systemId: string): Promise<string> {
+    // En V14, le système (non porté) refuse des données partielles : on part d'une action complète.
+    const base = GENERATION >= 14 ? await systemAction(gm, SYSTEM_FULL_SPEED) : null;
     return gm.evaluate(
-        async ({ id, name }) => {
+        async ({ id, name, baseId }) => {
             const actor = game.actors.getName(name);
             const present = actor.items.find((i: any) => i.system.id === id);
             if (present) return present.id as string;
             const [item] = await actor.createEmbeddedDocuments('Item', [
-                {
+                (globalThis as any).foundry.utils.mergeObject(baseId ? actor.items.get(baseId).toObject() : {}, {
                     name: `Banc ${id}`,
                     type: 'action',
                     system: {
@@ -61,11 +63,11 @@ export async function testAction(gm: Page, systemId: string): Promise<string> {
                         },
                         skillTest: { skill: 'ath' },
                     },
-                },
+                }),
             ]);
             return item.id as string;
         },
-        { id: systemId, name: CHARACTER },
+        { id: systemId, name: CHARACTER, baseId: base },
     );
 }
 

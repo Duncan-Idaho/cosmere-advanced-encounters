@@ -37,7 +37,9 @@ export function registerActionMovementTestBatch(quench: Quench){
 
                 /** Action d'essai : coût d'une action, dépense de focus et test de compétence (deux dialogues du système). */
                 async function testAction(systemId: string): Promise<any> {
-                    const [item] = await actor().createEmbeddedDocuments("Item", [{
+                    // En V14, le système (non porté) refuse des données partielles : on part d'une action complète.
+                    const base = game.release!.generation >= 14 ? (await findSystemAction(SYSTEM_ACTION_FULL_SPEED)).toObject() : {};
+                    const [item] = await actor().createEmbeddedDocuments("Item", [foundry.utils.mergeObject(base, {
                         name: `Automated ${systemId}`,
                         type: "action",
                         system: {
@@ -57,15 +59,21 @@ export function registerActionMovementTestBatch(quench: Quench){
                             },
                             skillTest: { skill: "ath" },
                         },
-                    }]);
+                    })]);
                     return item;
                 }
 
-                /** Action du système, retrouvée par l'empreinte de son identifiant et copiée sur l'acteur. */
-                async function systemAction(empreinte: string): Promise<any> {
+                /** Action du compendium du système, retrouvée par l'empreinte de son identifiant. */
+                async function findSystemAction(empreinte: string): Promise<any> {
                     const documents = await (game.packs!.get("cosmere-rpg.actions") as any).getDocuments();
                     const source = documents.find((i: any) => builtinKey(i.system.id) === empreinte);
                     if (!source) throw new Error(`System action not found: ${empreinte}`);
+                    return source;
+                }
+
+                /** La même, copiée sur l'acteur. */
+                async function systemAction(empreinte: string): Promise<any> {
+                    const source = await findSystemAction(empreinte);
                     const present = actor().items.find((i: any) => i.system.id === source.system.id);
                     if (present) return present;
                     const [item] = await actor().createEmbeddedDocuments("Item", [source.toObject()]);

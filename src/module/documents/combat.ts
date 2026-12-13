@@ -24,6 +24,11 @@ export class AdvancedCosmereCombat extends Combat {
         // with the Cosmere RPG, having a null turn at start of combat makes sense.
         Hooks.callAll('combatStart', this, updateData);
         await this.update(updateData);
+        // Foundry 14 : le `startCombat` du cœur, qu'on n'appelle pas (il donne le tour au premier), prévient le
+        // registre des effets actifs, qui démarre et expire ceux à durée de combat. Absent en V13.
+        if (game.release!.generation >= 14) {
+            await (ActiveEffect as any).registry.refresh('combatStart', { combat: this });
+        }
         return this;
     }
 
