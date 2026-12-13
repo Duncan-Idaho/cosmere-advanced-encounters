@@ -8,6 +8,7 @@ import { SYSTEM_ID } from '@system/constants';
 import { TEMPLATES } from '@module/helpers/templates.mjs';
 import { ActionGroup, UsedAction } from '@src/module/documents/used-action';
 import { listenToRowClicks } from '@module/tracker-selection';
+import { isInitiativeEntry, menuEntry } from './context-menu';
 
 export interface CosmereTurnContext extends CombatTracker.TurnContext {
     type?: Actor.SubType;
@@ -190,11 +191,8 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
      * toggles combatant turn speed on clicking the "fast/slow" option in the turn tracker context menu
      */
     protected _onContextToggleTurnSpeed(el: HTMLElement) {
-        const li = $(el);
         // Get the combatant from the list item
-        const combatant = this.viewed!.combatants.get(
-            li.data('combatant-id') as string,
-        )!;
+        const combatant = this.viewed!.combatants.get(el.dataset.combatantId!)!;
 
         // Toggling a boss's turn speed should not be possible, so return
         if (combatant.isBoss) {
@@ -209,11 +207,8 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
      * resets combatants activation status to hasn't activated
      */
     protected _onContextResetActivation(el: HTMLElement) {
-        const li = $(el);
         // Get the combatant from the list item
-        const combatant = this.viewed!.combatants.get(
-            li.data('combatant-id') as string,
-        )!;
+        const combatant = this.viewed!.combatants.get(el.dataset.combatantId!)!;
 
         // Reset the combatant's activation status
         void combatant.resetActivation();
@@ -221,27 +216,19 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
 
     protected override _getEntryContextOptions(): ContextMenu.Entry<HTMLElement>[] {
         const menu: ContextMenu.Entry<HTMLElement>[] = [
-            {
-                name: 'COSMERE.Combat.ToggleTurn',
-                icon: '',
-                callback: this._onContextToggleTurnSpeed.bind(this),
-            },
-            {
-                name: 'COSMERE.Combat.ResetActivation',
-                icon: '<i class="fas fa-undo"></i>',
-                callback: this._onContextResetActivation.bind(this),
-            },
+            menuEntry('COSMERE.Combat.ToggleTurn', '', (li) =>
+                this._onContextToggleTurnSpeed(li),
+            ),
+            menuEntry('COSMERE.Combat.ResetActivation', '<i class="fas fa-undo"></i>', (li) =>
+                this._onContextResetActivation(li),
+            ),
         ];
 
         // pushes existing context menu options, filtering out the initiative reroll and initiative clear options
         menu.push(
             ...super
                 ._getEntryContextOptions()
-                .filter(
-                    (i) =>
-                        i.name !== 'COMBAT.CombatantReroll' &&
-                        i.name !== 'COMBAT.CombatantClear',
-                ),
+                .filter((i) => !isInitiativeEntry(i)),
         );
         return menu;
     }
