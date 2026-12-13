@@ -8,20 +8,20 @@
         <div class="combatant-controls flexrow">
             {{#if @root.user.isGM}}
                 <button type="button" class="inline-control combatant-control icon fa-solid fa-eye-slash {{#if hidden}}active{{/if}}"
-                        data-action="toggleHidden" data-tooltip aria-label="{{ localize "COMBAT.ToggleVis" }}"></button>
+                        data-action="toggleHidden" data-tooltip aria-label="{{ localize "cosmere-advanced-encounters.toggle_visibility" }}"></button>
                 <button type="button" class="inline-control combatant-control icon fa-solid fa-skull {{#if isDefeated}}active{{/if}}"
                         data-action="toggleDefeated" data-tooltip
-                        aria-label="{{ localize "COMBAT.ToggleDead" }}"></button>
+                        aria-label="{{ localize "cosmere-advanced-encounters.toggle_defeated" }}"></button>
             {{/if}}
             {{#if canPing}}
                 <button type="button" class="inline-control combatant-control icon fa-solid fa-bullseye-arrow"
                             data-action="pingCombatant" data-tooltip
-                            aria-label="{{ localize "COMBAT.PingCombatant" }}"></button>
+                            aria-label="{{ localize "cosmere-advanced-encounters.ping_combatant" }}"></button>
             {{/if}}
             {{#unless @root.user.isGM}}
                 <button type="button" class="inline-control combatant-control icon fa-solid fa-arrows-to-eye"
                         data-action="panToCombatant" data-tooltip
-                        aria-label="{{ localize "COMBAT.PanToCombatant" }}"></button>
+                        aria-label="{{ localize "cosmere-advanced-encounters.pan_to_combatant" }}"></button>
             {{/unless}}
             <div class="token-effects" data-tooltip-html="{{ effects.tooltip }}">
                 {{#each effects.icons}}

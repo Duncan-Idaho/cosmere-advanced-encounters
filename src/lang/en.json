@@ -7,6 +7,10 @@
         "restore_reaction": "Restore used reaction",
         "cost_manual": "Manual Action",
         "activate_combatant": "Activate Combatant",
+        "toggle_visibility": "Toggle Visibility",
+        "toggle_defeated": "Mark Defeated",
+        "ping_combatant": "Ping Token",
+        "pan_to_combatant": "Pan to Combatant",
         "settings": {
             "audience": {
                 "off": "Disabled",
