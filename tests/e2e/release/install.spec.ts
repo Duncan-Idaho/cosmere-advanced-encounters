@@ -1,5 +1,5 @@
 // Installe le module publié comme le ferait un utilisateur : l'URL du manifeste, dans l'écran de configuration.
-//   MANIFEST_URL=https://github.com/<dépôt>/releases/download/<tag>/module.json npm run test:release
+//   MANIFEST_URL=https://github.com/<dépôt>/releases/latest/download/module.json npm run test:release
 // Modèle : Duncan-Idaho/cosmere-encounter-hud, tests/e2e/release/install.spec.ts (9b90d1a).
 import { expect, test } from '@playwright/test';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';

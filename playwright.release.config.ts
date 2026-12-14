@@ -1,4 +1,4 @@
-// Essai d'installation d'une pré-release publiée, par l'URL de son manifeste (MANIFEST_URL).
+// Essai d'installation d'une release publiée, par l'URL de son manifeste (MANIFEST_URL).
 import { defineConfig } from '@playwright/test';
 
 export default defineConfig({

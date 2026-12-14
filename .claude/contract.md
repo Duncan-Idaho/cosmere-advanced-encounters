@@ -13,9 +13,13 @@ Ce fichier est importé par le `CLAUDE.md` du dépôt (ligne `@.claude/contract.
 
 ## Livraison
 
-Une session livre jusqu'à la préproduction : PR vers `main`, fusion, et au besoin une **pré-release** GitHub (branche
-`release-<version>`, workflow `prerelease.yml`). Une release stable n'est publiée que sur demande de l'humain. Rien
-n'est publié sur foundryvtt.com.
+Une session livre par une **release stable** GitHub, à la méthode de l'amont : PR vers `main`, fusion, puis branche
+`release-<version>` et sa PR vers `main` (`validate-release.yml`), dont la fusion lance `release.yml` ; la session
+publie ensuite le brouillon :
+`gh release edit release-<version> --repo Duncan-Idaho/cosmere-advanced-encounters --draft=false --latest`.
+Pas de pré-release : `prerelease.yml` reste dans le dépôt comme chez l'amont, mais le fork ne s'en sert plus (workflow
+désactivé sur GitHub). Rien n'est publié sur foundryvtt.com. Un travail sans effet sur le module construit ne donne pas
+de release.
 
 ## Validation
 
@@ -34,7 +38,7 @@ La session ferme l'issue quand sa PR est fusionnée et la CI verte. Les issues `
 
 ## Quand solliciter l'humain
 
-- Décision irréversible ou structurante (format des données, API publique, identifiants), release stable.
+- Décision irréversible ou structurante (format des données, API publique, identifiants).
 - Relecture d'une action dont le contenu est sous licence et qu'aucune instance de test ne contient.
 - Sinon, décider seul et écrire la décision dans l'issue.
 
