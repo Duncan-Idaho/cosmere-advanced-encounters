@@ -67,7 +67,8 @@ dépôt) ; un défaut se signale dans « Pour le pilote ».
   `package-lock.json` et l'URL `download` (`node scripts/version-change.js` les règle depuis le nom de la branche), et
   notes de la version dans `src/patch-notes.md` (`src/release-notes.md` quand `release.yml` juge la release majeure ou
   mineure). Le titre de la PR devient le nom de la release, créée en brouillon puis publiée « latest » (voir le
-  contrat). Pas de pré-release : le workflow `prerelease` est désactivé sur GitHub.
+  contrat). Pas de pré-release : le fork ne lance `prerelease.yml`
+  qu'à la main (`workflow_dispatch`).
 
 ## Contenu sous licence
 

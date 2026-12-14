@@ -17,8 +17,8 @@ Une session livre par une **release stable** GitHub, à la méthode de l'amont :
 `release-<version>` et sa PR vers `main` (`validate-release.yml`), dont la fusion lance `release.yml` ; la session
 publie ensuite le brouillon :
 `gh release edit release-<version> --repo Duncan-Idaho/cosmere-advanced-encounters --draft=false --latest`.
-Pas de pré-release : `prerelease.yml` reste dans le dépôt comme chez l'amont, mais le fork ne s'en sert plus (workflow
-désactivé sur GitHub). Rien n'est publié sur foundryvtt.com. Un travail sans effet sur le module construit ne donne pas
+Pas de pré-release : `prerelease.yml` reste dans le dépôt comme chez l'amont, mais le fork ne s'en sert plus (lancement
+manuel seulement). Rien n'est publié sur foundryvtt.com. Un travail sans effet sur le module construit ne donne pas
 de release.
 
 ## Validation

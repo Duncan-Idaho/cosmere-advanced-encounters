@@ -1,9 +1,8 @@
 name: prerelease
 run-name: Create prerelease
+# Fork : lancement manuel seulement (l'amont lance ce workflow à chaque push sur `release-*`).
 on:
-  push:
-    branches:
-        - 'release-*'
+  workflow_dispatch:
 
 jobs:
   build:
