@@ -13,6 +13,11 @@ export interface Session {
     errors: string[];
 }
 
+// Le système fait tourner sans fin « Activate Turn » tant que la souris est dessus. Elle y reste d'un essai à
+// l'autre, et un bouton qui tourne n'est jamais « stable » pour Playwright : le clic attend jusqu'au dépassement.
+// Seule la rotation est coupée ; le clic reste celui de la vraie souris.
+const STILL_CONTROLS = '.combat-tracker .combatant-turn-finish-control { animation: none !important; }';
+
 export const moduleErrors = (session: Session) => session.errors.filter((e) => e.includes(MODULE_ID));
 
 export async function waitForReady(page: Page): Promise<void> {
@@ -24,6 +29,14 @@ export async function join(browser: Browser, baseURL: string, userName: string, 
     const context = await browser.newContext({ baseURL, viewport: VIEWPORT });
     // Réglage client : posé avant le chargement, il évite un rechargement.
     await context.addInitScript((noCanvas) => localStorage.setItem('core.noCanvas', noCanvas), String(!canvas));
+    await context.addInitScript((css) => {
+        const doc = (globalThis as any).document;
+        doc.addEventListener('DOMContentLoaded', () => {
+            const style = doc.createElement('style');
+            style.textContent = css;
+            doc.head.append(style);
+        });
+    }, STILL_CONTROLS);
     const page = await context.newPage();
 
     const errors: string[] = [];
