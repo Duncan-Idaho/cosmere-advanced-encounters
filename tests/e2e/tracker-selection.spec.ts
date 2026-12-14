@@ -300,6 +300,13 @@ test.describe('tracker : sélection du jeton', () => {
         await expect.poll(() => gm.evaluate(() => (game as any).combat.combatant?.id ?? null)).toBe(id);
     };
 
+    // La souris reste où le clic précédent l'a laissée : le tracker redessiné peut y remettre ce bouton.
+    test('« Activate Turn » déjà sous la souris : le clic passe', async () => {
+        await set({ turnStartSelect: 'off' });
+        await row(gm, table.npc.combatantIds[0]).locator('.combatant-turn-finish-control').hover();
+        await activate(gm, table.npc);
+    });
+
     test('début du tour d’un PNJ géré par le MJ : sélection côté MJ seulement', async () => {
         await set({ turnStartSelect: 'all' });
         await activate(gm, table.npc);
