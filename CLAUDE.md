@@ -57,13 +57,17 @@ dépôt) ; un défaut se signale dans « Pour le pilote ».
     `git remote set-url --push upstream-readonly DESACTIVE-pas-de-push-vers-l-amont` ;
   - `gh repo set-default Duncan-Idaho/cosmere-advanced-encounters`, et vérifier `gh repo set-default --view` ;
   - passer `--repo Duncan-Idaho/cosmere-advanced-encounters` à toute commande `gh` qui écrit.
-- Une release amont se reporte par une issue de ce dépôt (fusion de `upstream-readonly/main`, essai, pré-release).
+- Une release amont se reporte par une issue de ce dépôt (fusion de `upstream-readonly/main`, essai, release).
 - Garder l'écart avec l'amont **petit** et **séparé** : le mécanisme (registre, recherche, popup) dans ses propres
   fichiers, la liste intégrée dans un autre ; les fichiers propres au fork (`CLAUDE.md`, `.claude/`, sections du
   README, URL du manifeste) restent à part du texte repris de l'amont.
 - Rien ne se publie sur foundryvtt.com : `publish.yml` (amont) ne se lance pas ; l'identifiant y appartient à l'amont.
 - Versions du fork : `1.3.1.1`, `1.3.1.2`… (au-dessus de l'amont installé). Branches de release `release-<version>`,
-  comme l'amont (`release.yml`, `prerelease.yml`, `validate-release.yml`).
+  comme l'amont (`validate-release.yml`, `release.yml`) : version dans `src/module.json`, `package.json`,
+  `package-lock.json` et l'URL `download` (`node scripts/version-change.js` les règle depuis le nom de la branche), et
+  notes de la version dans `src/patch-notes.md` (`src/release-notes.md` quand `release.yml` juge la release majeure ou
+  mineure). Le titre de la PR devient le nom de la release, créée en brouillon puis publiée « latest » (voir le
+  contrat). Pas de pré-release : le workflow `prerelease` est désactivé sur GitHub.
 
 ## Contenu sous licence
 
@@ -84,7 +88,7 @@ npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
 npm run audit:movement -- <données>…   # actions à relire (voir README) ; à la main, quand le contenu change
 npm run test:e2e   # banc en jeu (tests/e2e/ : Playwright et lot Quench), sur le poste seulement, hors CI
 npm run test:e2e:v14   # le même sur Foundry 14 : système 3.1.2 au manifeste ouvert, sans les modules de règles
-MANIFEST_URL=… npm run test:release   # installation d'une pré-release par l'URL de son manifeste
+MANIFEST_URL=… npm run test:release   # installation d'une release par l'URL de son manifeste
 ```
 
 - Rollup, TypeScript ; entrée `src/index.ts` ; `src/module.json`, gabarits et `lang/` copiés dans `build/`.
@@ -92,7 +96,7 @@ MANIFEST_URL=… npm run test:release   # installation d'une pré-release par l'
   lié (le module lié remplace la publication amont du même identifiant) ; le module Quench doit y être actif.
 - **Jamais** `npm run link` (`scripts/link-foundry.js`) : il vise les données Foundry de l'humain.
 - Banc `tests/e2e/` : instance neuve à chaque lancement (`cae-e2e-<empreinte du dossier>`), modules de règles
-  téléchargés depuis la source, arrêt par pid. Avant une pré-release, tout rejouer sur `main` à jour.
+  téléchargés depuis la source, arrêt par pid. Avant une release, tout rejouer sur `main` à jour.
 - Système cible : **Cosmere RPG 3** (décision de l'humain du 2026-12-10), déclaré `minimum` 3.0.0 dans
   `module.json` ; la 2.x n'est plus déclarée ni essayée.
 

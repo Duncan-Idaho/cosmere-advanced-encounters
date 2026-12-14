@@ -64,7 +64,7 @@ test instance provided outside this repository (and an account that owns the Sto
 ```
 npm run test:e2e                         # build, new instance, content modules downloaded from source, Playwright + Quench
 npm run test:e2e:v14                     # the same on Foundry 14, without the content modules
-MANIFEST_URL=<…/module.json> npm run test:release   # installs a published (pre-)release by its manifest URL
+MANIFEST_URL=<…/module.json> npm run test:release   # installs a published release by its manifest URL
 ```
 
 The Cosmere system has no Foundry 14 release yet: `test:e2e:v14` installs system 3.1.2 in the test instance and removes
