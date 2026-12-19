@@ -4,7 +4,7 @@ import { ActionGroup, indexOfUsedAction, UsedAction } from '@module/documents/us
 
 const combattant = { id: 'c1' };
 function contexte(type: string | null = 'act', value: number | null = 2, combatant: any = combattant): ActionContext {
-    return { item: { system: { id: 'essai', activation: { cost: { type, value } } } }, actor: {}, combatant };
+    return { item: { system: { id: 'essai', activation: { cost: { type, value } } } }, actor: {}, combatant, triggered: false };
 }
 
 let erreurs: any;

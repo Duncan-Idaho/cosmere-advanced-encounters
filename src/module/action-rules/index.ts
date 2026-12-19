@@ -8,11 +8,14 @@
 // L'API est posée sur le module à `init` ; le hook est émis à `ready`, une fois tous les modules chargés.
 import type { AdvancedCosmereCombatant } from '../documents/combatant';
 import { MODULE_ID } from '../constants';
+import { TriggerChains } from './chains';
 import { ActionCostModifier, ActionFilter, ActionRules } from './engine';
+import { TRIGGERED_PAID } from './triggered-paid-list';
 
 export const REGISTER_ACTIONS_HOOK = `${MODULE_ID}.registerActions`;
 
 export const actionRules = new ActionRules();
+export const triggerChains = new TriggerChains(TRIGGERED_PAID);
 
 export interface ReservedActionGroup {
     /** Nom du groupe, affiché au survol dans le tracker ; un groupe du même nom est remplacé. */

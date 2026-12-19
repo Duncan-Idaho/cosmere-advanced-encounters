@@ -8,6 +8,7 @@ import { registerMovementTestBatch } from "./movement";
 import { registerConditionsTestBatch } from "./conditions";
 import { registerActionMovementTestBatch } from "./action-movement";
 import { registerActionRulesTestBatch } from "./action-rules";
+import { registerTriggeredTestBatch } from "./triggered";
 
 
 /* TODO: Add tests for:
@@ -53,5 +54,6 @@ export function registerInternalTestBatches(quench: Quench){
     registerUseItemTestBatch(quench);
     registerActionMovementTestBatch(quench);
     registerActionRulesTestBatch(quench);
+    registerTriggeredTestBatch(quench);
 
 }

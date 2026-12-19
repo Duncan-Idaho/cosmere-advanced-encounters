@@ -10,6 +10,8 @@ export class UsedAction{
     declare actionGroupUsedFromName?: string
     /** Objet utilisé, pour les filtres des groupes réservés ; jamais enregistré. Absent : action manuelle. */
     declare item?: CosmereItem
+    /** Action déclenchée par une autre, pour les filtres ; jamais enregistré. */
+    declare triggered?: boolean
     constructor(cost: number, name?: string, actionGroupName?: string, item?: CosmereItem){
         this.cost = cost;
         if(item) this.item = item;

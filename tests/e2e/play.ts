@@ -97,18 +97,31 @@ export async function answerDialogs(page: Page, done: () => Promise<boolean>): P
         ['consume', page.locator('[id$=".consume"] button[data-action="continue"]')],
         ['roll', page.locator('dialog.roll-configuration button[data-action="submit"]')],
     ];
-    const limit = Date.now() + 30_000;
+    // Sans dialogue ni fin pendant 30 s : échec (une action qui se rappelle en ouvre beaucoup à la suite).
+    let limit = Date.now() + 30_000;
     for (;;) {
         let answered = false;
         for (const [kind, button] of dialogs) {
             if ((await button.count()) > 0) {
+                // Attendre la disparition de ce dialogue-là : une action déclenchée peut en ouvrir un pareil aussitôt.
+                // `elementHandles` n'attend pas : le dialogue compté peut avoir disparu entre-temps.
+                const [element] = await button.elementHandles();
+                try {
+                    await element!.click({ timeout: 5_000 });
+                } catch {
+                    // Dialogue remplacé avant le clic : le tour suivant de la boucle répond au nouveau.
+                    answered = true;
+                    continue;
+                }
                 seen.push(kind);
-                await button.first().click();
-                await expect(button).toHaveCount(0);
+                await page.waitForFunction((node) => !node?.isConnected, element);
                 answered = true;
             }
         }
-        if (answered) continue;
+        if (answered) {
+            limit = Date.now() + 30_000;
+            continue;
+        }
         if ((await movementPopup(page).count()) > 0) return [...seen, 'movement'];
         if (await done()) return seen;
         if (Date.now() > limit) {

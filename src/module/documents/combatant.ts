@@ -215,6 +215,8 @@ export class AdvancedCosmereCombatant extends Combatant {
     private _localFreeActionsUsed?: UsedAction[];
     private _localSpecialActionsUsed?: UsedAction[];
     private _pendingActionsUpdate?: Promise<unknown>;
+    /** Écritures d'actions pas encore revenues. */
+    private _pendingActionsWrites?: number;
     private _localRemainingMovementFromLastAction?: Record<MovementType | "blink", number>;
 
     //#region GetSet
@@ -299,6 +301,14 @@ export class AdvancedCosmereCombatant extends Combatant {
     }
 
     public async pullActionsFromFlags() {
+        // Une écriture plus récente est en route : l'état local est en avance, son retour le rechargera.
+        if((this._pendingActionsWrites ?? 0) <= 1) this.readActionsFromFlags();
+        if(useTestHooks){
+            Hooks.callAll(TEST_HOOKS.PULL_ACTIONS, this.id!);
+        }
+    }
+
+    private readActionsFromFlags() {
         this._localActionsAvailableGroups = ActionGroup.DeserializeArray(this.getFlag(MODULE_ID, 'actionsAvailableGroups'));
         this._localReactionsAvailable = ActionGroup.DeserializeArray(this.getFlag(MODULE_ID, 'reactionsAvailable'));
         this._localActionsUsed = UsedAction.DeserializeArray(this.getFlag(MODULE_ID, 'actionsUsed'));
@@ -306,9 +316,6 @@ export class AdvancedCosmereCombatant extends Combatant {
         this._localFreeActionsUsed = UsedAction.DeserializeArray(this.getFlag(MODULE_ID, 'freeActionsUsed'));
         this._localSpecialActionsUsed = UsedAction.DeserializeArray(this.getFlag(MODULE_ID, 'specialActionsUsed'));
         this._localRemainingMovementFromLastAction = this.getFlag(MODULE_ID, "remainingMovementFromLastAction");
-        if(useTestHooks){
-            Hooks.callAll(TEST_HOOKS.PULL_ACTIONS, this.id!);
-        }
     }
     //#endregion Get
 
@@ -365,8 +372,13 @@ export class AdvancedCosmereCombatant extends Combatant {
             turnEvents: false,
             broadcast: true,
         }
-        this._pendingActionsUpdate = this.update(updateData, updateOperation);
-        await this._pendingActionsUpdate;
+        this._pendingActionsWrites = (this._pendingActionsWrites ?? 0) + 1;
+        try {
+            this._pendingActionsUpdate = this.update(updateData, updateOperation);
+            await this._pendingActionsUpdate;
+        } finally {
+            this._pendingActionsWrites -= 1;
+        }
     }
     //#endregion Set
 
@@ -602,10 +614,10 @@ export class AdvancedCosmereCombatant extends Combatant {
 
     /** Coût effectif de cet objet pour ce combattant, modules compris. */
     public getItemCost(item: CosmereItem): ActionCost{
-        return actionRules.costOf({ item, actor: this.actor, combatant: this });
+        return actionRules.costOf({ item, actor: this.actor, combatant: this, triggered: false });
     }
 
-    public canUseItem(item: CosmereItem, cost: ActionCost = this.getItemCost(item)): boolean{
+    public canUseItem(item: CosmereItem, cost: ActionCost = this.getItemCost(item), triggered = false): boolean{
         let groups: ActionGroup[];
         switch(cost.type){
             case ActionCostType.Action:
@@ -617,7 +629,7 @@ export class AdvancedCosmereCombatant extends Combatant {
             default:
                 return true;
         }
-        return cost.value === 0 || this.getBestGroup(groups, cost.value!, item) !== undefined;
+        return cost.value === 0 || this.getBestGroup(groups, cost.value!, item, triggered) !== undefined;
     }
     //#endregion
 
@@ -662,13 +674,13 @@ export class AdvancedCosmereCombatant extends Combatant {
 
     /** Action manuelle (bouton du tracker, sans objet) : le groupe cliqué, réservé ou non. */
     private getBestGroupForUsedAction(groups: ActionGroup[], action: UsedAction): ActionGroup | undefined{
-        if(action.item) return this.getBestGroup(groups, action.cost, action.item);
+        if(action.item) return this.getBestGroup(groups, action.cost, action.item, action.triggered);
         const name = action.actionGroupUsedFromName ?? "base";
         return groups.find((group) => group.name == name && group.remaining >= action.cost);
     }
 
-    private getBestGroup(groups: ActionGroup[], cost: number, item: CosmereItem): ActionGroup | undefined{
-        return chooseGroup(groups, cost, (filter) => actionRules.matches(filter, { item, actor: this.actor, combatant: this }));
+    private getBestGroup(groups: ActionGroup[], cost: number, item: CosmereItem, triggered = false): ActionGroup | undefined{
+        return chooseGroup(groups, cost, (filter) => actionRules.matches(filter, { item, actor: this.actor, combatant: this, triggered }));
     }
 }
 
