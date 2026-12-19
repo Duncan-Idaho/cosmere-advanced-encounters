@@ -395,6 +395,7 @@ async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: 
     await applyMovementFromItem(combatant, cosmereItem, options);
     const reaction = new UsedAction(cost, cosmereItem.name, undefined, cosmereItem);
     reaction.triggered = (options as TriggerOptions)._eti !== undefined;
+    if(reaction.triggered && cost === 0) reaction.included = true;
     await combatant.useReaction(reaction);
 }
 
@@ -402,6 +403,7 @@ async function handleUseAction(combatant: AdvancedCosmereCombatant, cosmereItem:
     await applyMovementFromItem(combatant, cosmereItem, options);
     let usedAction = new UsedAction(cost, cosmereItem.name, undefined, cosmereItem);
     usedAction.triggered = (options as TriggerOptions)._eti !== undefined;
+    if(usedAction.triggered && cost === 0) usedAction.included = true;
     await combatant.useAction(usedAction);
 }
 

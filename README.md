@@ -104,6 +104,8 @@ the start of its next turn, whatever “Refresh combatant actions time” says:
 > // Also available any time after `init`, on the same api object as registerMovement:
 > const api = game.modules.get('cosmere-advanced-encounters').api;
 > await api.addActionGroup(combatant, { name: 'Strikes', count: 1, filter: 'my-module.strikes' });
+> // Reserved reactions:
+> await api.addActionGroup(combatant, { name: 'Guard', count: 1, filter: 'my-module.guard', type: 'rea' });
 > ```
 >
 > - `registerActionFilter(id, filter)`: returns `true` for the actions the group accepts. Only the id is saved with the
@@ -112,13 +114,16 @@ the start of its next turn, whatever “Refresh combatant actions time” says:
 >   or `'spe'`; `value` is an integer, 0 or more. Several modifiers apply in registration order, each on the previous
 >   result. The cost is computed once per use: the check before the use and the count after it share it. A cost of 0 uses
 >   nothing and raises no “not enough actions” warning; the action still shows in the tracker.
-> - `addActionGroup(combatant, { name, count, filter })`: adds `count` actions until the combatant's next turn starts,
+> - `addActionGroup(combatant, { name, count, filter, type })`: adds `count` actions (`type: 'act'`, the default) or
+>   reactions (`type: 'rea'`) until the combatant's next turn starts,
 >   whatever the refresh setting (a refresh at the start of a round removes them too). `name` shows in the tracker's
 >   tooltip; a group with the same name is replaced. The caller needs update permission on the combatant.
 > - Filters and cost modifiers get `triggered`: `true` for an action used by another one. Its `cost` then starts at a
 >   `value` of 0 (except for the built-in exceptions); a modifier can still change it.
 > - An action that fits takes its whole cost from a reserved group first, then from the ordinary actions; a cost is never
->   split between groups.
+>   split between groups. A cost of 0 takes nothing from a reserved group.
+> - In the tracker, reserved actions and reactions have their own color and, once used, stay in it, greyed. An action
+>   included in the one that triggered it shows the same way. Tooltips say which is which.
 > - To give a group every turn, call `addActionGroup` on the active GM's client (`game.user.isActiveGM`), from a
 >   `combatTurnChange` listener added at `ready` or later, so that it runs after this module's own refresh.
 > - Ids are global: registering an id again replaces it. Prefix yours with your module's id.

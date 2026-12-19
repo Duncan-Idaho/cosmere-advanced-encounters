@@ -24,6 +24,8 @@ export interface ReservedActionGroup {
     count: number;
     /** Identifiant d'un filtre enregistré. */
     filter: string;
+    /** Actions (`'act'`, par défaut) ou réactions (`'rea'`). */
+    type?: 'act' | 'rea';
 }
 
 export interface ActionsApi {
@@ -36,13 +38,14 @@ export interface ActionsApi {
 export const actionsApi: ActionsApi = {
     registerActionFilter: (id, filter) => actionRules.registerFilter(id, filter),
     registerActionCost: (id, modifier) => actionRules.registerCost(id, modifier),
-    addActionGroup: async (combatant, { name, count, filter }) => {
+    addActionGroup: async (combatant, { name, count, filter, type = 'act' }) => {
         if (typeof name !== 'string' || name === '' || name === 'base') {
             throw new Error('addActionGroup: name must be a non-empty string other than "base"');
         }
         if (!Number.isInteger(count) || count < 1) throw new Error(`addActionGroup(${name}): count must be an integer >= 1`);
         if (!actionRules.hasFilter(filter)) throw new Error(`addActionGroup(${name}): unknown filter "${filter}"`);
-        await combatant.addReservedActionGroup(name, count, filter);
+        if (type !== 'act' && type !== 'rea') throw new Error(`addActionGroup(${name}): type must be 'act' or 'rea'`);
+        await combatant.addReservedActionGroup(name, count, filter, type);
     },
 };
 

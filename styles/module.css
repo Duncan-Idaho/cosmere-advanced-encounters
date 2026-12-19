@@ -1,0 +1,19 @@
+/* Actions en plus (réservées, ou comprises dans une autre) : une couleur à elles ; utilisées, la même, grisée. */
+body {
+    --cae-extra-color: #4fd8ff;
+}
+body.theme-light,
+.themed.theme-light {
+    --cae-extra-color: #005f9e;
+}
+.themed.theme-dark {
+    --cae-extra-color: #4fd8ff;
+}
+.combatant-controls button.combatant-control.cae-extra,
+.combatant-controls button.combatant-control.cae-extra:hover {
+    color: var(--cae-extra-color);
+}
+.combatant-controls button.combatant-control.cae-extra.cae-spent {
+    filter: saturate(0.6);
+    opacity: 0.65;
+}

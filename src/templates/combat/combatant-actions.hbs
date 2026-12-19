@@ -1,20 +1,30 @@
 <div class="combatant-controls flexrow">
     {{#each reactionsAvailable as |availableReaction|}}
         {{#if (gt availableReaction.remaining 0)}}
-            <button type="button" class="inline-control combatant-control icon fa-solid cosmere-icon active reactions-available"
+            <button type="button" class="inline-control combatant-control icon fa-solid cosmere-icon active reactions-available{{#if availableReaction.filter}} reactions-reserved cae-extra{{/if}}"
                 data-action="useReaction"
+                {{#if availableReaction.filter}}
+                data-tooltip-text="{{localize "cosmere-advanced-encounters.use_reserved_reaction"}}: {{availableReaction.name}}"
+                {{else}}
                 data-tooltip="cosmere-advanced-encounters.use_reaction"
+                {{/if}}
                 action-group-name="{{availableReaction.name}}">
                 <i class = "cosmere-icon">r</i>
             </button>
         {{/if}}
     {{/each}}
     {{#each reactionsUsed as |usedReaction|}}
-        <button type="button" class="inline-control combatant-control icon fa-solid cosmere-icon reaction-used"
+        <button type="button" class="inline-control combatant-control icon fa-solid cosmere-icon reaction-used{{#if usedReaction.included}} cae-extra cae-spent cae-included{{else if usedReaction.reservedGroup}} cae-extra cae-spent cae-reserved{{/if}}"
             {{#if (allowRestoreButtonAction ...id)}}
             data-action="restoreReaction"
             {{/if}}
+            {{#if usedReaction.included}}
+            data-tooltip-text="{{localize "cosmere-advanced-encounters.restore_included_reaction"}}: {{usedReaction.name}}"
+            {{else if usedReaction.reservedGroup}}
+            data-tooltip-text="{{localize "cosmere-advanced-encounters.restore_reserved_reaction"}} ({{usedReaction.reservedGroup}}): {{usedReaction.name}}"
+            {{else}}
             data-tooltip-text="{{localize "cosmere-advanced-encounters.restore_reaction"}}: {{usedReaction.name}}"
+            {{/if}}
             action-group-name = "{{usedReaction.actionGroupUsedFromName}}"
             action-name="{{usedReaction.name}}" action-cost="{{usedReaction.cost}}">
             <i class = "cosmere-icon">r</i>
@@ -22,7 +32,7 @@
     {{/each}}
     {{#each actionsAvailableGroups as |availableActionGroup|}}
         {{#if (gt availableActionGroup.remaining 0)}}
-            <button type="button" class="inline-control combatant-control icon fa-solid active actions-available{{#if availableActionGroup.filter}} actions-reserved{{/if}}"
+            <button type="button" class="inline-control combatant-control icon fa-solid active actions-available{{#if availableActionGroup.filter}} actions-reserved cae-extra{{/if}}"
                 data-action="useAction"
                 {{#if availableActionGroup.filter}}
                 data-tooltip-text="{{localize "cosmere-advanced-encounters.use_reserved_action"}}: {{availableActionGroup.name}}"
@@ -35,11 +45,17 @@
         {{/if}}
     {{/each}}
     {{#each actionsUsed as |usedAction|}}
-        <button type="button" class="inline-control combatant-control icon fa-solid cosmere-icon actions-used"
+        <button type="button" class="inline-control combatant-control icon fa-solid cosmere-icon actions-used{{#if usedAction.included}} cae-extra cae-spent cae-included{{else if usedAction.reservedGroup}} cae-extra cae-spent cae-reserved{{/if}}"
             {{#if (allowRestoreButtonAction ...id)}}
             data-action="restoreAction"
             {{/if}}
+            {{#if usedAction.included}}
+            data-tooltip-text="{{localize "cosmere-advanced-encounters.restore_included_action"}}: {{usedAction.name}}"
+            {{else if usedAction.reservedGroup}}
+            data-tooltip-text="{{localize "cosmere-advanced-encounters.restore_reserved_action"}} ({{usedAction.reservedGroup}}): {{usedAction.name}}"
+            {{else}}
             data-tooltip-text="{{localize "cosmere-advanced-encounters.restore_action"}}: {{usedAction.name}}"
+            {{/if}}
             action-group-name = "{{usedAction.actionGroupUsedFromName}}"
             action-name="{{usedAction.name}}" action-cost="{{usedAction.cost}}">
             <i class = "cosmere-icon">{{usedAction.cost}}</i>
