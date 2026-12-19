@@ -114,11 +114,12 @@ for (const role of ['MJ', 'joueur'] as const) {
             await setStatus(gm, fight, 'immobilized', true);
             const x = await tokenX(gm);
             await dragToken(page, 1);
+            // Le temps qu'une action automatique soit décomptée.
+            await page.waitForTimeout(3000);
+            await expect.poll(() => state(gm, fight)).toMatchObject({ walk: 0, actions: 3 });
             // Réglage par défaut : avertir, sans bloquer.
             await expect.poll(() => tokenX(gm)).toBe(x + 100);
             await expect(warning(page).first()).toBeVisible();
-            await page.waitForTimeout(2000);
-            await expect.poll(() => state(gm, fight)).toMatchObject({ walk: 0, actions: 3 });
         });
     });
 }
