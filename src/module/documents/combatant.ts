@@ -209,6 +209,8 @@ export class AdvancedCosmereCombatant extends Combatant {
     private _localFreeActionsUsed?: UsedAction[];
     private _localSpecialActionsUsed?: UsedAction[];
     private _pendingActionsUpdate?: Promise<unknown>;
+    /** Écritures d'actions pas encore revenues. */
+    private _pendingActionsWrites?: number;
     private _localRemainingMovementFromLastAction?: Record<MovementType | "blink", number>;
 
     //#region GetSet
@@ -293,6 +295,14 @@ export class AdvancedCosmereCombatant extends Combatant {
     }
 
     public async pullActionsFromFlags() {
+        // Une écriture plus récente est en route : l'état local est en avance, son retour le rechargera.
+        if((this._pendingActionsWrites ?? 0) <= 1) this.readActionsFromFlags();
+        if(useTestHooks){
+            Hooks.callAll(TEST_HOOKS.PULL_ACTIONS, this.id!);
+        }
+    }
+
+    private readActionsFromFlags() {
         this._localActionsAvailableGroups = ActionGroup.DeserializeArray(this.getFlag(MODULE_ID, 'actionsAvailableGroups'));
         this._localReactionsAvailable = ActionGroup.DeserializeArray(this.getFlag(MODULE_ID, 'reactionsAvailable'));
         this._localActionsUsed = UsedAction.DeserializeArray(this.getFlag(MODULE_ID, 'actionsUsed'));
@@ -300,9 +310,6 @@ export class AdvancedCosmereCombatant extends Combatant {
         this._localFreeActionsUsed = UsedAction.DeserializeArray(this.getFlag(MODULE_ID, 'freeActionsUsed'));
         this._localSpecialActionsUsed = UsedAction.DeserializeArray(this.getFlag(MODULE_ID, 'specialActionsUsed'));
         this._localRemainingMovementFromLastAction = this.getFlag(MODULE_ID, "remainingMovementFromLastAction");
-        if(useTestHooks){
-            Hooks.callAll(TEST_HOOKS.PULL_ACTIONS, this.id!);
-        }
     }
     //#endregion Get
 
@@ -359,8 +366,13 @@ export class AdvancedCosmereCombatant extends Combatant {
             turnEvents: false,
             broadcast: true,
         }
-        this._pendingActionsUpdate = this.update(updateData, updateOperation);
-        await this._pendingActionsUpdate;
+        this._pendingActionsWrites = (this._pendingActionsWrites ?? 0) + 1;
+        try {
+            this._pendingActionsUpdate = this.update(updateData, updateOperation);
+            await this._pendingActionsUpdate;
+        } finally {
+            this._pendingActionsWrites -= 1;
+        }
     }
     //#endregion Set
 

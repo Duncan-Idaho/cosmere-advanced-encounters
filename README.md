@@ -56,6 +56,13 @@ A personal module, shared publicly in case it helps someone else. It is written 
 >   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
 > - A module's registration replaces the built-in entry for that id.
 >
+> ### Triggered actions
+>
+> When an action makes the system use another one (a `use-item` event), only the first one is paid: the triggered
+> action costs 0, raises no “not enough actions” warning and is never blocked. It still shows in the tracker, and its
+> movement still applies. An object is listed once per chain, and a boss is not asked again which turn to use. A few
+> talents that modify an action you pay for are exceptions (a built-in list): their triggered action keeps its cost.
+>
 > ### Reserved actions and action cost
 >
 > Another module can give a combatant actions reserved for some uses, and change what an action costs. Register
@@ -64,7 +71,7 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > ```js
 > Hooks.once('cosmere-advanced-encounters.registerActions', (api) => {
 >     api.registerActionFilter('my-module.strikes', ({ item, actor, combatant }) => item.system.id === 'my-strike');
->     api.registerActionCost('my-module.free-strike', ({ item, actor, combatant, cost }) =>
+>     api.registerActionCost('my-module.free-strike', ({ item, actor, combatant, cost, triggered }) =>
 >         item.system.id === 'my-strike' ? { value: 0 } : undefined);
 > });
 > // Also available any time after `init`, on the same api object as registerMovement:
@@ -81,6 +88,8 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > - `addActionGroup(combatant, { name, count, filter })`: adds `count` actions until the combatant's next turn starts,
 >   whatever the refresh setting (a refresh at the start of a round removes them too). `name` shows in the tracker's
 >   tooltip; a group with the same name is replaced. The caller needs update permission on the combatant.
+> - Filters and cost modifiers get `triggered`: `true` for an action used by another one. Its `cost` then starts at a
+>   `value` of 0 (except for the built-in exceptions); a modifier can still change it.
 > - An action that fits takes its whole cost from a reserved group first, then from the ordinary actions; a cost is never
 >   split between groups.
 > - To give a group every turn, call `addActionGroup` on the active GM's client (`game.user.isActiveGM`), from a
