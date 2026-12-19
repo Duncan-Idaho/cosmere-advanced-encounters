@@ -6,6 +6,14 @@ import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
 import { closeWindows, newFight, state, useAction, type Fight } from './play';
 
+/** Le personnage sert aux autres bancs : aucun état ne doit lui rester. */
+async function clearStatuses(gm: Page): Promise<void> {
+    await gm.evaluate(async (name) => {
+        const actor = (game as any).actors.getName(name);
+        for (const status of [...actor.statuses]) await actor.toggleStatusEffect(status, { active: false });
+    }, CHARACTER);
+}
+
 /** Pose ou retire un état sur l'acteur du combattant (préparation, par le MJ). */
 async function setStatus(gm: Page, fight: Fight, status: string, active: boolean): Promise<void> {
     await gm.evaluate(
@@ -69,10 +77,7 @@ for (const role of ['MJ', 'joueur'] as const) {
             await refill(gm);
             // En pause, un joueur ne peut pas déplacer son jeton.
             await gm.evaluate(() => (game as any).togglePause(false, { broadcast: true }));
-            await gm.evaluate(async (name) => {
-                const actor = (game as any).actors.getName(name);
-                for (const status of [...actor.statuses]) await actor.toggleStatusEffect(status, { active: false });
-            }, CHARACTER);
+            await clearStatuses(gm);
             fight = await newFight(gm, CHARACTER);
             await expect.poll(() => state(page, fight)).toMatchObject({ actions: 3, walk: 0 });
             speed = await walkSpeed(gm);
@@ -82,6 +87,7 @@ for (const role of ['MJ', 'joueur'] as const) {
 
         test.afterEach(async ({ gmSession }) => {
             await closeWindows(page);
+            await clearStatuses(gmSession.page);
             expect(moduleErrors(session).length + moduleErrors(gmSession).length).toBe(errorsBefore);
         });
 
