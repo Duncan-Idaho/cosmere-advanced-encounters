@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+    endingSurprisedEffects,
     endSurprisedTurns,
     inTurnOrder,
+    isSurpriseEnding,
     KEEP_REACTION,
     startSurprisedTurn,
     warnFastTurnWhileSurprised,
@@ -105,6 +107,20 @@ describe('Surprised à la fin du tour', () => {
         await endSurprisedTurns(combat(fast, slow), null);
         expect(actor.effects.size).toBe(0);
         expect(messages).toHaveLength(1);
+    });
+
+    it('au début du tour suivant du même acteur, l’état qui part ne compte plus et n’est pas noté', async () => {
+        const actor = acteur();
+        const fast = combattant('rapide', actor);
+        const slow = combattant('lent', actor);
+        await startSurprisedTurn(fast);
+        const ending = endingSurprisedEffects(combat(fast, slow), 'lent');
+        expect(isSurpriseEnding(actor, ending)).toBe(true);
+        await startSurprisedTurn(slow, ending);
+        expect(slow.update).not.toHaveBeenCalled();
+
+        actor.effects.set('e2', { id: 'e2', statuses: new Set(['surprised']) });
+        expect(isSurpriseEnding(actor, ending)).toBe(false);
     });
 
     it('combattant caché : message au seul MJ', async () => {

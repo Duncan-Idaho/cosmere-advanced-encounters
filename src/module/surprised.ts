@@ -26,11 +26,35 @@ function record(combatant: any, effectIds: string[]) {
     );
 }
 
-/** Note les effets présents quand le tour du combattant commence. */
-export async function startSurprisedTurn(combatant: any): Promise<void> {
+const surprisedEffectIds = (actor: any): string[] =>
+    [...actor.effects.filter((e: any) => !e.disabled && e.statuses.has(STATUS))].map((e: any) => e.id);
+
+/** Les effets que la fin des tours autres que celui en cours va retirer. */
+export function endingSurprisedEffects(combat: any, currentId: string | null): Set<string> {
+    const ids = new Set<string>();
+    if (!applies()) return ids;
+    for (const combatant of combat.combatants) {
+        if (combatant.id === currentId) continue;
+        for (const id of combatant.getFlag(MODULE_ID, SURPRISED_AT_TURN_START) ?? []) ids.add(id);
+    }
+    return ids;
+}
+
+/** Vrai si l'acteur n'est plus Surprised une fois ces effets retirés (boss : même acteur au tour suivant). */
+export function isSurpriseEnding(actor: any, ending: Set<string>): boolean {
+    if (!ending.size) return false;
+    const ids = surprisedEffectIds(actor);
+    return ids.length > 0 && ids.every((id) => ending.has(id));
+}
+
+/**
+ * Note les effets présents quand le tour du combattant commence. Ils sont lus tout de suite ; seule l'écriture
+ * attend son tour.
+ */
+export async function startSurprisedTurn(combatant: any, ending: Set<string> = new Set()): Promise<void> {
     if (!applies() || !combatant.actor) return;
-    const ids = [...combatant.actor.effects.filter((e: any) => !e.disabled && e.statuses.has(STATUS))].map((e: any) => e.id);
-    if (ids.length) await record(combatant, ids);
+    const ids = surprisedEffectIds(combatant.actor).filter((id) => !ending.has(id));
+    if (ids.length) await inTurnOrder(() => record(combatant, ids));
 }
 
 /** Finit les tours autres que celui en cours : retire les effets notés à leur début. */

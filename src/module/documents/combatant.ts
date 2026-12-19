@@ -11,7 +11,7 @@ import { ActionGroup, indexOfUsedAction, UsedAction } from './used-action';
 import { actionRules } from '../action-rules';
 import { ActionCost, chooseGroup } from '../action-rules/engine';
 import { getModuleSetting, SETTINGS } from '../settings';
-import { SURPRISED_AT_TURN_START, warnFastTurnWhileSurprised } from '../surprised';
+import { isSurpriseEnding, SURPRISED_AT_TURN_START, warnFastTurnWhileSurprised } from '../surprised';
 import { TEST_HOOKS } from '../tests/helpers/test-hooks';
 
 let _schema:
@@ -371,7 +371,8 @@ export class AdvancedCosmereCombatant extends Combatant {
 
     /* --- Public action interfaces ---*/
     //#region CombatantTurnActions_PublicActionInterfaces
-    public async onTurnStart(){
+    /** `ending` : les effets Surprised que la fin du tour précédent est en train de retirer. */
+    public async onTurnStart(ending: Set<string> = new Set()){
         let actionsOnTurn = this.getMaxBaseActionsOnTurn();
         this.actionsAvailableGroups = [new ActionGroup(actionsOnTurn, "base")];
         this.reactionsAvailable = [new ActionGroup(1, "base")];
@@ -379,12 +380,12 @@ export class AdvancedCosmereCombatant extends Combatant {
         this.reactionsUsed = [];
         this.freeActionsUsed = [];
         this.specialActionsUsed = [];
-        this.applyConditionsToActions();
+        this.applyConditionsToActions(ending);
         this._localRemainingMovementFromLastAction = this.getDefaultRemainingMovementFromLastAction();
         await this.sendUpdateFromActions();
     }
 
-    protected applyConditionsToActions(){
+    protected applyConditionsToActions(ending: Set<string>){
         // Check the setting, and if we don't apply conditions to actions, return
         if(!getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS)){
             return;
@@ -394,7 +395,7 @@ export class AdvancedCosmereCombatant extends Combatant {
             this.useAction(new UsedAction(2, game.i18n?.localize("COSMERE.Status.Stunned")), "base", false);
             return;
         }
-        if(this.actor.statuses.has(Status.Surprised)) {
+        if(this.actor.statuses.has(Status.Surprised) && !isSurpriseEnding(this.actor, ending)) {
             this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Surprised")), "base", false);
             this.useAction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Surprised")), "base", false);
             return;

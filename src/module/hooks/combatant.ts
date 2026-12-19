@@ -13,7 +13,7 @@ import { applyMovementFromItem, getDefaultMovementItemForType, QueuedMoveData, r
 import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
 import { actionRules } from "../action-rules";
 import { itemCost, UsageCosts } from "../action-rules/engine";
-import { endSurprisedTurns, inTurnOrder, KEEP_REACTION, startSurprisedTurn } from "../surprised";
+import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, KEEP_REACTION, startSurprisedTurn } from "../surprised";
 
 
 export function activateCombatantHooks(){
@@ -349,21 +349,20 @@ Hooks.on("combatTurnChange", async (
     const currentId = current.combatantId ?? null;
     const turnStarts = prior?.combatantId !== currentId || prior?.round !== current.round;
 
-    await inTurnOrder(async () => {
-        await endSurprisedTurns(combat, currentId);
-        const combatant = currentId ? combat.combatants.get(currentId) : undefined;
-        if(!combatant){
-            return;
-        }
-        if(turnStarts){
-            await startSurprisedTurn(combatant);
-        }
-        if(getModuleSetting(SETTINGS.REFRESH_COMBATANT_ACTIONS_WHEN) != RefreshCombatantActionsWhenOptions.turnStart){
-            // Les actions réservées ne valent que pour un tour, quel que soit le réglage
-            await combatant.clearReservedActionGroups();
-            return;
-        }
+    const ending = endingSurprisedEffects(combat, currentId);
+    const ended = inTurnOrder(() => endSurprisedTurns(combat, currentId));
+    const combatant = currentId ? combat.combatants.get(currentId) : undefined;
+    if(!combatant){
+        await ended;
+        return;
+    }
+    const noted = turnStarts ? startSurprisedTurn(combatant, ending) : undefined;
 
-        await combatant.onTurnStart();
-    });
+    // La remise à zéro part sans attendre : un module qui écoute ce hook ensuite doit passer après elle
+    const refreshed = getModuleSetting(SETTINGS.REFRESH_COMBATANT_ACTIONS_WHEN) == RefreshCombatantActionsWhenOptions.turnStart
+        ? combatant.onTurnStart(ending)
+        // Les actions réservées ne valent que pour un tour, quel que soit le réglage
+        : combatant.clearReservedActionGroups();
+
+    await Promise.all([ended, noted, refreshed]);
 });
