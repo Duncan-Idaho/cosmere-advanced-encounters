@@ -11,6 +11,7 @@ import { ActionGroup, indexOfUsedAction, UsedAction } from './used-action';
 import { actionRules } from '../action-rules';
 import { ActionCost, chooseGroup } from '../action-rules/engine';
 import { getModuleSetting, SETTINGS } from '../settings';
+import { SURPRISED_AT_TURN_START, warnFastTurnWhileSurprised } from '../surprised';
 import { TEST_HOOKS } from '../tests/helpers/test-hooks';
 
 let _schema:
@@ -49,7 +50,8 @@ export class AdvancedCosmereCombatant extends Combatant {
             `flags.${MODULE_ID}.actionsUsed`,
             `flags.${MODULE_ID}.freeActionsUsed`,
             `flags.${MODULE_ID}.specialActionsUsed`,
-            `flags.${MODULE_ID}.remainingMovementFromLastAction`
+            `flags.${MODULE_ID}.remainingMovementFromLastAction`,
+            `flags.${MODULE_ID}.${SURPRISED_AT_TURN_START}`
         ];
         if (operation.noPropagateKeys) {
             // If the operation had instructions to ignore any more keys of the update, add those here
@@ -173,6 +175,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     public async toggleTurnSpeed() {
         const newSpeed =
             this.turnSpeed === TurnSpeed.Slow ? TurnSpeed.Fast : TurnSpeed.Slow;
+        if (newSpeed === TurnSpeed.Fast) warnFastTurnWhileSurprised(this);
 
         // Update the turn speed
         await this.update({
