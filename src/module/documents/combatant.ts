@@ -7,7 +7,9 @@ import { CosmereActor, CosmereItem } from '@system/documents';
 
 import { AnyMutableObject } from '@league-of-foundry-developers/foundry-vtt-types/utils';
 import { MODULE_ID, SYSTEM_ID } from '@module/constants';
-import { ActionGroup, UsedAction } from './used-action';
+import { ActionGroup, indexOfUsedAction, UsedAction } from './used-action';
+import { actionRules } from '../action-rules';
+import { ActionCost, chooseGroup } from '../action-rules/engine';
 import { getModuleSetting, SETTINGS } from '../settings';
 import { TEST_HOOKS } from '../tests/helpers/test-hooks';
 
@@ -206,6 +208,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     private _localReactionsUsed?: UsedAction[];
     private _localFreeActionsUsed?: UsedAction[];
     private _localSpecialActionsUsed?: UsedAction[];
+    private _pendingActionsUpdate?: Promise<unknown>;
     private _localRemainingMovementFromLastAction?: Record<MovementType | "blink", number>;
 
     //#region GetSet
@@ -356,7 +359,8 @@ export class AdvancedCosmereCombatant extends Combatant {
             turnEvents: false,
             broadcast: true,
         }
-        await this.update(updateData, updateOperation);
+        this._pendingActionsUpdate = this.update(updateData, updateOperation);
+        await this._pendingActionsUpdate;
     }
     //#endregion Set
 
@@ -444,9 +448,29 @@ export class AdvancedCosmereCombatant extends Combatant {
         await this.sendUpdateFromActions();
     }
 
+    /** Réserve des actions jusqu'au début du prochain tour du combattant ; un groupe du même nom est remplacé. */
+    public async addReservedActionGroup(name: string, count: number, filter: string){
+        // Une remise à zéro en cours d'écriture : l'attendre, l'écart est calculé d'après les données enregistrées.
+        await this._pendingActionsUpdate?.catch(() => undefined);
+        this.actionsAvailableGroups = [
+            ...this.actionsAvailableGroups.filter((group) => group.name !== name),
+            new ActionGroup(count, name, undefined, filter),
+        ];
+        await this.sendUpdateFromActions();
+    }
+
+    /** Retire les groupes réservés et les actions qui y ont été prises (elles ne peuvent plus être rendues). */
+    public async clearReservedActionGroups(){
+        const reserved = this.actionsAvailableGroups.filter((group) => group.filter !== undefined);
+        if(reserved.length == 0) return;
+        this.actionsAvailableGroups = this.actionsAvailableGroups.filter((group) => group.filter === undefined);
+        this.actionsUsed = this.actionsUsed.filter((action) => !reserved.some((group) => group.name == action.actionGroupUsedFromName));
+        await this.sendUpdateFromActions();
+    }
+
     public async useAction(action : UsedAction, actionGroupName? : string, updateNow: boolean = true){
         // console.log("useAction");
-        let actionGroupToUse : ActionGroup;
+        let actionGroupToUse : ActionGroup | undefined;
         if(actionGroupName){
             actionGroupToUse = this.getActionGroupByName(actionGroupName);
         }
@@ -469,7 +493,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     }
 
     public async removeAction(action: UsedAction, updateNow: boolean = true){
-        let actionIndex = this.actionsUsed.findIndex((element) => (element.cost == action.cost && element.name == action.name));
+        let actionIndex = indexOfUsedAction(this.actionsUsed, action);
         let actionGroup = this.getActionGroupByName(action.actionGroupUsedFromName!);
 
 
@@ -484,7 +508,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     }
 
     public async useReaction(reaction: UsedAction, reactionGroupName? : string, updateNow: boolean = true){
-        let reactionGroupToUse : ActionGroup;
+        let reactionGroupToUse : ActionGroup | undefined;
         if(reactionGroupName){
             reactionGroupToUse = this.getReactionGroupByName(reactionGroupName);
         }
@@ -507,7 +531,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     }
 
     public async removeReaction(reaction: UsedAction, updateNow: boolean = true){
-        let reactionIndex = this.reactionsUsed.findIndex((element) => (element.cost == reaction.cost && element.name == reaction.name));
+        let reactionIndex = indexOfUsedAction(this.reactionsUsed, reaction);
         let reactionGroup = this.getReactionGroupByName(reaction.actionGroupUsedFromName!);
 
         if(!reactionGroup){
@@ -557,31 +581,24 @@ export class AdvancedCosmereCombatant extends Combatant {
         this.setMaxBaseActions();
     }
 
-    public canUseItem(item: CosmereItem): boolean{
-        switch(item.system.activation.cost.type){
+    /** Coût effectif de cet objet pour ce combattant, modules compris. */
+    public getItemCost(item: CosmereItem): ActionCost{
+        return actionRules.costOf({ item, actor: this.actor, combatant: this });
+    }
+
+    public canUseItem(item: CosmereItem, cost: ActionCost = this.getItemCost(item)): boolean{
+        let groups: ActionGroup[];
+        switch(cost.type){
             case ActionCostType.Action:
-                for(const actionGroup of this.actionsAvailableGroups){
-                    if(actionGroup.actionIsInGroup && (!actionGroup.actionIsInGroup(item))){
-                        continue;
-                    }
-                    if(actionGroup.remaining >= item.system.activation.cost.value){
-                        return true;
-                    }
-                }
-                return false;
+                groups = this.actionsAvailableGroups;
+                break;
             case ActionCostType.Reaction:
-                for(const reactionGroup of this.reactionsAvailable){
-                    if(reactionGroup.actionIsInGroup && (!reactionGroup.actionIsInGroup(item))){
-                        continue;
-                    }
-                    if(reactionGroup.remaining > 0){
-                        return true;
-                    }
-                }
-                return false;
+                groups = this.reactionsAvailable;
+                break;
             default:
                 return true;
         }
+        return cost.value === 0 || this.getBestGroup(groups, cost.value!, item) !== undefined;
     }
     //#endregion
 
@@ -607,27 +624,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     }
 
     protected getBestGroupForAction(action: UsedAction){
-        let matchingLimitedActionGroups = [];
-        let matchingActionGroups = [];
-        // Find all the action groups which this action could fit into
-        for (const actionGroup of this.actionsAvailableGroups){
-            if(actionGroup.remaining >= action.cost){
-                if(actionGroup.actionIsInGroup && actionGroup.actionIsInGroup(action)){
-                    matchingLimitedActionGroups.push(actionGroup);
-                    matchingActionGroups.push(actionGroup);
-                }
-                else if(!(actionGroup.actionIsInGroup)){
-                    matchingActionGroups.push(actionGroup);
-                }
-            }
-        }
-        if(matchingLimitedActionGroups.length != 0){
-            // TODO: Prompt the user to select a group instead of just selecting the 0th element
-            return matchingLimitedActionGroups[0];
-        }
-        else{
-            return matchingActionGroups[0];
-        }
+        return this.getBestGroupForUsedAction(this.actionsAvailableGroups, action);
     }
 
     protected getReactionGroupByName(name: string){
@@ -640,28 +637,19 @@ export class AdvancedCosmereCombatant extends Combatant {
         return this.reactionsAvailable[0];
     }
 
-    protected getBestGroupForReaction(action: UsedAction){
-        let matchingLimitedActionGroups = [];
-        let matchingActionGroups = [];
-        // Find all the action groups which this action could fit into
-        for (const actionGroup of this.reactionsAvailable){
-            if(actionGroup.remaining >= action.cost){
-                if(actionGroup.actionIsInGroup && actionGroup.actionIsInGroup(action)){
-                    matchingLimitedActionGroups.push(actionGroup);
-                    matchingActionGroups.push(actionGroup);
-                }
-                else if(!(actionGroup.actionIsInGroup)){
-                    matchingActionGroups.push(actionGroup);
-                }
-            }
-        }
-        if(matchingLimitedActionGroups.length != 0){
-            // TODO: Prompt the user to select a group instead of just selecting the 0th element
-            return matchingLimitedActionGroups[0];
-        }
-        else{
-            return matchingActionGroups[0];
-        }
+    protected getBestGroupForReaction(reaction: UsedAction){
+        return this.getBestGroupForUsedAction(this.reactionsAvailable, reaction);
+    }
+
+    /** Action manuelle (bouton du tracker, sans objet) : le groupe cliqué, réservé ou non. */
+    private getBestGroupForUsedAction(groups: ActionGroup[], action: UsedAction): ActionGroup | undefined{
+        if(action.item) return this.getBestGroup(groups, action.cost, action.item);
+        const name = action.actionGroupUsedFromName ?? "base";
+        return groups.find((group) => group.name == name && group.remaining >= action.cost);
+    }
+
+    private getBestGroup(groups: ActionGroup[], cost: number, item: CosmereItem): ActionGroup | undefined{
+        return chooseGroup(groups, cost, (filter) => actionRules.matches(filter, { item, actor: this.actor, combatant: this }));
     }
 }
 

@@ -1,6 +1,7 @@
 {
     "cosmere-advanced-encounters": {
         "use_action": "Use action",
+        "use_reserved_action": "Use reserved action",
         "use_reaction": "Use reaction",
         "restore_action": "Restore used action",
         "remove_action": "Remove used action",
