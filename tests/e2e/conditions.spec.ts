@@ -1,6 +1,6 @@
 // Les états et le budget de déplacement : action jouée depuis la fiche et jeton glissé à la vraie souris.
 import type { Page } from '@playwright/test';
-import { refill, SYSTEM_FULL_SPEED, systemAction, walkSpeed } from './actions';
+import { refill, SYSTEM_FULL_SPEED, systemAction, testAction, walkSpeed } from './actions';
 import { CHARACTER, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
@@ -82,6 +82,19 @@ for (const role of ['MJ', 'joueur'] as const) {
             await expect.poll(() => state(gm, fight)).toMatchObject({ walk: half });
             await setStatus(gm, fight, 'immobilized', true);
             await expect.poll(() => state(page, fight)).toMatchObject({ walk: 0, actions: 2 });
+        });
+
+        test('Restrained posé en plein tour : la part de vitesse est perdue, la distance fixe reste', async () => {
+            await useAction(page, fight, await systemAction(gm, SYSTEM_FULL_SPEED));
+            await useAction(page, fight, await testAction(gm, 'cae-e2e-fixed'));
+            await expect.poll(() => state(gm, fight)).toMatchObject({ walk: speed + 35, actions: 1 });
+            await setStatus(gm, fight, 'restrained', true);
+            await expect.poll(() => state(page, fight)).toMatchObject({ walk: 35, actions: 1 });
+            // La distance fixe se dépense encore en déplaçant le jeton.
+            const x = await tokenX(gm);
+            await dragToken(page, 2);
+            await expect.poll(() => tokenX(gm)).toBe(x + 200);
+            await expect.poll(() => state(gm, fight)).toMatchObject({ walk: 25, actions: 1 });
         });
 
         test('Immobilized, action Move automatique : avertissement, aucune action dépensée', async () => {
