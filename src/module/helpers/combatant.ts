@@ -17,6 +17,9 @@ export async function getCombatantForAction(actor: CosmereActor, item: CosmereIt
         return combatant;
     }
     combatant = actorCombatants[0];
+    if(!combatant){
+        return undefined;
+    }
 
 
     // In the future, this should probably be based on actorCombatants.length > 1
