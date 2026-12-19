@@ -10,7 +10,9 @@ import { UsedAction } from "@module/documents/used-action";
 import { AdvancedCosmereCombatant } from "@module/documents/combatant";
 import { AdvancedCosmereCombat } from "@module/documents/combat";
 import { applyMovementFromItem, getDefaultMovementItemForType, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
-import { getCombatantForAction } from "../helpers/combatant";
+import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
+import { actionRules } from "../action-rules";
+import { itemCost, UsageCosts } from "../action-rules/engine";
 
 
 export function activateCombatantHooks(){
@@ -24,18 +26,21 @@ export function activateCombatantHooks(){
         if(!(getModuleSetting(SETTINGS.PULL_ACTIONS_FROM_CHAT) && game.combat?.started)){
             return true;
         }
+        // Le coût est calculé ici, une fois ; le décompte (USE_ITEM) reprend le même
+        const costFor = costForUsage(actionRules.startUsage(item), item);
+
         // Check the settings for what level of control the module has over using actions
         let checkActionUsability = getModuleSetting(SETTINGS.CHECK_ACTION_USABILITY);
 
 
         if(game.combat.combatant && (game.combat.combatant?.actorId === options.actor.id)){
             let combatant = game.combat.combatant;
-            if(!combatant?.canUseItem(item)){
+            if(!combatant?.canUseItem(item, costFor(combatant))){
                 if((game.i18n) && (options.actor)){
                     ui.notifications?.warn(
                         game.i18n?.format(`${MODULE_ID}.warning.notEnoughActionType`, {
                             actor: options.actor.name,
-                            actionCostType: game.i18n.localize(`${MODULE_ID}.actionCostType.${item.system.activation.cost.type}`),
+                            actionCostType: game.i18n.localize(`${MODULE_ID}.actionCostType.${costFor(combatant).type}`),
                             actionName: item.name
                         }),
                     );
@@ -55,7 +60,7 @@ export function activateCombatantHooks(){
         if(checkActionUsability == CheckActionUsabilityOptions.warn || checkActionUsability == CheckActionUsabilityOptions.block){
             // Get all relevant combatant actions information
             // If any of the combatants for this actor have enough actions, return true
-            if(combatants.some((combatant) => {return combatant.canUseItem(item)})){
+            if(combatants.some((combatant) => {return combatant.canUseItem(item, costFor(combatant))})){
                 return true;
             }
             else if(options.actor.isBoss && options.actor?.system.resources.foc.value > 0){
@@ -67,7 +72,7 @@ export function activateCombatantHooks(){
                     ui.notifications?.warn(
                         game.i18n?.format(`${MODULE_ID}.warning.notEnoughActionType`, {
                             actor: options.actor.name,
-                            actionCostType: game.i18n.localize(`${MODULE_ID}.actionCostType.${item.system.activation.cost.type}`),
+                            actionCostType: game.i18n.localize(`${MODULE_ID}.actionCostType.${(combatants[0] ? costFor(combatants[0]) : itemCost(item)).type}`),
                             actionName: item.name
                         }),
                     );
@@ -88,24 +93,24 @@ export function activateCombatantHooks(){
         if(!(getModuleSetting(SETTINGS.PULL_ACTIONS_FROM_CHAT) && game.combat?.started)){
             return;
         }
-        // Get all relevant combatant actions information
-        let combatants = game.combat?.getCombatantsByActor(options.actor)!;
+        const costFor = costForUsage(actionRules.takeUsage(item), item);
 
-        var combatant = await getCombatantForAction(options.actor, item);
+        var combatant = await getCombatantForAction(options.actor, item, costFor);
         if(!combatant){
             //TODO: Track off-turn action usages by bosses and such better
             return;
         }
 
-        switch(item.system.activation.cost.type){
+        const cost = costFor(combatant);
+        switch(cost.type){
             case ActionCostType.Action:
-                handleUseAction(combatant, item, options);
+                handleUseAction(combatant, item, options, cost.value!);
                 break;
             case ActionCostType.FreeAction:
                 handleFreeAction(combatant, item, options);
                 break;
             case ActionCostType.Reaction:
-                handleReaction(combatant, item, options);
+                handleReaction(combatant, item, options, cost.value!);
                 break;
             case ActionCostType.Special:
                 handleSpecialAction(combatant, item, options);
@@ -288,6 +293,10 @@ async function requeueMoveAfter(combatant: AdvancedCosmereCombatant, movementDat
     }
 }
 
+function costForUsage(usage: UsageCosts, item: CosmereItem): CostForCombatant{
+    return (combatant) => usage.for({ item, actor: combatant.actor, combatant });
+}
+
 async function handleFreeAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
     await applyMovementFromItem(combatant, cosmereItem, options);
     let usedAction = new UsedAction(1, cosmereItem.name);
@@ -300,14 +309,14 @@ async function handleSpecialAction(combatant: AdvancedCosmereCombatant, cosmereI
     await combatant.useSpecialAction(usedAction);
 }
 
-async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
+async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions, cost: number){
     await applyMovementFromItem(combatant, cosmereItem, options);
-    await combatant.useReaction(new UsedAction(1, cosmereItem.name));
+    await combatant.useReaction(new UsedAction(cost, cosmereItem.name, undefined, cosmereItem));
 }
 
-async function handleUseAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
+async function handleUseAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions, cost: number){
     await applyMovementFromItem(combatant, cosmereItem, options);
-    let usedAction = new UsedAction(cosmereItem.system.activation.cost.value!, cosmereItem.name);
+    let usedAction = new UsedAction(cost, cosmereItem.name, undefined, cosmereItem);
     await combatant.useAction(usedAction);
 }
 
@@ -327,13 +336,15 @@ Hooks.on("combatTurnChange", async (
     prior: Combat.HistoryData,
     current: Combat.HistoryData
 ) => {
-    if(getModuleSetting(SETTINGS.REFRESH_COMBATANT_ACTIONS_WHEN) != RefreshCombatantActionsWhenOptions.turnStart ||
-        (!current.combatantId) ||
-        (!game.user?.isActiveGM)){
+    if((!current.combatantId) || (!game.user?.isActiveGM)){
         return;
     }
-    let turns = combat.turns;
     let combatant = combat.combatants.get(current.combatantId)!;
+    if(getModuleSetting(SETTINGS.REFRESH_COMBATANT_ACTIONS_WHEN) != RefreshCombatantActionsWhenOptions.turnStart){
+        // Les actions réservées ne valent que pour un tour, quel que soit le réglage
+        await combatant.clearReservedActionGroups();
+        return;
+    }
 
     await combatant.onTurnStart();
 });

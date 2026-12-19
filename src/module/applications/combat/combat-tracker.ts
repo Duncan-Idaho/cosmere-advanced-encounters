@@ -334,7 +334,8 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
             return;
         }
 
-        void await combatant.removeReaction(new UsedAction(1, actionName, actionGroupName));
+        const reactionCost = Number(btn.getAttribute("action-cost") ?? 1);
+        void await combatant.removeReaction(new UsedAction(reactionCost, actionName, actionGroupName));
     }
 
     protected static async _onRestoreFreeActionButton(

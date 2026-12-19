@@ -16,15 +16,19 @@
             {{/if}}
             data-tooltip-text="{{localize "cosmere-advanced-encounters.restore_reaction"}}: {{usedReaction.name}}"
             action-group-name = "{{usedReaction.actionGroupUsedFromName}}"
-            action-name="{{usedReaction.name}}">
+            action-name="{{usedReaction.name}}" action-cost="{{usedReaction.cost}}">
             <i class = "cosmere-icon">r</i>
         </button>
     {{/each}}
     {{#each actionsAvailableGroups as |availableActionGroup|}}
         {{#if (gt availableActionGroup.remaining 0)}}
-            <button type="button" class="inline-control combatant-control icon fa-solid active actions-available"
+            <button type="button" class="inline-control combatant-control icon fa-solid active actions-available{{#if availableActionGroup.filter}} actions-reserved{{/if}}"
                 data-action="useAction"
+                {{#if availableActionGroup.filter}}
+                data-tooltip-text="{{localize "cosmere-advanced-encounters.use_reserved_action"}}: {{availableActionGroup.name}}"
+                {{else}}
                 data-tooltip="cosmere-advanced-encounters.use_action"
+                {{/if}}
                 action-group-name="{{availableActionGroup.name}}">
                 <i class = "cosmere-icon">{{availableActionGroup.remaining}}</i>
             </button>

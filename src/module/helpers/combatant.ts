@@ -2,8 +2,12 @@ import { AdvancedCosmereCombatant } from "@module/documents/combatant";
 import { CosmereActor, CosmereItem } from "@system/documents";
 import { ActionCostType, AdversaryRole, TurnSpeed } from "@system/types/cosmere";
 import { MODULE_ID } from "../constants";
+import { ActionCost } from "../action-rules/engine";
 
-export async function getCombatantForAction(actor: CosmereActor, item?: CosmereItem): Promise<AdvancedCosmereCombatant | undefined>{
+/** Coût effectif de l'usage en cours pour un combattant. */
+export type CostForCombatant = (combatant: AdvancedCosmereCombatant) => ActionCost;
+
+export async function getCombatantForAction(actor: CosmereActor, item: CosmereItem, costFor: CostForCombatant): Promise<AdvancedCosmereCombatant | undefined>{
     if(!game.combat){
         return undefined;
     }
@@ -13,6 +17,9 @@ export async function getCombatantForAction(actor: CosmereActor, item?: CosmereI
         return combatant;
     }
     combatant = actorCombatants[0];
+    if(!combatant){
+        return undefined;
+    }
 
 
     // In the future, this should probably be based on actorCombatants.length > 1
@@ -21,9 +28,9 @@ export async function getCombatantForAction(actor: CosmereActor, item?: CosmereI
         // If this is an action being used by a boss actor without it being that boss's turn,
         // we need to prompt and see which turn this action should be used from.
         if(actor.system.role === AdversaryRole.Boss){
-            if(!(item && item.system.activation.cost.type == ActionCostType.Reaction)){
+            if(costFor(combatant).type != ActionCostType.Reaction){
                 // TODO: Add a setting to automatically use off-turn if off-turn
-                turnSpeed = await promptBossSpeed(actorCombatants, item!);
+                turnSpeed = await promptBossSpeed(actorCombatants, item, costFor);
                 if(turnSpeed == "offTurn"){
                     // Always allow using actions off-turn
                     return undefined;
@@ -37,7 +44,7 @@ export async function getCombatantForAction(actor: CosmereActor, item?: CosmereI
     return combatant;
 }
 
-async function promptBossSpeed(combatants: AdvancedCosmereCombatant[], item: CosmereItem): Promise<TurnSpeed | "offTurn">{
+async function promptBossSpeed(combatants: AdvancedCosmereCombatant[], item: CosmereItem, costFor: CostForCombatant): Promise<TurnSpeed | "offTurn">{
     var buttons = [];
     if(combatants[0].actor.system.resources.foc.value > 0){
         buttons.push(
@@ -47,7 +54,7 @@ async function promptBossSpeed(combatants: AdvancedCosmereCombatant[], item: Cos
             });
     }
     for(const combatant of combatants){
-        if(combatant.canUseItem(item)){
+        if(combatant.canUseItem(item, costFor(combatant))){
             let newButton =
             {
                 label: `${MODULE_ID}.prompts.bossTurnSpeedSelect.${combatant.turnSpeed}`,

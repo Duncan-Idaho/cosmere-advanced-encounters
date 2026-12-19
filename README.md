@@ -56,6 +56,37 @@ A personal module, shared publicly in case it helps someone else. It is written 
 >   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
 > - A module's registration replaces the built-in entry for that id.
 >
+> ### Reserved actions and action cost
+>
+> Another module can give a combatant actions reserved for some uses, and change what an action costs. Register
+> filters and costs once the hook fires (at `ready`), **on every client**: the client that uses an action counts it.
+>
+> ```js
+> Hooks.once('cosmere-advanced-encounters.registerActions', (api) => {
+>     api.registerActionFilter('my-module.strikes', ({ item, actor, combatant }) => item.system.id === 'my-strike');
+>     api.registerActionCost('my-module.free-strike', ({ item, actor, combatant, cost }) =>
+>         item.system.id === 'my-strike' ? { value: 0 } : undefined);
+> });
+> // Also available any time after `init`, on the same api object as registerMovement:
+> const api = game.modules.get('cosmere-advanced-encounters').api;
+> await api.addActionGroup(combatant, { name: 'Strikes', count: 1, filter: 'my-module.strikes' });
+> ```
+>
+> - `registerActionFilter(id, filter)`: returns `true` for the actions the group accepts. Only the id is saved with the
+>   combat. While no filter has that id (module disabled), no action goes to the group.
+> - `registerActionCost(id, modifier)`: returns what changes in `cost`, or nothing. `type` is `'act'`, `'rea'`, `'fre'`
+>   or `'spe'`; `value` is an integer, 0 or more. Several modifiers apply in registration order, each on the previous
+>   result. The cost is computed once per use: the check before the use and the count after it share it. A cost of 0 uses
+>   nothing and raises no “not enough actions” warning; the action still shows in the tracker.
+> - `addActionGroup(combatant, { name, count, filter })`: adds `count` actions until the combatant's next turn starts,
+>   whatever the refresh setting (a refresh at the start of a round removes them too). `name` shows in the tracker's
+>   tooltip; a group with the same name is replaced. The caller needs update permission on the combatant.
+> - An action that fits takes its whole cost from a reserved group first, then from the ordinary actions; a cost is never
+>   split between groups.
+> - To give a group every turn, call `addActionGroup` on the active GM's client (`game.user.isActiveGM`), from a
+>   `combatTurnChange` listener added at `ready` or later, so that it runs after this module's own refresh.
+> - Ids are global: registering an id again replaces it. Prefix yours with your module's id.
+>
 > ### In-game tests (maintainers)
 
 Not run in CI: they need a Windows machine with a licensed Foundry 13

@@ -13,6 +13,7 @@ import { AdvancedCosmereCombatant } from '@module/documents/combatant';
 import { initializeTestHooks } from '@module/tests';
 import { QueuedMoveData } from './module/helpers/movement';
 import { callRegisterMovementHook, exposeMovementApi } from '@module/movement';
+import { callRegisterActionsHook, exposeActionsApi } from '@module/action-rules';
 import { activateTurnSelection, registerTrackerSelectionSettings } from '@module/tracker-selection';
 
 declare global {
@@ -38,6 +39,7 @@ Hooks.once('init', async function() {
     registerWelcomeMessage();
     initializeTestHooks();
     exposeMovementApi();
+    exposeActionsApi();
 	// Preload Handlebars templates.
 	return preloadHandlebarsTemplates();
 });
@@ -52,6 +54,7 @@ Hooks.once('ready', async function() {
     activateCombatHooks();
     activateTurnSelection();
     callRegisterMovementHook();
+    callRegisterActionsHook();
 });
 
 Hooks.on("updateCombatant", async (

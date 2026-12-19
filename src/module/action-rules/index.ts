@@ -1,0 +1,55 @@
+// API ouverte aux autres modules : groupes d'actions réservées et coût effectif d'une action (voir le README).
+//
+//   Hooks.once('cosmere-advanced-encounters.registerActions', (api) => {
+//       api.registerActionFilter('my-module.strikes', ({ item }) => item.system.id === 'my-strike');
+//       api.registerActionCost('my-module.free-strike', ({ item }) => item.system.id === 'my-strike' ? { value: 0 } : undefined);
+//   });
+//
+// L'API est posée sur le module à `init` ; le hook est émis à `ready`, une fois tous les modules chargés.
+import type { AdvancedCosmereCombatant } from '../documents/combatant';
+import { MODULE_ID } from '../constants';
+import { ActionCostModifier, ActionFilter, ActionRules } from './engine';
+
+export const REGISTER_ACTIONS_HOOK = `${MODULE_ID}.registerActions`;
+
+export const actionRules = new ActionRules();
+
+export interface ReservedActionGroup {
+    /** Nom du groupe, affiché au survol dans le tracker ; un groupe du même nom est remplacé. */
+    name: string;
+    /** Nombre d'actions. */
+    count: number;
+    /** Identifiant d'un filtre enregistré. */
+    filter: string;
+}
+
+export interface ActionsApi {
+    registerActionFilter(id: string, filter: ActionFilter): void;
+    registerActionCost(id: string, modifier: ActionCostModifier): void;
+    /** Réserve des actions au combattant, jusqu'au début de son prochain tour. */
+    addActionGroup(combatant: AdvancedCosmereCombatant, group: ReservedActionGroup): Promise<void>;
+}
+
+export const actionsApi: ActionsApi = {
+    registerActionFilter: (id, filter) => actionRules.registerFilter(id, filter),
+    registerActionCost: (id, modifier) => actionRules.registerCost(id, modifier),
+    addActionGroup: async (combatant, { name, count, filter }) => {
+        if (typeof name !== 'string' || name === '' || name === 'base') {
+            throw new Error('addActionGroup: name must be a non-empty string other than "base"');
+        }
+        if (!Number.isInteger(count) || count < 1) throw new Error(`addActionGroup(${name}): count must be an integer >= 1`);
+        if (!actionRules.hasFilter(filter)) throw new Error(`addActionGroup(${name}): unknown filter "${filter}"`);
+        await combatant.addReservedActionGroup(name, count, filter);
+    },
+};
+
+/** À `init` : pose l'API sur le module. */
+export function exposeActionsApi(): void {
+    const module = game.modules?.get(MODULE_ID) as unknown as { api?: Record<string, unknown> } | undefined;
+    if (module) module.api = { ...(module.api ?? {}), ...actionsApi };
+}
+
+/** À `ready` : invite les autres modules à enregistrer leurs filtres et leurs coûts. */
+export function callRegisterActionsHook(): void {
+    (Hooks.callAll as (hook: string, ...args: unknown[]) => boolean)(REGISTER_ACTIONS_HOOK, actionsApi);
+}
