@@ -11,6 +11,8 @@ import { ActionGroup, indexOfUsedAction, UsedAction } from './used-action';
 import { actionRules } from '../action-rules';
 import { ActionCost, chooseGroup } from '../action-rules/engine';
 import { getModuleSetting, SETTINGS } from '../settings';
+import { applyConditions } from '../movement/conditions';
+import { actorMovementConditions } from '../helpers/movement';
 import { TEST_HOOKS } from '../tests/helpers/test-hooks';
 
 let _schema:
@@ -49,7 +51,8 @@ export class AdvancedCosmereCombatant extends Combatant {
             `flags.${MODULE_ID}.actionsUsed`,
             `flags.${MODULE_ID}.freeActionsUsed`,
             `flags.${MODULE_ID}.specialActionsUsed`,
-            `flags.${MODULE_ID}.remainingMovementFromLastAction`
+            `flags.${MODULE_ID}.remainingMovementFromLastAction`,
+            `flags.${MODULE_ID}.movementShares`
         ];
         if (operation.noPropagateKeys) {
             // If the operation had instructions to ignore any more keys of the update, add those here
@@ -425,6 +428,18 @@ export class AdvancedCosmereCombatant extends Combatant {
                 }
             }
         }
+    }
+
+    /** Réduit le reste du budget selon les états actuels de l'acteur (un état vient d'arriver). */
+    public async applyConditionsToMovement(){
+        const flag = this.getFlag(MODULE_ID, 'remainingMovementFromLastAction');
+        if(!flag) return;
+        const { budget, shares } = applyConditions(flag, this.getFlag(MODULE_ID, 'movementShares'), actorMovementConditions(this.actor));
+        if(foundry.utils.isEmpty(foundry.utils.diffObject(flag, budget))) return;
+        await this.update(
+            { flags: { [MODULE_ID]: { remainingMovementFromLastAction: budget, movementShares: shares } } } as Combatant.UpdateData,
+            { turnEvents: false },
+        );
     }
 
     public async removeConditionsOffTurn(statuses: Set<string>){

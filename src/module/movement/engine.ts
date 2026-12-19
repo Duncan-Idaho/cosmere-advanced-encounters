@@ -2,6 +2,7 @@
 // Aucune détection dans le texte : une action n'ajoute du déplacement que si elle figure dans le registre
 // (enregistrement d'un module) ou dans la liste intégrée (indexée par empreinte de son identifiant).
 // Ce fichier ne dépend pas de Foundry à l'exécution (essais unitaires).
+import { gainMovement, MovementConditions, NO_CONDITIONS, reducedSpeed } from './conditions';
 import { sha256Hex } from './sha256';
 
 export type MovementMode = 'walk' | 'fly' | 'swim';
@@ -15,6 +16,8 @@ export interface MovementContext {
     combatant: any;
     /** Options d'usage du système ; `consumeResponse` y porte la ressource dépensée. */
     options: any;
+    /** États qui pèsent sur le déplacement, relus à chaque appel ; absent : aucun. */
+    conditions?: () => MovementConditions;
 }
 
 export type MovementDistance =
@@ -160,20 +163,26 @@ function nombreValide(n: unknown): number | null {
     return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
 }
 
-/** Distance en pieds, ou `null` quand elle est inconnue (à demander). */
-export function resolveDistance(distance: MovementDistance | undefined, ctx: MovementContext, mode: BudgetMode): number | null {
-    if (!distance) return null;
-    if ('feet' in distance) return nombreValide(distance.feet);
+/** Distance en pieds (`null` : inconnue, à demander), et si elle vient de la vitesse. */
+function resolve(distance: MovementDistance | undefined, ctx: MovementContext, mode: BudgetMode): { feet: number | null; fromSpeed: boolean } {
+    const fixed = (feet: number | null) => ({ feet, fromSpeed: false });
+    if (!distance) return fixed(null);
+    if ('feet' in distance) return fixed(nombreValide(distance.feet));
     if ('rate' in distance) {
         const vitesse = nombreValide(ctx.actor?.system?.movement?.[mode]?.rate?.value);
-        return vitesse === null ? null : vitesse * distance.rate;
+        return { feet: vitesse === null ? null : vitesse * distance.rate, fromSpeed: vitesse !== null };
     }
     if ('regex' in distance) {
         const correspondance = plainText(ctx.item?.system?.description?.value).match(distance.regex);
         const pieds = correspondance?.groups?.feet !== undefined ? nombreValide(parseFloat(correspondance.groups.feet)) : null;
-        return pieds ?? resolveDistance(distance.fallback, ctx, mode);
+        return pieds !== null ? fixed(pieds) : resolve(distance.fallback, ctx, mode);
     }
-    return nombreValide(distance.compute(ctx));
+    return fixed(nombreValide(distance.compute(ctx)));
+}
+
+/** Distance en pieds, ou `null` quand elle est inconnue (à demander). */
+export function resolveDistance(distance: MovementDistance | undefined, ctx: MovementContext, mode: BudgetMode): number | null {
+    return resolve(distance, ctx, mode).feet;
 }
 
 /** Budget copié (le drapeau n'est jamais modifié en place), drapeau absent compris. */
@@ -195,20 +204,27 @@ export interface MovementPlan {
     /** Montant calculé (prérempli s'il faut demander) ; `null` : inconnu. */
     feet: number | null;
     ask: boolean;
+    /** Calculé sur la vitesse (`rate`, directement ou en repli d'une `regex`). */
+    fromSpeed: boolean;
 }
 
 export function planMovement(registry: MovementRegistry, ctx: MovementContext): MovementPlan | undefined {
     const entry = registry.entryFor(ctx.item);
     if (!entry) return undefined;
     const mode = movementMode(entry, ctx);
-    const feet = resolveDistance(entry.distance, ctx, mode);
-    return { entry, mode, feet, ask: entry.ask === true || feet === null };
+    const conditions = ctx.conditions?.() ?? NO_CONDITIONS;
+    // Immobilized, Unconscious : rien, et rien à demander.
+    if (conditions.immobile) return { entry, mode, feet: 0, ask: false, fromSpeed: false };
+    const { feet, fromSpeed } = resolve(entry.distance, ctx, mode);
+    const reduced = fromSpeed && feet !== null ? reducedSpeed(feet, conditions) : feet;
+    return { entry, mode, feet: reduced, ask: entry.ask === true || feet === null, fromSpeed };
 }
 
 async function completePlan(plan: MovementPlan, ctx: MovementContext, asker: MovementAsker): Promise<MovementResult | undefined> {
     const { entry, mode } = plan;
     const feet = plan.ask ? nombreValide(await asker({ ctx, entry, mode, feet: plan.feet })) : plan.feet;
-    if (!feet) return undefined;
+    // L'état a pu arriver pendant que le joueur répondait.
+    if (!feet || ctx.conditions?.().immobile) return undefined;
     return { mode, feet };
 }
 
@@ -219,8 +235,16 @@ export async function movementFor(registry: MovementRegistry, ctx: MovementConte
 }
 
 /** Le drapeau est relu au moment d'écrire : il a pu changer pendant que le joueur répondait. */
-async function addToCombatant(ctx: MovementContext, flagScope: string, resultat: MovementResult): Promise<void> {
-    const budget = addToBudget(ctx.combatant.getFlag(flagScope, 'remainingMovementFromLastAction'), resultat.mode, resultat.feet);
+async function addToCombatant(ctx: MovementContext, flagScope: string, resultat: MovementResult, fromSpeed: boolean): Promise<void> {
+    const { budget, shares } = gainMovement(
+        ctx.combatant.getFlag(flagScope, 'remainingMovementFromLastAction'),
+        ctx.combatant.getFlag(flagScope, 'movementShares'),
+        resultat.mode,
+        resultat.feet,
+        { fromSpeed, halved: ctx.conditions?.().halved === true },
+    );
+    // Les parts d'abord : le budget relance un déplacement en attente, qui les lit.
+    await ctx.combatant.setFlag(flagScope, 'movementShares', shares);
     await ctx.combatant.setFlag(flagScope, 'remainingMovementFromLastAction', budget);
 }
 
@@ -240,7 +264,7 @@ export function startMovement(
     const plan = planMovement(registry, ctx);
     if (!plan) return { asked: false, done: Promise.resolve(undefined) };
     const done = completePlan(plan, ctx, asker).then(async (resultat) => {
-        if (resultat) await addToCombatant(ctx, flagScope, resultat);
+        if (resultat) await addToCombatant(ctx, flagScope, resultat, plan.fromSpeed);
         return resultat;
     });
     return { asked: plan.ask, done };

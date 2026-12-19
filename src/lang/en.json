@@ -67,8 +67,8 @@
             },
             "conditionsApplyToActions":
             {
-                "name": "Conditions apply to combatant actions",
-                "hint": "Determines whether conditions which affect actions (like disoriented, stunned, and surprised) affect the actions on a combatant's turn"
+                "name": "Conditions apply to combatant actions and movement",
+                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious)"
             },
             "activateSetsTurn":
             {

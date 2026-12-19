@@ -56,7 +56,22 @@ A personal module, shared publicly in case it helps someone else. It is written 
 >   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
 > - A module's registration replaces the built-in entry for that id.
 >
-> ### Reserved actions and action cost
+> ### Conditions and movement
+
+With the setting “Conditions apply to combatant actions and movement” (on by default):
+
+| Condition | Movement computed from speed (`rate`) | Fixed distance (`feet`, `regex`, `compute`) | Movement left when the condition arrives |
+|---|---|---|---|
+| Slowed, Prone | halved, once even with both | full | halved |
+| Restrained | 0 | full | the part computed from speed is lost |
+| Immobilized, Unconscious | 0 | 0 | 0 |
+
+Halves round up to the next foot (25 → 13). A variable amount is prefilled with the reduced value and the answer is kept
+as typed; Immobilized or Unconscious asks nothing. Nothing is given back when a condition ends, and going from Slowed to
+Prone does not halve again. Movement is spent from the speed part first. When the speed is 0, moving does not use the
+“Move” action automatically: it warns, or blocks with “Block movement without action usage”.
+
+### Reserved actions and action cost
 >
 > Another module can give a combatant actions reserved for some uses, and change what an action costs. Register
 > filters and costs once the hook fires (at `ready`), **on every client**: the client that uses an action counts it.
