@@ -12,6 +12,8 @@ export class UsedAction{
     declare item?: CosmereItem
     /** Action déclenchée par une autre, pour les filtres ; jamais enregistré. */
     declare triggered?: boolean
+    /** Comprise dans l'action qui l'a déclenchée : rien n'a été payé. Enregistré, pour le tracker. */
+    declare included?: boolean
     constructor(cost: number, name?: string, actionGroupName?: string, item?: CosmereItem){
         this.cost = cost;
         if(item) this.item = item;
@@ -22,7 +24,9 @@ export class UsedAction{
     static DeserializeArray(inputArray: any): UsedAction[]{
         var outputArray: UsedAction[] = [];
         for(const item of inputArray){
-            outputArray.push(new UsedAction(item.cost, item.name, item.actionGroupUsedFromName));
+            const action = new UsedAction(item.cost, item.name, item.actionGroupUsedFromName);
+            if(item.included) action.included = true;
+            outputArray.push(action);
         }
         return outputArray;
     }
@@ -40,6 +44,7 @@ export class UsedAction{
             cost: this.cost,
             name: this.name,
             actionGroupUsedFromName: this.actionGroupUsedFromName,
+            ...(this.included && { included: true }),
         }
     }
 }

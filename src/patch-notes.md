@@ -1,3 +1,17 @@
+### Patch 1.3.1.8
+<sup>2026-12-19</sup>
+
+Extra actions stand out in the combat tracker:
+
+- Reserved actions and reactions have their own color; once used, they stay, in that color, greyed
+- An action or reaction included in another one shows in that color, greyed
+- Tooltips say which is which
+
+For other modules (see the README, "Reserved actions and action cost"): `addActionGroup` can also reserve reactions.
+
+<br>
+
+----
 ### Patch 1.3.1.7
 <sup>2026-12-19</sup>
 

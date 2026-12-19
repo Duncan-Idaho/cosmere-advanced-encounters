@@ -10,6 +10,7 @@ import { ActionGroup, UsedAction } from '@src/module/documents/used-action';
 import { listenToRowClicks } from '@module/tracker-selection';
 import { isInitiativeEntry, menuEntry } from './context-menu';
 import { showsStandUp, standUp } from '@module/stand-up';
+import { ShownUsedAction, withReservedGroup } from './extra-actions';
 
 export interface CosmereTurnContext extends CombatTracker.TurnContext {
     type?: Actor.SubType;
@@ -19,9 +20,9 @@ export interface CosmereTurnContext extends CombatTracker.TurnContext {
     isObserver?: boolean;
     canStandUp?: boolean;
     actionsAvailableGroups: ActionGroup[];
-    actionsUsed: UsedAction[];
+    actionsUsed: ShownUsedAction[];
     reactionsAvailable: ActionGroup[];
-    reactionsUsed: UsedAction[];
+    reactionsUsed: ShownUsedAction[];
     freeActionsUsed: UsedAction[];
     specialActionsUsed: UsedAction[];
 }
@@ -138,8 +139,8 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
             isObserver: combatant.testUserPermission(game.user!, foundry.CONST.DOCUMENT_OWNERSHIP_LEVELS.OBSERVER),
             actionsAvailableGroups: combatant.actionsAvailableGroups,
             reactionsAvailable: combatant.reactionsAvailable,
-            actionsUsed: combatant.actionsUsed,
-            reactionsUsed: combatant.reactionsUsed,
+            actionsUsed: withReservedGroup(combatant.actionsUsed, combatant.actionsAvailableGroups),
+            reactionsUsed: withReservedGroup(combatant.reactionsUsed, combatant.reactionsAvailable),
             freeActionsUsed: combatant.freeActionsUsed,
             specialActionsUsed: combatant.specialActionsUsed,
             canStandUp: showsStandUp(combatant, combat)

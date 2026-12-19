@@ -124,12 +124,15 @@ export class ActionRules {
     }
 }
 
-/** Groupe où prendre ce coût, en entier : un groupe réservé qui accepte l'action d'abord, sinon un groupe ordinaire. */
+/**
+ * Groupe où prendre ce coût, en entier : un groupe réservé qui accepte l'action d'abord, sinon un groupe ordinaire.
+ * Un coût nul ne prend rien à la réserve : l'action reste ordinaire.
+ */
 export function chooseGroup<G extends { remaining: number; filter?: string }>(
     groups: G[],
     cost: number,
     matches: (filter: string) => boolean,
 ): G | undefined {
     const open = groups.filter((g) => g.remaining >= cost && (g.filter === undefined || matches(g.filter)));
-    return open.find((g) => g.filter !== undefined) ?? open[0];
+    return open.find((g) => (g.filter !== undefined) === cost > 0) ?? open[0];
 }

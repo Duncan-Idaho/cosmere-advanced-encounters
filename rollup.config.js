@@ -32,6 +32,7 @@ export default {
 		copy({
             targets: [
                 { src: 'src/module.json', dest: 'build' },
+                { src: 'styles/module.css', dest: 'build' },
 				{ src: 'src/templates/**/*', dest: 'build/' },
 				{ src: 'src/lang/*.json', dest: 'build/' },
 				{ src: 'src/packs/**/*', dest: 'build/' },

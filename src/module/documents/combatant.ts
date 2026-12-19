@@ -460,7 +460,8 @@ export class AdvancedCosmereCombatant extends Combatant {
 
     public async removeConditionsOffTurn(statuses: Set<string>){
         //TODO: Think about RAW and if this actually makes sense
-        for(const reactionUsed of this.reactionsUsed){
+        // Copie : le retrait modifie la liste, et une réserve de réactions donne une inscription de plus par état
+        for(const reactionUsed of [...this.reactionsUsed]){
             if(statuses.has(Status.Stunned) && reactionUsed.name == game.i18n?.localize("COSMERE.Status.Stunned")){
                 this.removeReaction(reactionUsed);
             }
@@ -480,22 +481,39 @@ export class AdvancedCosmereCombatant extends Combatant {
     }
 
     /** Réserve des actions jusqu'au début du prochain tour du combattant ; un groupe du même nom est remplacé. */
-    public async addReservedActionGroup(name: string, count: number, filter: string){
+    public async addReservedActionGroup(name: string, count: number, filter: string, type: 'act' | 'rea' = 'act'){
         // Une remise à zéro en cours d'écriture : l'attendre, l'écart est calculé d'après les données enregistrées.
         await this._pendingActionsUpdate?.catch(() => undefined);
-        this.actionsAvailableGroups = [
-            ...this.actionsAvailableGroups.filter((group) => group.name !== name),
+        const replaced = (groups: ActionGroup[]) => [
+            ...groups.filter((group) => group.name !== name),
             new ActionGroup(count, name, undefined, filter),
         ];
+        if(type === 'rea') this.reactionsAvailable = replaced(this.reactionsAvailable);
+        else this.actionsAvailableGroups = replaced(this.actionsAvailableGroups);
         await this.sendUpdateFromActions();
     }
 
     /** Retire les groupes réservés et les actions qui y ont été prises (elles ne peuvent plus être rendues). */
     public async clearReservedActionGroups(){
-        const reserved = this.actionsAvailableGroups.filter((group) => group.filter !== undefined);
-        if(reserved.length == 0) return;
-        this.actionsAvailableGroups = this.actionsAvailableGroups.filter((group) => group.filter === undefined);
-        this.actionsUsed = this.actionsUsed.filter((action) => !reserved.some((group) => group.name == action.actionGroupUsedFromName));
+        const clear = (groups: ActionGroup[], used: UsedAction[]) => {
+            const reserved = groups.filter((group) => group.filter !== undefined);
+            if(reserved.length == 0) return undefined;
+            return {
+                groups: groups.filter((group) => group.filter === undefined),
+                used: used.filter((action) => !reserved.some((group) => group.name == action.actionGroupUsedFromName)),
+            };
+        };
+        const actions = clear(this.actionsAvailableGroups, this.actionsUsed);
+        const reactions = clear(this.reactionsAvailable, this.reactionsUsed);
+        if(!actions && !reactions) return;
+        if(actions){
+            this.actionsAvailableGroups = actions.groups;
+            this.actionsUsed = actions.used;
+        }
+        if(reactions){
+            this.reactionsAvailable = reactions.groups;
+            this.reactionsUsed = reactions.used;
+        }
         await this.sendUpdateFromActions();
     }
 
