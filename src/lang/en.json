@@ -68,7 +68,7 @@
             "conditionsApplyToActions":
             {
                 "name": "Conditions apply to combatant actions and movement",
-                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious)"
+                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious). Surprised is also removed at the end of the turn, and choosing a fast turn while Surprised shows a warning."
             },
             "activateSetsTurn":
             {
@@ -92,7 +92,11 @@
         "warning":
         {
             "notEnoughActionType": "{actor} does not have enough {actionCostType}s to use {actionName}!",
-            "notEnoughMovementType": "{actor} does not have enough {moveType} movement to move that distance!"
+            "notEnoughMovementType": "{actor} does not have enough {moveType} movement to move that distance!",
+            "surprisedFastTurn": "{actor} is Surprised and cannot take a fast turn."
+        },
+        "surprised": {
+            "removed": "{actor} is no longer Surprised (end of turn)."
         },
         "actionCostType":{
             "act": "action",

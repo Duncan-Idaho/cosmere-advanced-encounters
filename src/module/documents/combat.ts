@@ -5,6 +5,7 @@ import { AdvancedCosmereCombatant } from './combatant';
 // Constants
 import { MODULE_ID, SYSTEM_ID } from '@module/constants';
 import { getModuleSetting, RefreshCombatantActionsWhenOptions, SETTINGS } from '../settings';
+import { endSurprisedTurns, inTurnOrder } from '../surprised';
 
 export class AdvancedCosmereCombat extends Combat {
     /**
@@ -37,6 +38,11 @@ export class AdvancedCosmereCombat extends Combat {
 
         // Ensure that at the start of the round, it's no combatant's turn
         await this.update({ round: this.round, turn: null });
+
+        // Le tour en cours finit ici, avant que le round suivant ne recalcule les actions
+        if (game.user?.isActiveGM) {
+            await inTurnOrder(() => endSurprisedTurns(this, null));
+        }
 
         return super.nextRound();
     }
