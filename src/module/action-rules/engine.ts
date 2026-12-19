@@ -15,6 +15,8 @@ export interface ActionContext {
     item: any;
     actor: any;
     combatant: any;
+    /** L'action est déclenchée par une autre (événement `use-item` du système). */
+    triggered: boolean;
 }
 
 export type ActionFilter = (ctx: ActionContext) => boolean;
@@ -41,12 +43,12 @@ function isValid({ type, value }: ActionCost): boolean {
 /** Coûts d'un même usage : calculés une fois par combattant, au contrôle, et repris au décompte. */
 export class UsageCosts {
     private readonly costs = new Map<any, ActionCost>();
-    constructor(private readonly rules: ActionRules) {}
+    constructor(private readonly rules: ActionRules, private readonly keepCost?: boolean) {}
 
     for(ctx: ActionContext): ActionCost {
         let cost = this.costs.get(ctx.combatant);
         if (!cost) {
-            cost = this.rules.costOf(ctx);
+            cost = this.rules.costOf(ctx, this.keepCost);
             this.costs.set(ctx.combatant, cost);
         }
         return cost;
@@ -56,7 +58,8 @@ export class UsageCosts {
 export class ActionRules {
     private readonly filters = new Map<string, ActionFilter>();
     private readonly modifiers = new Map<string, ActionCostModifier>();
-    private readonly usages = new WeakMap<object, UsageCosts>();
+    /** Par objet, puis par chaîne (`''` : action non déclenchée). */
+    private readonly usages = new WeakMap<object, Map<string, UsageCosts>>();
 
     registerFilter(id: string, filter: ActionFilter): void {
         checkRegistration('registerActionFilter', id, filter);
@@ -84,9 +87,13 @@ export class ActionRules {
         }
     }
 
-    /** Coût effectif : celui de l'objet, puis chaque modificateur, dans l'ordre d'enregistrement. */
-    costOf(ctx: ActionContext): ActionCost {
+    /**
+     * Coût effectif : celui de l'objet (0 pour une action déclenchée, sauf `keepCost`), puis chaque modificateur, dans
+     * l'ordre d'enregistrement.
+     */
+    costOf(ctx: ActionContext, keepCost: boolean = !ctx.triggered): ActionCost {
         let cost = itemCost(ctx.item);
+        if (!keepCost) cost = { ...cost, value: 0 };
         for (const [id, modifier] of this.modifiers) {
             try {
                 const change = modifier({ ...ctx, cost: Object.freeze({ ...cost }) });
@@ -102,16 +109,17 @@ export class ActionRules {
     }
 
     /** Au contrôle, avant l'usage : un usage précédent annulé ne laisse rien. */
-    startUsage(item: object): UsageCosts {
-        const usage = new UsageCosts(this);
-        this.usages.set(item, usage);
+    startUsage(item: object, chain = '', keepCost?: boolean): UsageCosts {
+        const usage = new UsageCosts(this, keepCost);
+        const byChain = this.usages.get(item) ?? new Map<string, UsageCosts>();
+        this.usages.set(item, byChain.set(chain, usage));
         return usage;
     }
 
     /** Au décompte, après l'usage : les coûts du contrôle. */
-    takeUsage(item: object): UsageCosts {
-        const usage = this.usages.get(item) ?? new UsageCosts(this);
-        this.usages.delete(item);
+    takeUsage(item: object, chain = '', keepCost?: boolean): UsageCosts {
+        const usage = this.usages.get(item)?.get(chain) ?? new UsageCosts(this, keepCost);
+        this.usages.get(item)?.delete(chain);
         return usage;
     }
 }

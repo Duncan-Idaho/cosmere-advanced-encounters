@@ -103,8 +103,16 @@ export async function answerDialogs(page: Page, done: () => Promise<boolean>): P
         for (const [kind, button] of dialogs) {
             if ((await button.count()) > 0) {
                 seen.push(kind);
-                await button.first().click();
-                await expect(button).toHaveCount(0);
+                // Attendre la disparition de ce dialogue-là : une action déclenchée peut en ouvrir un pareil aussitôt.
+                const element = await button.first().elementHandle();
+                try {
+                    await element!.click({ timeout: 5_000 });
+                } catch {
+                    // Dialogue remplacé avant le clic : le tour suivant de la boucle répond au nouveau.
+                    answered = true;
+                    continue;
+                }
+                await element!.waitForElementState('hidden');
                 answered = true;
             }
         }

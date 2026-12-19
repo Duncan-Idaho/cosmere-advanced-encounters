@@ -7,7 +7,7 @@ import { ActionCost } from "../action-rules/engine";
 /** Coût effectif de l'usage en cours pour un combattant. */
 export type CostForCombatant = (combatant: AdvancedCosmereCombatant) => ActionCost;
 
-export async function getCombatantForAction(actor: CosmereActor, item: CosmereItem, costFor: CostForCombatant): Promise<AdvancedCosmereCombatant | undefined>{
+export async function getCombatantForAction(actor: CosmereActor, item: CosmereItem, costFor: CostForCombatant, triggered = false): Promise<AdvancedCosmereCombatant | undefined>{
     if(!game.combat){
         return undefined;
     }
@@ -30,7 +30,7 @@ export async function getCombatantForAction(actor: CosmereActor, item: CosmereIt
         if(actor.system.role === AdversaryRole.Boss){
             if(costFor(combatant).type != ActionCostType.Reaction){
                 // TODO: Add a setting to automatically use off-turn if off-turn
-                turnSpeed = await promptBossSpeed(actorCombatants, item, costFor);
+                turnSpeed = await promptBossSpeed(actorCombatants, item, costFor, triggered);
                 if(turnSpeed == "offTurn"){
                     // Always allow using actions off-turn
                     return undefined;
@@ -44,7 +44,7 @@ export async function getCombatantForAction(actor: CosmereActor, item: CosmereIt
     return combatant;
 }
 
-async function promptBossSpeed(combatants: AdvancedCosmereCombatant[], item: CosmereItem, costFor: CostForCombatant): Promise<TurnSpeed | "offTurn">{
+async function promptBossSpeed(combatants: AdvancedCosmereCombatant[], item: CosmereItem, costFor: CostForCombatant, triggered: boolean): Promise<TurnSpeed | "offTurn">{
     var buttons = [];
     if(combatants[0].actor.system.resources.foc.value > 0){
         buttons.push(
@@ -54,7 +54,7 @@ async function promptBossSpeed(combatants: AdvancedCosmereCombatant[], item: Cos
             });
     }
     for(const combatant of combatants){
-        if(combatant.canUseItem(item, costFor(combatant))){
+        if(combatant.canUseItem(item, costFor(combatant), triggered)){
             let newButton =
             {
                 label: `${MODULE_ID}.prompts.bossTurnSpeedSelect.${combatant.turnSpeed}`,
