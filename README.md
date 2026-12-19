@@ -87,6 +87,18 @@ A personal module, shared publicly in case it helps someone else. It is written 
 >   `combatTurnChange` listener added at `ready` or later, so that it runs after this module's own refresh.
 > - Ids are global: registering an id again replaces it. Prefix yours with your module's id.
 >
+> ### Surprised
+>
+> With the setting "Conditions apply to combatant actions" (on by default):
+>
+> - At the end of a combatant's turn, Surprised is removed, with a chat message, if it was already there when the turn
+>   started. Received during its own turn, it lasts until the end of the next one. A turn ends with the "End Turn" button,
+>   by activating another combatant, or at the next round.
+> - The reaction Surprised took does not come back with this removal: it returns at the next refresh (see "Refresh
+>   combatant actions time"). Removing Surprised by hand still gives it back at once.
+> - A boss loses it at the end of the first of its two turns.
+> - Choosing a fast turn for a Surprised combatant shows a warning; nothing is blocked.
+>
 > ### In-game tests (maintainers)
 
 Not run in CI: they need a Windows machine with a licensed Foundry 13
