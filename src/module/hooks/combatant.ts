@@ -14,6 +14,8 @@ import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
 import { actionRules } from "../action-rules";
 import { itemCost, UsageCosts } from "../action-rules/engine";
 import { movementConditions, reducedSpeed, spendMovement } from "../movement/conditions";
+import { penalizedSpeed } from "../movement/engine";
+import { endStandUpPenalty, standUpPenalty } from "../stand-up";
 import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, KEEP_REACTION, startSurprisedTurn } from "../surprised";
 
 
@@ -235,7 +237,7 @@ export function activateCombatantHooks(){
 
                 case BasicMoveActionWhenOptions.auto:
                     // Vitesse ramenée à 0 : l'action Move ne donnerait rien, on ne la dépense pas.
-                    if(hasNoSpeed(token.actor as CosmereActor, moveType)){
+                    if(hasNoSpeed(tokenCombatant, moveType)){
                         return combatantNotEnoughMovement(tokenCombatant, moveType);
                     }
                     requeueMoveAfter(tokenCombatant, requeueMoveData, useDefaultMoveAction, tokenCombatant, moveType);
@@ -277,9 +279,10 @@ function reduceMovementForEffect(activeEffect: CosmereActiveEffect){
     }
 }
 
-function hasNoSpeed(actor: CosmereActor, moveType: MovementType | "blink"): boolean {
+function hasNoSpeed(combatant: AdvancedCosmereCombatant, moveType: MovementType | "blink"): boolean {
+    const actor = combatant.actor;
     const rate = (actor.system.movement as any)?.[moveType]?.rate?.value;
-    return typeof rate === "number" && reducedSpeed(rate, actorMovementConditions(actor)) === 0;
+    return typeof rate === "number" && reducedSpeed(penalizedSpeed(rate, standUpPenalty(combatant)), actorMovementConditions(actor)) === 0;
 }
 
 function combatantNotEnoughMovement(combatant: AdvancedCosmereCombatant, moveType: MovementType | "blink"){
@@ -406,5 +409,7 @@ Hooks.on("combatTurnChange", async (
         // Les actions réservées ne valent que pour un tour, quel que soit le réglage
         : combatant.clearReservedActionGroups();
 
-    await Promise.all([ended, noted, refreshed]);
+    const stoodUp = turnStarts ? endStandUpPenalty(combatant) : undefined;
+
+    await Promise.all([ended, noted, refreshed, stoodUp]);
 });

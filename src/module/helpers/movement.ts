@@ -5,6 +5,7 @@ import { MODULE_ID } from "../constants";
 import { startMovement } from "../movement/engine";
 import { MovementConditions, movementConditions, NO_CONDITIONS } from "../movement/conditions";
 import { getModuleSetting, SETTINGS } from "../settings";
+import { standUpPenalty } from "../stand-up";
 import { getMovementAsker, movementRegistry } from "../movement";
 
 /** États de l'acteur qui pèsent sur le déplacement ; aucun si le réglage est désactivé. */
@@ -27,7 +28,8 @@ export async function applyMovementFromItem(combatant: AdvancedCosmereCombatant,
     //TODO: Reset movement if this item isn't a move item, unless the actor has the mobile feature or equivalent
     const movement = startMovement(
         movementRegistry,
-        { actor: combatant.actor, item, combatant, options, conditions: () => actorMovementConditions(combatant.actor) },
+        { actor: combatant.actor, item, combatant, options, conditions: () => actorMovementConditions(combatant.actor),
+          speedPenalty: () => standUpPenalty(combatant) },
         MODULE_ID,
         getMovementAsker(),
     );

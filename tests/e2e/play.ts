@@ -161,3 +161,35 @@ export async function closeWindows(page: Page): Promise<void> {
         }
     });
 }
+
+/** Glisse le jeton (le premier, sans `tokenId`) de `squares` cases vers la droite, à la souris. */
+export async function dragToken(page: Page, squares: number, tokenId?: string): Promise<void> {
+    await closeWindows(page);
+    // La fiche, restée ouverte après l'action, recouvre le canevas.
+    await page.evaluate(async () => {
+        await (game as any).combat.combatant.actor.sheet.close();
+    });
+    const points = await page.evaluate(async ({ squares, tokenId }) => {
+        const win = globalThis as any;
+        const token = tokenId ? win.canvas.tokens.get(tokenId) : win.canvas.tokens.placeables[0];
+        await win.canvas.animatePan({ x: token.center.x + 200, y: token.center.y, scale: 1, duration: 0 });
+        win.canvas.tokens.activate();
+        const client = (x: number, y: number) => win.canvas.clientCoordinatesFromCanvas({ x, y });
+        const { x, y } = token.center;
+        return { from: client(x, y), to: client(x + squares * win.canvas.grid.size, y) };
+    }, { squares, tokenId });
+    // Canevas sans carte graphique, quelques images par seconde : le survol et la fin du geste les attendent.
+    // Le traitement de l'appui y dépasse les 500 ms de l'« appui long », qui annulerait le glissé : délai allongé.
+    await page.evaluate(() => {
+        (globalThis as any).foundry.canvas.interaction.MouseInteractionManager.LONG_PRESS_DURATION_MS = 60_000;
+    });
+    const pause = () => page.waitForTimeout(700);
+    await page.mouse.move(points.from.x, points.from.y);
+    await pause();
+    await page.mouse.down();
+    await page.mouse.move((points.from.x + points.to.x) / 2, points.to.y, { steps: 3 });
+    await pause();
+    await page.mouse.move(points.to.x, points.to.y, { steps: 3 });
+    await pause();
+    await page.mouse.up();
+}

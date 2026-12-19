@@ -18,6 +18,8 @@ export interface MovementContext {
     options: any;
     /** États qui pèsent sur le déplacement, relus à chaque appel ; absent : aucun. */
     conditions?: () => MovementConditions;
+    /** Pieds retirés à la vitesse (après s'être relevé), avant toute fraction ou moitié ; absent : aucun. */
+    speedPenalty?: () => number;
 }
 
 export type MovementDistance =
@@ -66,6 +68,11 @@ export function builtinKey(systemId: string): string {
         clesIntegrees.set(systemId, cle);
     }
     return cle;
+}
+
+/** Vitesse diminuée de ce que le combattant perd, jamais sous 0. */
+export function penalizedSpeed(speed: number, penalty: number): number {
+    return Math.max(0, speed - penalty);
 }
 
 /** Texte de la description : balises retirées, espaces réduits. */
@@ -170,7 +177,8 @@ function resolve(distance: MovementDistance | undefined, ctx: MovementContext, m
     if ('feet' in distance) return fixed(nombreValide(distance.feet));
     if ('rate' in distance) {
         const vitesse = nombreValide(ctx.actor?.system?.movement?.[mode]?.rate?.value);
-        return { feet: vitesse === null ? null : vitesse * distance.rate, fromSpeed: vitesse !== null };
+        const feet = vitesse === null ? null : penalizedSpeed(vitesse, ctx.speedPenalty?.() ?? 0) * distance.rate;
+        return { feet, fromSpeed: vitesse !== null };
     }
     if ('regex' in distance) {
         const correspondance = plainText(ctx.item?.system?.description?.value).match(distance.regex);
