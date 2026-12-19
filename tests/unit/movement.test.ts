@@ -24,11 +24,16 @@ function contexte(options: {
     use?: any;
 } = {}) {
     let flag = options.flag;
+    let shares: unknown;
     const combatant = {
         token: { movementAction: options.tokenMode ?? 'walk' },
-        getFlag: vi.fn((scope: string, key: string) => (scope === SCOPE && key === 'remainingMovementFromLastAction' ? flag : undefined)),
-        setFlag: vi.fn(async (_scope: string, _key: string, value: Record<string, number>) => {
-            flag = value;
+        getFlag: vi.fn((scope: string, key: string) => {
+            if (scope !== SCOPE) return undefined;
+            return key === 'remainingMovementFromLastAction' ? flag : shares;
+        }),
+        setFlag: vi.fn(async (_scope: string, key: string, value: any) => {
+            if (key === 'remainingMovementFromLastAction') flag = value;
+            else shares = value;
         }),
     };
     const rates = { walk: 25, fly: 40, swim: 10, ...(options.rates ?? {}) };
