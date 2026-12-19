@@ -63,7 +63,22 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > movement still applies. An object is listed once per chain, and a boss is not asked again which turn to use. A few
 > talents that modify an action you pay for are exceptions (a built-in list): their triggered action keeps its cost.
 >
-> ### Reserved actions and action cost
+> ### Conditions and movement
+
+With the setting “Conditions apply to combatant actions and movement” (on by default):
+
+| Condition | Movement computed from speed (`rate`) | Fixed distance (`feet`, `regex`, `compute`) | Movement left when the condition arrives |
+|---|---|---|---|
+| Slowed, Prone | halved, once even with both | full | halved |
+| Restrained | 0 | full | the part computed from speed is lost |
+| Immobilized, Unconscious | 0 | 0 | 0 |
+
+Halves round up to the next foot (25 → 13). A variable amount is prefilled with the reduced value and the answer is kept
+as typed; Immobilized or Unconscious asks nothing. Nothing is given back when a condition ends, and going from Slowed to
+Prone does not halve again. Movement is spent from the speed part first. When the speed is 0, moving does not use the
+“Move” action automatically: it warns, or blocks with “Block movement without action usage”.
+
+### Reserved actions and action cost
 >
 > Another module can give a combatant actions reserved for some uses, and change what an action costs. Register
 > filters and costs once the hook fires (at `ready`), **on every client**: the client that uses an action counts it.
@@ -95,6 +110,18 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > - To give a group every turn, call `addActionGroup` on the active GM's client (`game.user.isActiveGM`), from a
 >   `combatTurnChange` listener added at `ready` or later, so that it runs after this module's own refresh.
 > - Ids are global: registering an id again replaces it. Prefix yours with your module's id.
+>
+> ### Surprised
+>
+> With the setting "Conditions apply to combatant actions" (on by default):
+>
+> - At the end of a combatant's turn, Surprised is removed, with a chat message, if it was already there when the turn
+>   started. Received during its own turn, it lasts until the end of the next one. A turn ends with the "End Turn" button,
+>   by activating another combatant, or at the next round.
+> - The reaction Surprised took does not come back with this removal: it returns at the next refresh (see "Refresh
+>   combatant actions time"). Removing Surprised by hand still gives it back at once.
+> - A boss loses it at the end of the first of its two turns.
+> - Choosing a fast turn for a Surprised combatant shows a warning; nothing is blocked.
 >
 > ### In-game tests (maintainers)
 

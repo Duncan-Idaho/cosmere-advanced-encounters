@@ -3,7 +3,14 @@ import { MovementType } from "@src/declarations/cosmere-rpg/types/cosmere";
 import { AdvancedCosmereCombatant } from "../documents/combatant";
 import { MODULE_ID } from "../constants";
 import { startMovement } from "../movement/engine";
+import { MovementConditions, movementConditions, NO_CONDITIONS } from "../movement/conditions";
+import { getModuleSetting, SETTINGS } from "../settings";
 import { getMovementAsker, movementRegistry } from "../movement";
+
+/** États de l'acteur qui pèsent sur le déplacement ; aucun si le réglage est désactivé. */
+export function actorMovementConditions(actor: CosmereActor): MovementConditions {
+    return getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS) ? movementConditions(actor.statuses) : NO_CONDITIONS;
+}
 
 export interface QueuedMoveData {
     moveData: Omit<TokenDocument.MovementData, "user" | "state">;
@@ -20,7 +27,7 @@ export async function applyMovementFromItem(combatant: AdvancedCosmereCombatant,
     //TODO: Reset movement if this item isn't a move item, unless the actor has the mobile feature or equivalent
     const movement = startMovement(
         movementRegistry,
-        { actor: combatant.actor, item, combatant, options },
+        { actor: combatant.actor, item, combatant, options, conditions: () => actorMovementConditions(combatant.actor) },
         MODULE_ID,
         getMovementAsker(),
     );

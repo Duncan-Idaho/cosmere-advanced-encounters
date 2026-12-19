@@ -9,10 +9,12 @@ import { BasicMoveActionWhenOptions, CheckActionUsabilityOptions, getModuleSetti
 import { UsedAction } from "@module/documents/used-action";
 import { AdvancedCosmereCombatant } from "@module/documents/combatant";
 import { AdvancedCosmereCombat } from "@module/documents/combat";
-import { applyMovementFromItem, getDefaultMovementItemForType, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
+import { actorMovementConditions, applyMovementFromItem, getDefaultMovementItemForType, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
 import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
 import { actionRules, triggerChains } from "../action-rules";
 import { itemCost, UsageCosts } from "../action-rules/engine";
+import { movementConditions, reducedSpeed, spendMovement } from "../movement/conditions";
+import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, KEEP_REACTION, startSurprisedTurn } from "../surprised";
 
 
 export function activateCombatantHooks(){
@@ -165,9 +167,14 @@ export function activateCombatantHooks(){
     });
 
     Hooks.on("preDeleteActiveEffect", (
-        activeEffect: CosmereActiveEffect
+        activeEffect: CosmereActiveEffect,
+        options: object
     ) => {
         if(!getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS)){
+            return;
+        }
+        // Retrait de fin de tour : la réaction ne revient qu'au tour suivant
+        if(foundry.utils.getProperty(options, KEEP_REACTION)){
             return;
         }
         if(activeEffect.statuses.has(Status.Stunned) || activeEffect.statuses.has(Status.Disoriented) || activeEffect.statuses.has(Status.Surprised)){
@@ -183,6 +190,14 @@ export function activateCombatantHooks(){
                 combatant.removeConditionsOffTurn(activeEffect.statuses);
             }
         }
+    });
+
+    // Un état qui arrive en plein tour réduit le reste du déplacement : une seule fois, par le MJ actif.
+    Hooks.on("createActiveEffect", (activeEffect: CosmereActiveEffect) => {
+        reduceMovementForEffect(activeEffect);
+    });
+    Hooks.on("updateActiveEffect", (activeEffect, change) => {
+        if((change as { disabled?: boolean }).disabled === false) reduceMovementForEffect(activeEffect as CosmereActiveEffect);
     });
 
     //TODO: This should probably be done by overriding the token document, not by a hook.
@@ -241,6 +256,10 @@ export function activateCombatantHooks(){
                 //     return false;
 
                 case BasicMoveActionWhenOptions.auto:
+                    // Vitesse ramenée à 0 : l'action Move ne donnerait rien, on ne la dépense pas.
+                    if(hasNoSpeed(token.actor as CosmereActor, moveType)){
+                        return combatantNotEnoughMovement(tokenCombatant, moveType);
+                    }
                     requeueMoveAfter(tokenCombatant, requeueMoveData, useDefaultMoveAction, tokenCombatant, moveType);
                     return false;
 
@@ -249,11 +268,40 @@ export function activateCombatantHooks(){
             }
         }
 
-        let remainingMovementFromLastAction = (tokenCombatant.getFlag(MODULE_ID, "remainingMovementFromLastAction"));
-        remainingMovementFromLastAction[moveType] -= moveCost;
-        tokenCombatant.setFlag(MODULE_ID, "remainingMovementFromLastAction", remainingMovementFromLastAction);
+        const { budget, shares } = spendMovement(
+            tokenCombatant.getFlag(MODULE_ID, "remainingMovementFromLastAction"),
+            tokenCombatant.getFlag(MODULE_ID, "movementShares"),
+            moveType,
+            moveCost,
+        );
+        tokenCombatant.update({ flags: { [MODULE_ID]: { remainingMovementFromLastAction: budget, movementShares: shares } } } as Combatant.UpdateData);
         return true;
     });
+}
+
+function reduceMovementForEffect(activeEffect: CosmereActiveEffect){
+    if(!game.user?.isActiveGM || !getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS)){
+        return;
+    }
+    const { halved, noSpeed, immobile } = movementConditions(activeEffect.statuses);
+    if(!(halved || noSpeed || immobile)){
+        return;
+    }
+    const parent = activeEffect.parent as any;
+    const actor = parent instanceof Item ? (parent as any).parent : parent;
+    // Boss : chaque combattant lié a son budget.
+    for(const combat of game.combats!){
+        for(const combatant of combat.combatants){
+            if(combatant.actor === actor){
+                (combatant as AdvancedCosmereCombatant).applyConditionsToMovement();
+            }
+        }
+    }
+}
+
+function hasNoSpeed(actor: CosmereActor, moveType: MovementType | "blink"): boolean {
+    const rate = (actor.system.movement as any)?.[moveType]?.rate?.value;
+    return typeof rate === "number" && reducedSpeed(rate, actorMovementConditions(actor)) === 0;
 }
 
 function combatantNotEnoughMovement(combatant: AdvancedCosmereCombatant, moveType: MovementType | "blink"){
@@ -370,15 +418,27 @@ Hooks.on("combatTurnChange", async (
     prior: Combat.HistoryData,
     current: Combat.HistoryData
 ) => {
-    if((!current.combatantId) || (!game.user?.isActiveGM)){
+    if(!game.user?.isActiveGM){
         return;
     }
-    let combatant = combat.combatants.get(current.combatantId)!;
-    if(getModuleSetting(SETTINGS.REFRESH_COMBATANT_ACTIONS_WHEN) != RefreshCombatantActionsWhenOptions.turnStart){
-        // Les actions réservées ne valent que pour un tour, quel que soit le réglage
-        await combatant.clearReservedActionGroups();
-        return;
-    }
+    // Lus tout de suite : le cœur réutilise ces objets au changement suivant
+    const currentId = current.combatantId ?? null;
+    const turnStarts = prior?.combatantId !== currentId || prior?.round !== current.round;
 
-    await combatant.onTurnStart();
+    const ending = endingSurprisedEffects(combat, currentId);
+    const ended = inTurnOrder(() => endSurprisedTurns(combat, currentId));
+    const combatant = currentId ? combat.combatants.get(currentId) : undefined;
+    if(!combatant){
+        await ended;
+        return;
+    }
+    const noted = turnStarts ? startSurprisedTurn(combatant, ending) : undefined;
+
+    // La remise à zéro part sans attendre : un module qui écoute ce hook ensuite doit passer après elle
+    const refreshed = getModuleSetting(SETTINGS.REFRESH_COMBATANT_ACTIONS_WHEN) == RefreshCombatantActionsWhenOptions.turnStart
+        ? combatant.onTurnStart(ending)
+        // Les actions réservées ne valent que pour un tour, quel que soit le réglage
+        : combatant.clearReservedActionGroups();
+
+    await Promise.all([ended, noted, refreshed]);
 });
