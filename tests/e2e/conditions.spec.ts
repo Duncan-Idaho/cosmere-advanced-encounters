@@ -4,7 +4,7 @@ import { refill, SYSTEM_FULL_SPEED, systemAction, walkSpeed } from './actions';
 import { CHARACTER, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
-import { closeWindows, newFight, state, useAction, type Fight } from './play';
+import { closeWindows, dragToken, newFight, state, useAction, type Fight } from './play';
 
 /** Le personnage sert aux autres bancs : aucun état ne doit lui rester. */
 async function clearStatuses(gm: Page): Promise<void> {
@@ -25,38 +25,6 @@ async function setStatus(gm: Page, fight: Fight, status: string, active: boolean
 }
 
 const tokenX = (page: Page) => page.evaluate(() => (game as any).scenes.active.tokens.contents[0].x as number);
-
-/** Glisse le jeton de `squares` cases vers la droite, à la souris. */
-async function dragToken(page: Page, squares: number): Promise<void> {
-    await closeWindows(page);
-    // La fiche, restée ouverte après l'action, recouvre le canevas.
-    await page.evaluate(async () => {
-        await (game as any).combat.combatant.actor.sheet.close();
-    });
-    const points = await page.evaluate(async (squares) => {
-        const win = globalThis as any;
-        const token = win.canvas.tokens.placeables[0];
-        await win.canvas.animatePan({ x: token.center.x + 200, y: token.center.y, scale: 1, duration: 0 });
-        win.canvas.tokens.activate();
-        const client = (x: number, y: number) => win.canvas.clientCoordinatesFromCanvas({ x, y });
-        const { x, y } = token.center;
-        return { from: client(x, y), to: client(x + squares * win.canvas.grid.size, y) };
-    }, squares);
-    // Canevas sans carte graphique, quelques images par seconde : le survol et la fin du geste les attendent.
-    // Le traitement de l'appui y dépasse les 500 ms de l'« appui long », qui annulerait le glissé : délai allongé.
-    await page.evaluate(() => {
-        (globalThis as any).foundry.canvas.interaction.MouseInteractionManager.LONG_PRESS_DURATION_MS = 60_000;
-    });
-    const pause = () => page.waitForTimeout(700);
-    await page.mouse.move(points.from.x, points.from.y);
-    await pause();
-    await page.mouse.down();
-    await page.mouse.move((points.from.x + points.to.x) / 2, points.to.y, { steps: 3 });
-    await pause();
-    await page.mouse.move(points.to.x, points.to.y, { steps: 3 });
-    await pause();
-    await page.mouse.up();
-}
 
 const warning = (page: Page) => page.locator('.notification.warning', { hasText: /movement/i });
 

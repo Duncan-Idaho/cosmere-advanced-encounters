@@ -78,6 +78,18 @@ as typed; Immobilized or Unconscious asks nothing. Nothing is given back when a 
 Prone does not halve again. Movement is spent from the speed part first. When the speed is 0, moving does not use the
 “Move” action automatically: it warns, or blocks with “Block movement without action usage”.
 
+### Standing up
+
+With the same setting, the combat tracker row of a Prone combatant has a “Stand up” button, for its owner and the GM,
+once the combat has started. It removes Prone, records a free action and takes 5 feet off the combatant's speed until
+the start of its next turn, whatever “Refresh combatant actions time” says:
+
+- only movement computed from speed (`rate`) is shortened, before any fraction or halving, never below 0; fixed
+  distances and movement already gained are untouched;
+- a boss stands up once for its two rows, and the reduction ends at the start of either of its turns;
+- removing Prone by hand reduces nothing; restoring the free action in the tracker does not undo standing up;
+- there is no button while the combatant is Restrained, Immobilized or Unconscious.
+
 ### Reserved actions and action cost
 >
 > Another module can give a combatant actions reserved for some uses, and change what an action costs. Register

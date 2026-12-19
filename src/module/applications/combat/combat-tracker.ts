@@ -9,6 +9,7 @@ import { TEMPLATES } from '@module/helpers/templates.mjs';
 import { ActionGroup, UsedAction } from '@src/module/documents/used-action';
 import { listenToRowClicks } from '@module/tracker-selection';
 import { isInitiativeEntry, menuEntry } from './context-menu';
+import { showsStandUp, standUp } from '@module/stand-up';
 
 export interface CosmereTurnContext extends CombatTracker.TurnContext {
     type?: Actor.SubType;
@@ -16,6 +17,7 @@ export interface CosmereTurnContext extends CombatTracker.TurnContext {
     activated?: boolean;
     isBoss?: boolean;
     isObserver?: boolean;
+    canStandUp?: boolean;
     actionsAvailableGroups: ActionGroup[];
     actionsUsed: UsedAction[];
     reactionsAvailable: ActionGroup[];
@@ -51,7 +53,8 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
             useReaction: this._onUseReactionButton,
             restoreReaction: this._onRestoreReactionButton,
             restoreFreeAction: this._onRestoreFreeActionButton,
-            restoreSpecialAction: this._onRestoreSpecialActionButton
+            restoreSpecialAction: this._onRestoreSpecialActionButton,
+            standUp: this._onStandUpButton
         },
     };
     /* eslint-enable @typescript-eslint/unbound-method */
@@ -138,7 +141,8 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
             actionsUsed: combatant.actionsUsed,
             reactionsUsed: combatant.reactionsUsed,
             freeActionsUsed: combatant.freeActionsUsed,
-            specialActionsUsed: combatant.specialActionsUsed
+            specialActionsUsed: combatant.specialActionsUsed,
+            canStandUp: showsStandUp(combatant, combat)
         };
     }
 
@@ -388,4 +392,16 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
         void await combatant.removeSpecialAction(new UsedAction(1, actionName));
     }
     //#endregion
+
+    protected static _onStandUpButton(
+        this: AdvancedCosmereCombatTracker,
+        event: Event
+    ){
+        event.preventDefault();
+        event.stopPropagation();
+
+        const li = (event.target as HTMLElement).closest<HTMLElement>('.combatant')!;
+        const combatant = this.viewed!.combatants.get(li.dataset.combatantId!)!;
+        void standUp(combatant);
+    }
 }

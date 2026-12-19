@@ -23,6 +23,11 @@
                         data-action="panToCombatant" data-tooltip
                         aria-label="{{ localize "cosmere-advanced-encounters.pan_to_combatant" }}"></button>
             {{/unless}}
+            {{#if canStandUp}}
+                <button type="button" class="inline-control combatant-control icon fa-solid fa-person-arrow-up-from-line"
+                        data-action="standUp" data-tooltip
+                        aria-label="{{ localize "cosmere-advanced-encounters.stand_up" }}"></button>
+            {{/if}}
             <div class="token-effects" data-tooltip-html="{{ effects.tooltip }}">
                 {{#each effects.icons}}
                     <img class="token-effect" src="{{ img }}" alt="{{ name }}">

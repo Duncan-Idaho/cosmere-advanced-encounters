@@ -12,6 +12,7 @@
         "toggle_defeated": "Mark Defeated",
         "ping_combatant": "Ping Token",
         "pan_to_combatant": "Pan to Combatant",
+        "stand_up": "Stand up",
         "settings": {
             "audience": {
                 "off": "Disabled",
@@ -68,7 +69,7 @@
             "conditionsApplyToActions":
             {
                 "name": "Conditions apply to combatant actions and movement",
-                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious). Surprised is also removed at the end of the turn, and choosing a fast turn while Surprised shows a warning."
+                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious). Surprised is also removed at the end of the turn, and choosing a fast turn while Surprised shows a warning. A Prone combatant gets a button to stand up."
             },
             "activateSetsTurn":
             {
@@ -93,7 +94,8 @@
         {
             "notEnoughActionType": "{actor} does not have enough {actionCostType}s to use {actionName}!",
             "notEnoughMovementType": "{actor} does not have enough {moveType} movement to move that distance!",
-            "surprisedFastTurn": "{actor} is Surprised and cannot take a fast turn."
+            "surprisedFastTurn": "{actor} is Surprised and cannot take a fast turn.",
+            "cannotStandUp": "Prone could not be removed from {actor}: remove the effect by hand."
         },
         "surprised": {
             "removed": "{actor} is no longer Surprised (end of turn)."
