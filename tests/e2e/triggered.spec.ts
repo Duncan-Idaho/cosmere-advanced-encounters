@@ -103,6 +103,8 @@ test.describe('action déclenchée', () => {
                 const itemsBefore = await items(gm);
                 try {
                     await refill(gm);
+                    // Un essai précédent peut laisser le personnage Surpris : son combat commencerait à 2 actions.
+                    await gm.evaluate((name) => (game as any).actors.getName(name).toggleStatusEffect('surprised', { active: false }), CHARACTER);
                     await setting(gm, 'block');
                     if (c.weapon) await equipWeapon(gm);
                     for (const key of c.others) await importContent(gm, await findContent(gm, key, 'Item', HANDBOOK), key);
