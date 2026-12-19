@@ -15,6 +15,18 @@ For other modules (see the README, "Reserved actions and action cost"): `addActi
 ### Patch 1.3.1.7
 <sup>2026-12-19</sup>
 
+**Existing worlds behave differently after this update.** The setting “Conditions apply to combatant actions and
+movement” (world, on by default), which so far only changed actions, now also changes movement and Surprised.
+To keep the previous behaviour, turn it off in the module settings; this also stops conditions from changing actions.
+
+Conditions, with this setting on (see the README, "Conditions and movement" and "Surprised"):
+
+- Slowed and Prone halve movement computed from speed, and what is left when they arrive during a turn
+- Restrained removes movement computed from speed; Immobilized and Unconscious remove all movement
+- With no speed left, the automatic "Move" action is not spent
+- A Prone combatant gets a "Stand up" button in the combat tracker: free action, speed reduced by 5 until its next turn
+- Surprised is removed at the end of the turn, and choosing a fast turn while Surprised shows a warning
+
 When an action makes the system use another one, only the first one is paid:
 
 - The triggered action costs 0, is never blocked and raises no warning; it still shows in the tracker
