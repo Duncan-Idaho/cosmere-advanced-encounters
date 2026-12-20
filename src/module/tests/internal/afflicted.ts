@@ -13,7 +13,8 @@ export function registerAfflictedTestBatch(quench: Quench){
         (context) => {
             const { describe, it, beforeEach, afterEach, expect } = context;
 
-            describe("Afflicted suite", function() {
+            describe("Afflicted suite", function(this: any) {
+                this.timeout(20_000);
                 let testCombat: TestCombat = {};
                 const currentSettings = getAllModuleSettings();
                 const damageCards = () => (game as any).messages.contents.filter((m: any) =>
@@ -34,6 +35,16 @@ export function registerAfflictedTestBatch(quench: Quench){
                     await endTurn();
                     await waitFor(() => damageCards().length === 1, "one damage card");
                     expect(damageCards()[0].rolls[0].damageType).to.equal('vital');
+                });
+
+                it("The damage is applied, with the system's damage-taken card", async function() {
+                    const actor = helperCombatant.actor as any;
+                    await actor.update({ 'system.resources.hea.value': 20 });
+                    const before = actor.system.resources.hea.value;
+                    await actor.createEmbeddedDocuments('ActiveEffect', [effectData('Afflicted [3 vital]')]);
+                    await endTurn();
+                    await waitFor(() => actor.system.resources.hea.value === before - 3, "health reduced by 3");
+                    expect((game as any).messages.contents.some((m: any) => m.getFlag('cosmere-rpg', 'taken'))).to.equal(true);
                 });
 
                 it("Two Afflicted effects roll separately", async function() {

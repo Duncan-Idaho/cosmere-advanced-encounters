@@ -3,7 +3,16 @@
         "settings": {
             "afflictedDamage": {
                 "name": "Afflicted inflige ses dégâts",
-                "hint": "À la fin de chacun des tours d'un combattant, chaque effet Afflicted lance les dégâts écrits entre crochets (par exemple [1d4 vital]) dans une carte de dégâts. Un effet dont les dégâts ne se lisent pas ne laisse qu'un rappel."
+                "hint": "À la fin de chacun des tours d'un combattant, chaque effet Afflicted lance les dégâts écrits entre crochets (par exemple [1d4 vital]) dans une carte de dégâts et les applique, avec l'annulation habituelle. Un effet dont les dégâts ne se lisent pas ne laisse qu'un rappel."
+            },
+            "afflictedBossTurns": {
+                "name": "Afflicted : tours d'un boss",
+                "hint": "Un boss a deux tours. Les dégâts d'Afflicted tombent à la fin de son tour rapide, de son tour lent ou des deux. Un combattant à un seul tour les subit à la fin de ce tour, quel que soit ce réglage."
+            },
+            "afflictedBossTurnsOptions": {
+                "fast": "Fin du tour rapide",
+                "slow": "Fin du tour lent",
+                "both": "Fin des deux tours"
             },
             "empoweredRefillInvestiture": {
                 "name": "Empowered remplit l'investiture",
@@ -11,7 +20,7 @@
             }
         },
         "afflicted": {
-            "reminder": "{actor} est Afflicted ({effect}) : dégâts à appliquer."
+            "reminder": "{actor} est Afflicted ({effect}) : dégâts à appliquer à la main."
         },
         "empowered": {
             "turn": "{actors} est Empowered : investiture remplie.",

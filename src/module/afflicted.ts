@@ -1,6 +1,6 @@
 // Afflicted : les dégâts de chaque effet sont subis à la fin de chacun des tours du personnage.
 import { MODULE_ID } from '@module/constants';
-import { getModuleSetting, SETTINGS } from '@module/settings';
+import { AfflictedBossTurnsOptions, getModuleSetting, SETTINGS } from '@module/settings';
 import { applicableEffects, isActiveEffect } from '@module/surprised';
 
 const STATUS = 'afflicted';
@@ -37,6 +37,13 @@ export function parseAfflictedDamage(text: string): AfflictedDamage | undefined 
 export const afflictedEffects = (actor: any): any[] =>
     applicableEffects(actor).filter((e) => isActiveEffect(e) && e.statuses?.has(STATUS));
 
+/** Un boss a deux tours : le réglage dit à la fin duquel les dégâts tombent ; les autres n'en ont qu'un. */
+function endsHere(combatant: any): boolean {
+    if (!combatant.isBoss) return true;
+    const when = getModuleSetting<string>(SETTINGS.AFFLICTED_BOSS_TURNS);
+    return when === AfflictedBossTurnsOptions.both || when === combatant.turnSpeed;
+}
+
 const effectText = (effect: any): string => `${effect.name ?? ''} ${effect.description ?? ''}`;
 
 const escape = (text: string): string => foundry.utils.escapeHTML(text);
@@ -61,13 +68,15 @@ async function damage(actor: any, found: AfflictedDamage): Promise<void> {
         rolls: [roll],
         flags: { 'cosmere-rpg': { message: { type: 'action' } } },
     });
+    // D'office, par la voie du système : carte « dégâts subis » avec son annulation
+    await actor.applyDamage([{ amount: roll.total, type: found.damageType }]);
 }
 
 /** Fin du tour d'un combattant (le MJ actif seulement) : chaque effet Afflicted est résolu à part. */
 export async function afflictedAtTurnEnd(combatant: any): Promise<void> {
     if (!applies()) return;
     const actor = combatant?.actor;
-    if (!actor) return;
+    if (!actor || !endsHere(combatant)) return;
     for (const effect of afflictedEffects(actor)) {
         const found = parseAfflictedDamage(effectText(effect));
         if (found) await damage(actor, found);

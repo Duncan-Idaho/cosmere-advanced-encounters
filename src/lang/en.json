@@ -91,7 +91,16 @@
             },
             "afflictedDamage": {
                 "name": "Afflicted deals its damage",
-                "hint": "At the end of each of a combatant's turns, each Afflicted effect rolls the damage written in its brackets (for example [1d4 vital]) in a damage card. An effect whose damage cannot be read only posts a reminder."
+                "hint": "At the end of each of a combatant's turns, each Afflicted effect rolls the damage written in its brackets (for example [1d4 vital]) in a damage card and applies it, with the usual undo. An effect whose damage cannot be read only posts a reminder."
+            },
+            "afflictedBossTurns": {
+                "name": "Afflicted: boss turns",
+                "hint": "A boss has two turns. Afflicted damage is taken at the end of its fast turn, its slow turn, or both. A combatant with a single turn takes it at the end of that turn whatever this says."
+            },
+            "afflictedBossTurnsOptions": {
+                "fast": "End of the fast turn",
+                "slow": "End of the slow turn",
+                "both": "End of both turns"
             },
             "basicMoveActionWhen": {
                 "name": "Basic movement action options",
@@ -111,7 +120,7 @@
             "cannotStandUp": "Prone could not be removed from {actor}: remove the effect by hand."
         },
         "afflicted": {
-            "reminder": "{actor} is Afflicted ({effect}): damage to apply."
+            "reminder": "{actor} is Afflicted ({effect}): damage to apply by hand."
         },
         "empowered": {
             "turn": "{actors} is Empowered: Investiture refilled.",
