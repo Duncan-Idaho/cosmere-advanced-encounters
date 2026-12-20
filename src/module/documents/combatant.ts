@@ -471,7 +471,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     /** Surprised s'est arrêté avec le tour précédent : le tour en cours, déjà calculé, n'en porte pas la pénalité. */
     public async endSurprisedPenalty(){
         // La remise à zéro du début de tour peut encore être en cours d'écriture.
-        await this._pendingActionsUpdate?.catch(() => undefined);
+        await this.actionsWritten();
         const name = game.i18n?.localize("COSMERE.Status.Surprised");
         const actions = this.actionsUsed.filter((used) => used.name == name);
         const reactions = this.reactionsUsed.filter((used) => used.name == name);
