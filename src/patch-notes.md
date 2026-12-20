@@ -1,3 +1,17 @@
+### Patch 1.3.1.14
+<sup>2026-12-21</sup>
+
+Disoriented now reduces vision:
+
+- New world setting “Disoriented: vision reduced to the senses range” (off by default)
+- A Disoriented character's tokens only see within the range of their senses (Awareness 5/10/20/50/100 ft; Awareness 9+ is not affected), even in daylight; all detection modes are bounded
+- Also works on scenes where token vision is off: only that player's screen is reduced (the scene is not changed), and the rest of the map is shown dimmed
+- The original vision values are restored when the condition ends
+- French texts added
+
+<br>
+
+----
 ### Patch 1.3.1.13
 <sup>2026-12-21</sup>
 
