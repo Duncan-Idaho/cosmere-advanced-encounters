@@ -106,6 +106,8 @@ the start of its next turn, whatever “Refresh combatant actions time” says:
 > await api.addActionGroup(combatant, { name: 'Strikes', count: 1, filter: 'my-module.strikes' });
 > // Reserved reactions:
 > await api.addActionGroup(combatant, { name: 'Guard', count: 1, filter: 'my-module.guard', type: 'rea' });
+// A reaction that uses no item:
+if (api.getRemainingReactions(combatant) > 0) await api.useReaction(combatant, { name: 'Skill test' });
 > ```
 >
 > - `registerActionFilter(id, filter)`: returns `true` for the actions the group accepts. Only the id is saved with the
@@ -124,7 +126,14 @@ the start of its next turn, whatever “Refresh combatant actions time” says:
 >   split between groups. A cost of 0 takes nothing from a reserved group.
 > - In the tracker, reserved actions and reactions have their own color and, once used, stay in it, greyed. An action
 >   included in the one that triggered it shows the same way. Tooltips say which is which.
-> - To give a group every turn, call `addActionGroup` on the active GM's client (`game.user.isActiveGM`), from a
+> - `getRemainingReactions(combatant)`: the ordinary reactions left, reserved ones excluded (a reaction without an item
+  cannot be taken from them). `null` while the combatant has no reaction count yet: the caller decides what to do then.
+- `useReaction(combatant, { name })`: for a reaction that uses no item (a skill test…). Takes one ordinary reaction,
+  listed in the tracker under `name`, where it can be restored, and resolves to `true`. It resolves to `false`, writing
+  nothing, when none is left, when there is no count yet, or when the setting "Pull actions from chat" is disabled. The
+  caller needs update permission on the combatant (its owner or the GM). A boss has two combatants: the caller picks one
+  of them (their reactions are shared, so the count is the same on both).
+- To give a group every turn, call `addActionGroup` on the active GM's client (`game.user.isActiveGM`), from a
 >   `combatTurnChange` listener added at `ready` or later, so that it runs after this module's own refresh.
 > - Ids are global: registering an id again replaces it. Prefix yours with your module's id.
 >

@@ -105,6 +105,35 @@ export function registerActionRulesTestBatch(quench: Quench){
                     expect((helperCombatant.getFlag(MODULE_ID, "actionsUsed") as any[]).map((a) => a.cost)).to.deep.equal([1, 1, 0]);
                 });
 
+                it("useReaction takes the ordinary reaction under its name, and it can be restored", async function() {
+                    expect(api().getRemainingReactions(helperCombatant)).to.equal(1);
+                    expect(await api().useReaction(helperCombatant, { name: "Quench reaction" })).to.equal(true);
+                    const used = helperCombatant.getFlag(MODULE_ID, "reactionsUsed") as any[];
+                    expect(used.map((r) => r.name)).to.deep.equal(["Quench reaction"]);
+                    expect(api().getRemainingReactions(helperCombatant)).to.equal(0);
+                    await helperCombatant.removeReaction(helperCombatant.reactionsUsed[0]!);
+                    expect(api().getRemainingReactions(helperCombatant)).to.equal(1);
+                });
+
+                it("useReaction leaves a reserved reaction alone", async function() {
+                    await api().addActionGroup(helperCombatant, { name: "reserved", count: 1, filter: FILTER, type: "rea" });
+                    await api().useReaction(helperCombatant, { name: "first" });
+                    expect(await api().useReaction(helperCombatant, { name: "second" })).to.equal(false);
+                    expect(api().getRemainingReactions(helperCombatant)).to.equal(0);
+                    expect((helperCombatant.getFlag(MODULE_ID, "reactionsAvailable") as any[]).map((g) => g.remaining)).to.deep.equal([0, 1]);
+                });
+
+                it("useReaction writes nothing without a count or with the setting off", async function() {
+                    await setModuleSetting(SETTINGS.PULL_ACTIONS_FROM_CHAT, false);
+                    expect(await api().useReaction(helperCombatant, { name: "off" })).to.equal(false);
+                    expect(api().getRemainingReactions(helperCombatant)).to.equal(1);
+                    await setModuleSetting(SETTINGS.PULL_ACTIONS_FROM_CHAT, true);
+                    await helperCombatant.setFlag(MODULE_ID, "reactionsAvailable", [] as any);
+                    await waitFor(() => api().getRemainingReactions(helperCombatant) === null, "no count");
+                    expect(await api().useReaction(helperCombatant, { name: "none" })).to.equal(false);
+                    expect(helperCombatant.getFlag(MODULE_ID, "reactionsUsed")).to.deep.equal([]);
+                });
+
                 it("addActionGroup rejects an unknown filter", async function() {
                     let message = "";
                     await api().addActionGroup(helperCombatant, { name: "reserved", count: 1, filter: "missing" }).catch((e: Error) => { message = e.message; });
