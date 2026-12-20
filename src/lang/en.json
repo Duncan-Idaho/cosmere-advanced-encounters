@@ -89,6 +89,10 @@
                 "name": "Empowered refills Investiture",
                 "hint": "A combatant who is Empowered gets their Investiture back to its maximum, without spending spheres, when the encounter begins and at the start of each of their turns."
             },
+            "afflictedDamage": {
+                "name": "Afflicted deals its damage",
+                "hint": "At the end of each of a combatant's turns, each Afflicted effect rolls the damage written in its brackets (for example [1d4 vital]) in a damage card. An effect whose damage cannot be read only posts a reminder."
+            },
             "basicMoveActionWhen": {
                 "name": "Basic movement action options",
                 "hint": "Determines when the basic 'Move' action should be taken. Can be taken automatically whenever a token needs more movement speed, prompt the user to confirm move action usage, or never use it automatically."
@@ -105,6 +109,9 @@
             "notEnoughMovementType": "{actor} does not have enough {moveType} movement to move that distance!",
             "surprisedFastTurn": "{actor} is Surprised and cannot take a fast turn.",
             "cannotStandUp": "Prone could not be removed from {actor}: remove the effect by hand."
+        },
+        "afflicted": {
+            "reminder": "{actor} is Afflicted ({effect}): damage to apply."
         },
         "empowered": {
             "turn": "{actors} is Empowered: Investiture refilled.",
