@@ -3,7 +3,7 @@ import { GENERATION, GM, MODULE_ID } from './constants';
 import { join, leave, moduleErrors } from './foundry';
 import { expect, test } from '@playwright/test';
 
-for (const [batch, count] of [['action-movement', 8], ['action-rules', 8], ['triggered', 6]] as const) test(`lot Quench ${batch} : ${count} sur ${count}`, async ({ browser }) => {
+for (const [batch, count] of [['action-movement', 8], ['action-rules', 8], ['triggered', 6], ['afflicted', 4]] as const) test(`lot Quench ${batch} : ${count} sur ${count}`, async ({ browser }) => {
     // Le système non porté refuse en V14 les actions d'essai de ce lot (comme `triggered.spec.ts`).
     test.skip(GENERATION !== 13 && batch === 'triggered', 'actions d’essai refusées par le système en Foundry 14');
     // Le lot crée ses jetons sur la scène affichée : avec canvas.

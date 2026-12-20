@@ -1,10 +1,17 @@
 {
     "cosmere-advanced-encounters": {
         "settings": {
+            "afflictedDamage": {
+                "name": "Afflicted inflige ses dégâts",
+                "hint": "À la fin de chacun des tours d'un combattant, chaque effet Afflicted lance les dégâts écrits entre crochets (par exemple [1d4 vital]) dans une carte de dégâts. Un effet dont les dégâts ne se lisent pas ne laisse qu'un rappel."
+            },
             "empoweredRefillInvestiture": {
                 "name": "Empowered remplit l'investiture",
                 "hint": "Un combattant Empowered retrouve son investiture au maximum, sans dépenser de sphère, au lancement de la rencontre et au début de chacun de ses tours."
             }
+        },
+        "afflicted": {
+            "reminder": "{actor} est Afflicted ({effect}) : dégâts à appliquer."
         },
         "empowered": {
             "turn": "{actors} est Empowered : investiture remplie.",
