@@ -10,6 +10,7 @@ export const SETTINGS = {
     BLOCK_MOVE_WITHOUT_ACTION: 'blockMoveWithoutAction',
     BASIC_MOVE_ACTION_WHEN: 'basicMoveActionWhen',
     EMPOWERED_REFILL_INVESTITURE: 'empoweredRefillInvestiture',
+    DISORIENTED_VISION: 'disorientedVision',
 } as const;
 
 export type ModuleSettingsConfig = {
@@ -29,7 +30,10 @@ export type ModuleSettingsConfig = {
 } & {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.BASIC_MOVE_ACTION_WHEN}`]: string;
 } & {
-    [key in `${typeof MODULE_ID}.${typeof SETTINGS.EMPOWERED_REFILL_INVESTITURE}`]: boolean;};
+    [key in `${typeof MODULE_ID}.${typeof SETTINGS.EMPOWERED_REFILL_INVESTITURE}`]: boolean;
+} & {
+    [key in `${typeof MODULE_ID}.${typeof SETTINGS.DISORIENTED_VISION}`]: boolean;
+};
 
 type ModuleSettingsKey = (typeof SETTINGS)[keyof typeof SETTINGS];
 export function getModuleSetting<
@@ -114,6 +118,11 @@ export function registerModuleSettings() {
         {
             name: SETTINGS.EMPOWERED_REFILL_INVESTITURE,
             default: true,
+            scope: 'world',
+        },
+        {
+            name: SETTINGS.DISORIENTED_VISION,
+            default: false,
             scope: 'world',
         },
     ];

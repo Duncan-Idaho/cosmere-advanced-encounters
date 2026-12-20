@@ -14,6 +14,7 @@ import { initializeTestHooks } from '@module/tests';
 import { QueuedMoveData } from './module/helpers/movement';
 import { callRegisterMovementHook, exposeMovementApi } from '@module/movement';
 import { callRegisterActionsHook, exposeActionsApi } from '@module/action-rules';
+import { activateDisorientedVision } from '@module/disoriented-vision';
 import { activateTurnSelection, registerTrackerSelectionSettings } from '@module/tracker-selection';
 
 declare global {
@@ -53,6 +54,7 @@ Hooks.once('ready', async function() {
     activateCombatantHooks();
     activateCombatHooks();
     activateTurnSelection();
+    activateDisorientedVision();
     callRegisterMovementHook();
     callRegisterActionsHook();
 });

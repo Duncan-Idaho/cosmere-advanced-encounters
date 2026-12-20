@@ -4,6 +4,10 @@
             "empoweredRefillInvestiture": {
                 "name": "Empowered remplit l'investiture",
                 "hint": "Un combattant Empowered retrouve son investiture au maximum, sans dépenser de sphère, au lancement de la rencontre et au début de chacun de ses tours."
+            },
+            "disorientedVision": {
+                "name": "Disoriented : vision réduite au rayon des sens",
+                "hint": "Les jetons d'un personnage Disoriented ne voient que dans le rayon de ses sens, même en plein jour et même dans une scène sans vision des jetons (sur l'écran de ce joueur seulement ; la scène n'est pas modifiée). La vision d'origine revient quand l'état finit."
             }
         },
         "empowered": {
