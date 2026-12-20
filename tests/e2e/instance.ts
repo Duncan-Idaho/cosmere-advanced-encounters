@@ -10,6 +10,8 @@ import { GENERATION, WORLD } from './constants';
 
 const LAUNCHER = path.resolve('tests/e2e/lanceur/instance.ps1');
 const TAR = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
+// Cosmere Advanced Cards, pour l'essai avec les deux modules (`playwright.cards.config.ts`) : sa carte « retirer Unconscious ».
+const CARDS = { version: '0.3.0', sha256: '0272af566b28827c26f4d96a3706ff9a98ab553a390cf7a38ee27015e9e0bc6a' };
 const QUENCH = { version: '0.10.0', sha256: 'd0403332fe9d28e666b2b82c280ad070c71b41cb85744c0ab879857c28d32866' };
 // Version publiée du système, sans version V14 : voir `forceSystem`.
 const SYSTEM = { version: '3.1.2', sha256: '38eefcdfee33c207168eb91bb99dad21dbd026972820059c672559de3faf9fe1' };
@@ -17,7 +19,8 @@ const SYSTEM = { version: '3.1.2', sha256: '38eefcdfee33c207168eb91bb99dad21dbd0
 /** Un nom par dossier de travail : deux worktrees peuvent jouer leurs essais en même temps. */
 export const INSTANCE_NAME =
     (process.env.E2E_INSTANCE ?? `cae-e2e-${createHash('sha256').update(process.cwd().toLowerCase()).digest('hex').slice(0, 8)}`) +
-    (GENERATION === 13 ? '' : `-v${GENERATION}`);
+    (GENERATION === 13 ? '' : `-v${GENERATION}`) +
+    (process.env.E2E_CARDS ? '-cards' : '');
 
 let root: string | undefined;
 /** Racine des instances, telle que le lanceur la retient. */
@@ -54,6 +57,29 @@ export async function fetchQuench(): Promise<string> {
     rmSync(folder, { recursive: true, force: true });
     renameSync(partial, folder);
     return moduleDir;
+}
+
+/** Télécharge Cosmere Advanced Cards (une fois, somme vérifiée) et rend le dossier du module. */
+export async function fetchCards(): Promise<string> {
+    const folder = path.resolve('.cache', `cards-${CARDS.version}`);
+    if (existsSync(path.join(folder, 'module.json'))) return folder;
+
+    const url = `https://github.com/Duncan-Idaho/cosmere-advanced-cards/releases/download/v${CARDS.version}/module.zip`;
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`Cosmere Advanced Cards : ${url} répond ${response.status}`);
+    const zip = Buffer.from(await response.arrayBuffer());
+    const sha256 = createHash('sha256').update(zip).digest('hex');
+    if (sha256 !== CARDS.sha256) throw new Error(`Cosmere Advanced Cards : somme SHA256 inattendue (${sha256})`);
+
+    const partial = `${folder}.part`;
+    rmSync(partial, { recursive: true, force: true });
+    mkdirSync(partial, { recursive: true });
+    writeFileSync(path.join(partial, 'module.zip'), zip);
+    execFileSync(TAR, ['-xf', path.join(partial, 'module.zip'), '-C', partial]);
+    rmSync(path.join(partial, 'module.zip'));
+    rmSync(folder, { recursive: true, force: true });
+    renameSync(partial, folder);
+    return folder;
 }
 
 /** Télécharge le système (une fois, somme vérifiée) et rend son zip. */

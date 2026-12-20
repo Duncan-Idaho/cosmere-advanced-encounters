@@ -17,6 +17,7 @@
         "test": "vitest run",
         "audit:movement": "node ./scripts/audit-movement.mjs",
         "test:e2e": "npm run build && playwright test",
+        "test:e2e:cards": "npm run build && playwright test --config playwright.cards.config.ts",
         "test:e2e:v14": "npm run build && playwright test --config playwright.v14.config.ts",
         "test:release": "playwright test --config playwright.release.config.ts"
     },

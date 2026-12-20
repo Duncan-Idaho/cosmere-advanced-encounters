@@ -3,13 +3,15 @@
 import { chromium } from '@playwright/test';
 import { CONTENT_MODULES, FIXTURES_ID, GENERATION, GM, MODULE_ID } from './constants';
 import { join, leave } from './foundry';
-import { fetchQuench, fetchSystem, startInstance } from './instance';
+import { fetchCards, fetchQuench, fetchSystem, startInstance } from './instance';
 import { installModules } from './premium';
 import { enableModules, seedWorld } from './seed';
 
 export default async function globalSetup(): Promise<() => void> {
     // build/ : le module construit (`npm run build`, fait par `npm run test:e2e`).
-    const modules = ['build', await fetchQuench(), 'tests/e2e/test-module'];
+    // Avec les deux modules (`playwright.cards.config.ts`) : Cosmere Advanced Cards en plus.
+    const withCards = !!process.env.E2E_CARDS;
+    const modules = ['build', await fetchQuench(), 'tests/e2e/test-module', ...(withCards ? [await fetchCards()] : [])];
     // En V14, les modules de règles déclarent `maximum: "13"` : le banc s'en passe.
     const content = GENERATION === 13 ? CONTENT_MODULES : [];
     const instance = startInstance(modules, GENERATION === 13 ? {} : { system: await fetchSystem() });
@@ -25,7 +27,7 @@ export default async function globalSetup(): Promise<() => void> {
         try {
             if (content.length) await installModules(browser, instance.url, content);
             const gm = await join(browser, instance.url, GM);
-            await enableModules(gm.page, [MODULE_ID, 'quench', FIXTURES_ID, ...content]);
+            await enableModules(gm.page, [MODULE_ID, 'quench', FIXTURES_ID, ...content, ...(withCards ? ['cosmere-advanced-cards'] : [])]);
             await seedWorld(gm.page);
             await leave(gm);
         } finally {

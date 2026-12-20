@@ -6,7 +6,6 @@ import {
     isSurpriseEnding,
     KEEP_REACTION,
     startSurprisedTurn,
-    warnFastTurnWhileSurprised,
 } from '@module/surprised';
 
 let applies: boolean;
@@ -179,18 +178,5 @@ describe('Surprised venu d’un objet', () => {
         const c = combattant('c1', seul);
         await startSurprisedTurn(c);
         expect(c.update).not.toHaveBeenCalled();
-    });
-});
-
-describe('avertissement du tour rapide', () => {
-    it('Surprised : averti ; boss, sans l’état ou réglage désactivé : rien', () => {
-        warnFastTurnWhileSurprised(combattant('c1', acteur(false)));
-        warnFastTurnWhileSurprised(combattant('c2', acteur(), { isBoss: true }));
-        applies = false;
-        warnFastTurnWhileSurprised(combattant('c3', acteur()));
-        expect(warnings).toEqual([]);
-        applies = true;
-        warnFastTurnWhileSurprised(combattant('c4', acteur()));
-        expect(warnings).toHaveLength(1);
     });
 });

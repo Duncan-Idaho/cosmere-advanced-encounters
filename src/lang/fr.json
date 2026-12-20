@@ -6,6 +6,20 @@
                 "hint": "Un combattant Empowered retrouve son investiture au maximum, sans dépenser de sphère, au lancement de la rencontre et au début de chacun de ses tours."
             }
         },
+        "warning": {
+            "surprisedFastTurn": "{actor} est Surprised et ne peut pas prendre de tour rapide.",
+            "unconsciousFastTurn": "{actor} est Unconscious et ne peut pas prendre de tour rapide.",
+            "unconsciousAction": "{actor} est Unconscious et ne peut pas utiliser {actionName}.",
+            "cannotWakeUp": "Unconscious n'a pas pu être retiré à {actor} : retirer l'effet à la main."
+        },
+        "fast_turn_forbidden": {
+            "surprised": "Surprised : pas de tour rapide",
+            "unconscious": "Unconscious : toujours un tour lent"
+        },
+        "wake_up": {
+            "message": "{actor} est Unconscious. À la fin d'un tour, un personnage peut reprendre conscience (sans action) : Unconscious est retiré et, à 0 santé, la santé passe à 1.",
+            "button": "Reprendre conscience"
+        },
         "empowered": {
             "turn": "{actors} est Empowered : investiture remplie.",
             "start": "Empowered : investiture remplie pour {actors}."

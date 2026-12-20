@@ -1,3 +1,21 @@
+### Patch 1.3.1.12
+<sup>2026-12-21</sup>
+
+Surprised and Unconscious in the combat tracker:
+
+- A combatant who gets Surprised or Unconscious before playing switches to a slow turn, and again at the start of each round while the state lasts
+- A boss keeps only its slow turn: its fast line is greyed and crossed out; activating it warns (or is refused with “block”)
+- Their fast turn control is greyed and crossed out, with a tooltip that says why
+- Choosing a fast turn anyway warns, and is refused only with the setting “Action usability check type” on “block”
+- An Unconscious character using an action other than the two it can still do gets a warning (or is refused with “block”)
+- At the end of an Unconscious player character's turn, a message offers “Regain consciousness”: Unconscious is removed
+  (Prone stays) and health goes from 0 to 1
+- Stunned and Surprised together still count as Stunned alone (two actions less)
+- French texts added
+
+<br>
+
+----
 ### Patch 1.3.1.11
 <sup>2026-12-20</sup>
 
