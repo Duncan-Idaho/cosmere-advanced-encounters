@@ -275,7 +275,7 @@ test.describe('état et source, cas du MJ', () => {
                     const combat = (game as any).combat;
                     await combat.setCurrentTurnFromCombatant(combat.combatants.get(id));
                 }, id);
-            const look = () =>
+            const look = async () =>
                 gm.evaluate(
                     ({ id, moduleId }) => {
                         const c = (game as any).combat.combatants.get(id);
