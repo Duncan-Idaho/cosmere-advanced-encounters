@@ -480,10 +480,15 @@ export class AdvancedCosmereCombatant extends Combatant {
         await this.sendUpdateFromActions();
     }
 
+    /** Attend la fin de l'écriture des actions en cours : l'écart suivant est calculé d'après les données enregistrées. */
+    public async actionsWritten(){
+        await this._pendingActionsUpdate?.catch(() => undefined);
+    }
+
     /** Réserve des actions jusqu'au début du prochain tour du combattant ; un groupe du même nom est remplacé. */
     public async addReservedActionGroup(name: string, count: number, filter: string, type: 'act' | 'rea' = 'act'){
-        // Une remise à zéro en cours d'écriture : l'attendre, l'écart est calculé d'après les données enregistrées.
-        await this._pendingActionsUpdate?.catch(() => undefined);
+        // Une remise à zéro en cours d'écriture : l'attendre.
+        await this.actionsWritten();
         const replaced = (groups: ActionGroup[]) => [
             ...groups.filter((group) => group.name !== name),
             new ActionGroup(count, name, undefined, filter),
