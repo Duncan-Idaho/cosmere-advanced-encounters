@@ -37,6 +37,7 @@ export type ModuleSettingsConfig = {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.AFFLICTED_DAMAGE}`]: boolean;
 } & {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.AFFLICTED_BOSS_TURNS}`]: string;
+} & {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.DISORIENTED_VISION}`]: boolean;
 };
 
