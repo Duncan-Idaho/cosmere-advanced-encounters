@@ -1,3 +1,15 @@
+### Patch 1.3.1.13
+<sup>2026-12-21</sup>
+
+Afflicted damage is now applied automatically:
+
+- The damage is applied right after the roll, with the system's usual damage-taken card and its undo button
+- New world setting “Afflicted: boss turns”: a boss takes the damage at the end of its fast turn, its slow turn (default) or both; a combatant with a single turn takes it at the end of that turn
+- French texts added
+
+<br>
+
+----
 ### Patch 1.3.1.12
 <sup>2026-12-21</sup>
 
