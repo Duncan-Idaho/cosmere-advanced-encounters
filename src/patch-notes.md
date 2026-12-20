@@ -1,3 +1,18 @@
+### Patch 1.3.1.12
+<sup>2026-12-21</sup>
+
+An Afflicted combatant takes its damage at the end of each of their turns:
+
+- Each Afflicted effect (items included) rolls the damage written in its brackets, such as [1d4 vital], and posts a damage card with the usual apply button
+- Several Afflicted effects: one roll each
+- An effect whose damage cannot be read only posts a reminder in the chat
+- Adversaries too; a boss at the end of each of its two turns
+- World setting “Afflicted deals its damage” (on by default) to turn it off
+- French texts added
+
+<br>
+
+----
 ### Patch 1.3.1.11
 <sup>2026-12-20</sup>
 
