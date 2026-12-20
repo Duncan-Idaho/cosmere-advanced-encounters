@@ -9,6 +9,7 @@ export const SETTINGS = {
     CONDITIONS_APPLY_TO_ACTIONS: 'conditionsApplyToActions',
     BLOCK_MOVE_WITHOUT_ACTION: 'blockMoveWithoutAction',
     BASIC_MOVE_ACTION_WHEN: 'basicMoveActionWhen',
+    EMPOWERED_REFILL_INVESTITURE: 'empoweredRefillInvestiture',
 } as const;
 
 export type ModuleSettingsConfig = {
@@ -26,7 +27,9 @@ export type ModuleSettingsConfig = {
 } & {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.BLOCK_MOVE_WITHOUT_ACTION}`]: boolean;
 } & {
-    [key in `${typeof MODULE_ID}.${typeof SETTINGS.BASIC_MOVE_ACTION_WHEN}`]: string;};
+    [key in `${typeof MODULE_ID}.${typeof SETTINGS.BASIC_MOVE_ACTION_WHEN}`]: string;
+} & {
+    [key in `${typeof MODULE_ID}.${typeof SETTINGS.EMPOWERED_REFILL_INVESTITURE}`]: boolean;};
 
 type ModuleSettingsKey = (typeof SETTINGS)[keyof typeof SETTINGS];
 export function getModuleSetting<
@@ -106,6 +109,11 @@ export function registerModuleSettings() {
         {
             name: SETTINGS.BLOCK_MOVE_WITHOUT_ACTION,
             default: false,
+            scope: 'world',
+        },
+        {
+            name: SETTINGS.EMPOWERED_REFILL_INVESTITURE,
+            default: true,
             scope: 'world',
         },
     ];

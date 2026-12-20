@@ -16,6 +16,7 @@ import { itemCost, UsageCosts } from "../action-rules/engine";
 import { movementConditions, reducedSpeed, spendMovement } from "../movement/conditions";
 import { penalizedSpeed } from "../movement/engine";
 import { endStandUpPenalty, standUpPenalty } from "../stand-up";
+import { refillAtTurnStart } from "../empowered";
 import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, isActiveEffect, startSurprisedTurn } from "../surprised";
 import { affectedActor, effectArrived, effectLeft, effectToggled, itemArrived, itemLeft, noteTurnEnd } from "../reaction-conditions";
 
@@ -420,6 +421,7 @@ Hooks.on("combatTurnChange", async (
         : combatant.clearReservedActionGroups();
 
     const stoodUp = turnStarts ? endStandUpPenalty(combatant) : undefined;
+    const empowered = turnStarts ? refillAtTurnStart(combatant) : undefined;
 
-    await Promise.all([removed, noted, refreshed, stoodUp]);
+    await Promise.all([removed, noted, refreshed, stoodUp, empowered]);
 });

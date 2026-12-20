@@ -1,3 +1,17 @@
+### Patch 1.3.1.11
+<sup>2026-12-20</sup>
+
+An Empowered combatant gets their Investiture back to its maximum, without spending spheres:
+
+- At the start of each of their turns, with a short chat message
+- When the encounter begins (one message for everyone), even if they are Surprised
+- Adversaries too
+- World setting “Empowered refills Investiture” (on by default) to turn it off
+- French texts added
+
+<br>
+
+----
 ### Patch 1.3.1.10
 <sup>2026-12-20</sup>
 
