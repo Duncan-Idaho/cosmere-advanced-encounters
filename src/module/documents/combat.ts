@@ -6,6 +6,7 @@ import { AdvancedCosmereCombatant } from './combatant';
 import { MODULE_ID, SYSTEM_ID } from '@module/constants';
 import { getModuleSetting, RefreshCombatantActionsWhenOptions, SETTINGS } from '../settings';
 import { endSurprisedTurns, inTurnOrder } from '../surprised';
+import { refillAtCombatStart } from '../empowered';
 
 export class AdvancedCosmereCombat extends Combat {
     /**
@@ -25,6 +26,8 @@ export class AdvancedCosmereCombat extends Combat {
         // with the Cosmere RPG, having a null turn at start of combat makes sense.
         Hooks.callAll('combatStart', this, updateData);
         await this.update(updateData);
+        // Avant le premier tour : une seule écriture, par le MJ actif
+        if (game.user?.isActiveGM) await refillAtCombatStart(this);
         // Foundry 14 : le `startCombat` du cœur, qu'on n'appelle pas (il donne le tour au premier), prévient le
         // registre des effets actifs, qui démarre et expire ceux à durée de combat. Absent en V13.
         if (game.release!.generation >= 14) {

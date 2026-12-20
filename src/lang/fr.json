@@ -1,0 +1,14 @@
+{
+    "cosmere-advanced-encounters": {
+        "settings": {
+            "empoweredRefillInvestiture": {
+                "name": "Empowered remplit l'investiture",
+                "hint": "Un combattant Empowered retrouve son investiture au maximum, sans dépenser de sphère, au lancement de la rencontre et au début de chacun de ses tours."
+            }
+        },
+        "empowered": {
+            "turn": "{actors} est Empowered : investiture remplie.",
+            "start": "Empowered : investiture remplie pour {actors}."
+        }
+    }
+}
