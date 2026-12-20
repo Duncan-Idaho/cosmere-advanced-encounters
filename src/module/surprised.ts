@@ -26,8 +26,15 @@ function record(combatant: any, effectIds: string[]) {
     );
 }
 
-const surprisedEffectIds = (actor: any): string[] =>
-    [...actor.effects.filter((e: any) => !e.disabled && e.statuses.has(STATUS))].map((e: any) => e.id);
+export const isActiveEffect = (effect: any): boolean => effect.active ?? !effect.disabled;
+
+/** Les effets du personnage, ceux de ses objets transférés compris. */
+export const applicableEffects = (actor: any): any[] =>
+    actor.allApplicableEffects ? [...actor.allApplicableEffects()] : [...actor.effects.values()];
+
+/** Les effets Surprised posés directement sur le personnage : les seuls notés et retirés d'office. */
+const directSurprisedEffects = (actor: any): any[] =>
+    [...actor.effects.filter((e: any) => isActiveEffect(e) && e.statuses.has(STATUS))];
 
 /** Les effets que la fin des tours autres que celui en cours va retirer. */
 export function endingSurprisedEffects(combat: any, currentId: string | null): Set<string> {
@@ -43,8 +50,9 @@ export function endingSurprisedEffects(combat: any, currentId: string | null): S
 /** Vrai si l'acteur n'est plus Surprised une fois ces effets retirés (boss : même acteur au tour suivant). */
 export function isSurpriseEnding(actor: any, ending: Set<string>): boolean {
     if (!ending.size) return false;
-    const ids = surprisedEffectIds(actor);
-    return ids.length > 0 && ids.every((id) => ending.has(id));
+    const direct = new Set(directSurprisedEffects(actor));
+    const surprised = applicableEffects(actor).filter((e) => isActiveEffect(e) && e.statuses.has(STATUS));
+    return surprised.length > 0 && surprised.every((e) => direct.has(e) && ending.has(e.id));
 }
 
 /**
@@ -53,7 +61,9 @@ export function isSurpriseEnding(actor: any, ending: Set<string>): boolean {
  */
 export async function startSurprisedTurn(combatant: any, ending: Set<string> = new Set()): Promise<void> {
     if (!applies() || !combatant.actor) return;
-    const ids = surprisedEffectIds(combatant.actor).filter((id) => !ending.has(id));
+    const ids = directSurprisedEffects(combatant.actor)
+        .map((e) => e.id as string)
+        .filter((id) => !ending.has(id));
     if (ids.length) await inTurnOrder(() => record(combatant, ids));
 }
 

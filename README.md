@@ -149,6 +149,19 @@ if (api.getRemainingReactions(combatant) > 0) await api.useReaction(combatant, {
 > - A boss loses it at the end of the first of its two turns.
 > - Choosing a fast turn for a Surprised combatant shows a warning; nothing is blocked.
 >
+> ### Conditions from a character or from their items
+>
+> Stunned, Surprised and Disoriented count the same whether the effect is on the character or in one of their items (an
+> injury, for instance) and transferred to them:
+>
+> - Adding or enabling such an effect (or adding the item) takes the reaction; removing or disabling it gives the
+>   reaction back, once no active condition takes it anymore.
+> - An item effect that is not transferred, or a disabled one, does nothing.
+> - Only effects placed directly on the character are removed at the end of the turn. The module never removes or
+>   disables an item's effect: the item, or the module that added it, decides when it ends.
+> - Surprised stopped by another module right as a turn ends (within 3 seconds) does not give the reaction back before
+>   the next turn, and a boss is not penalized a second time on its other turn.
+>
 > ### In-game tests (maintainers)
 
 Not run in CI: they need a Windows machine with a licensed Foundry 13

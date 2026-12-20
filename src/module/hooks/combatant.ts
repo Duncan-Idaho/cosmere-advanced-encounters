@@ -1,6 +1,6 @@
 // System Imports
 import { CosmereItem, CosmereActiveEffect, CosmereActor} from "@system/documents";
-import { ActionCostType, AdversaryRole, MovementType, Status, TurnSpeed } from "@system/types/cosmere";
+import { ActionCostType, AdversaryRole, MovementType, TurnSpeed } from "@system/types/cosmere";
 import { HOOKS } from "@system/constants/hooks";
 
 // Module Imports
@@ -16,7 +16,8 @@ import { itemCost, UsageCosts } from "../action-rules/engine";
 import { movementConditions, reducedSpeed, spendMovement } from "../movement/conditions";
 import { penalizedSpeed } from "../movement/engine";
 import { endStandUpPenalty, standUpPenalty } from "../stand-up";
-import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, KEEP_REACTION, startSurprisedTurn } from "../surprised";
+import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, isActiveEffect, startSurprisedTurn } from "../surprised";
+import { affectedActor, effectArrived, effectLeft, effectToggled, itemArrived, itemLeft, noteTurnEnd } from "../reaction-conditions";
 
 
 export function activateCombatantHooks(){
@@ -148,58 +149,28 @@ export function activateCombatantHooks(){
 
     });
 
-    Hooks.on("preCreateActiveEffect", (
-        activeEffect: CosmereActiveEffect
-    ) => {
-        if(!getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS)){
-            return;
-        }
-        if(activeEffect.statuses.has(Status.Stunned) || activeEffect.statuses.has(Status.Disoriented) || activeEffect.statuses.has(Status.Surprised)){
-            const actor = activeEffect.parent as CosmereActor;
-            const tokenId = actor.getActiveTokens(true)[0].id;
-
-            // Get the associated combatant information
-            let combatants = game.combat?.getCombatantsByToken(tokenId)!;
-
-            //Apply the condition effects associated with this active effect
-            for(const combatant of combatants){
-                combatant.applyConditionsOffTurn(activeEffect.statuses);
-            }
-        }
-    });
-
-    Hooks.on("preDeleteActiveEffect", (
-        activeEffect: CosmereActiveEffect,
-        options: object
-    ) => {
-        if(!getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS)){
-            return;
-        }
-        // Retrait de fin de tour : la réaction ne revient qu'au tour suivant
-        if(foundry.utils.getProperty(options, KEEP_REACTION)){
-            return;
-        }
-        if(activeEffect.statuses.has(Status.Stunned) || activeEffect.statuses.has(Status.Disoriented) || activeEffect.statuses.has(Status.Surprised)){
-            const actor = activeEffect.parent as CosmereActor;
-            const tokenId = actor.getActiveTokens(true)[0].id;
-
-            // Get the associated combatant information
-            let combatants = game.combat?.getCombatantsByToken(tokenId)!;
-
-
-            //Remove the condition effects associated with this active effect
-            for(const combatant of combatants){
-                combatant.removeConditionsOffTurn(activeEffect.statuses);
-            }
-        }
-    });
-
-    // Un état qui arrive en plein tour réduit le reste du déplacement : une seule fois, par le MJ actif.
+    // Les états changent les actions et le déplacement : une seule fois, par le MJ actif, une fois l'effet écrit.
     Hooks.on("createActiveEffect", (activeEffect: CosmereActiveEffect) => {
+        if(!game.user?.isActiveGM) return;
+        effectArrived(activeEffect);
         reduceMovementForEffect(activeEffect);
     });
-    Hooks.on("updateActiveEffect", (activeEffect, change) => {
+    Hooks.on("updateActiveEffect", (activeEffect, change, options) => {
+        if(!game.user?.isActiveGM) return;
+        effectToggled(activeEffect, change, options);
         if((change as { disabled?: boolean }).disabled === false) reduceMovementForEffect(activeEffect as CosmereActiveEffect);
+    });
+    Hooks.on("deleteActiveEffect", (activeEffect, options) => {
+        if(game.user?.isActiveGM) effectLeft(activeEffect, options);
+    });
+    // Un objet ajouté ou retiré apporte ou emporte ses effets sans qu'aucun effet ne soit créé ni supprimé.
+    Hooks.on("createItem", (item) => {
+        if(!game.user?.isActiveGM) return;
+        itemArrived(item);
+        for(const effect of (item as any).effects) reduceMovementForEffect(effect);
+    });
+    Hooks.on("deleteItem", (item, options) => {
+        if(game.user?.isActiveGM) itemLeft(item, options);
     });
 
     //TODO: This should probably be done by overriding the token document, not by a hook.
@@ -282,15 +253,15 @@ export function activateCombatantHooks(){
 }
 
 function reduceMovementForEffect(activeEffect: CosmereActiveEffect){
-    if(!game.user?.isActiveGM || !getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS)){
+    if(!game.user?.isActiveGM || !getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS) || !isActiveEffect(activeEffect)){
         return;
     }
     const { halved, noSpeed, immobile } = movementConditions(activeEffect.statuses);
     if(!(halved || noSpeed || immobile)){
         return;
     }
-    const parent = activeEffect.parent as any;
-    const actor = parent instanceof Item ? (parent as any).parent : parent;
+    const actor = affectedActor(activeEffect);
+    if(!actor) return;
     // Boss : chaque combattant lié a son budget.
     for(const combat of game.combats!){
         for(const combatant of combat.combatants){
@@ -430,11 +401,14 @@ Hooks.on("combatTurnChange", async (
     const currentId = current.combatantId ?? null;
     const turnStarts = prior?.combatantId !== currentId || prior?.round !== current.round;
 
+    const ended = turnStarts && prior?.combatantId ? combat.combatants.get(prior.combatantId)?.actor : undefined;
+    if(ended) noteTurnEnd(ended);
+
     const ending = endingSurprisedEffects(combat, currentId);
-    const ended = inTurnOrder(() => endSurprisedTurns(combat, currentId));
+    const removed = inTurnOrder(() => endSurprisedTurns(combat, currentId));
     const combatant = currentId ? combat.combatants.get(currentId) : undefined;
     if(!combatant){
-        await ended;
+        await removed;
         return;
     }
     const noted = turnStarts ? startSurprisedTurn(combatant, ending) : undefined;
@@ -447,5 +421,5 @@ Hooks.on("combatTurnChange", async (
 
     const stoodUp = turnStarts ? endStandUpPenalty(combatant) : undefined;
 
-    await Promise.all([ended, noted, refreshed, stoodUp]);
+    await Promise.all([removed, noted, refreshed, stoodUp]);
 });
