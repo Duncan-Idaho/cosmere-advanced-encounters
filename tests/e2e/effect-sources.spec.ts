@@ -89,7 +89,8 @@ async function clickRemove(page: Page, fight: Fight, uuid: string): Promise<void
     const row = await effectRow(page, fight, uuid);
     await row.locator('[data-action="toggle-effect-controls"]').click();
     const label = await page.evaluate(() => (game as any).i18n.localize('GENERIC.Button.Remove') as string);
-    await page.locator('#context-menu li.context-item', { hasText: label }).click();
+    // Le menu contextuel est celui du système : des boutons dans la fiche.
+    await page.getByRole('button', { name: label }).click();
 }
 
 /** Personne n'a le tour : hors de son tour, passé le délai de la fin de tour. */
