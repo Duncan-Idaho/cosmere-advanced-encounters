@@ -1,0 +1,54 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { limitedVision, restoredVision, sensesLimit, snapshot } from '@module/disoriented-vision';
+
+beforeEach(() => {
+    const g = globalThis as any;
+    g.game = { settings: { get: () => true } };
+    g.foundry = { utils: { deepClone: (v: any) => JSON.parse(JSON.stringify(v)) } };
+});
+
+const acteur = (range: number, { status = true, affected = true }: { status?: boolean; affected?: boolean } = {}) => ({
+    statuses: new Set(status ? ['disoriented'] : []),
+    system: { senses: { range: { value: range }, obscuredAffected: affected } },
+});
+
+describe('rayon des sens', () => {
+    it('le rayon du système sous Disoriented', () => expect(sensesLimit(acteur(10))).toBe(10));
+    it('sans l’état : rien', () => expect(sensesLimit(acteur(10, { status: false }))).toBeNull());
+    it('réglage coupé : rien', () => expect(sensesLimit(acteur(10), false)).toBeNull());
+    it('sens non affectés : rien', () => expect(sensesLimit(acteur(10, { affected: false }))).toBeNull());
+    it('Awareness 9+ (valeur maximale du système) : rien', () =>
+        expect(sensesLimit(acteur(Number.MAX_SAFE_INTEGER))).toBeNull());
+});
+
+describe('vision limitée', () => {
+    const source = { sight: { enabled: false, range: null }, detectionModes: [{ id: 'seeInvisibility', enabled: true, range: 60 }] };
+
+    it('borne tous les modes et ajoute la perception de la lumière', () => {
+        const update = limitedVision(snapshot(source), 10, true);
+        expect(update['sight.enabled']).toBe(true);
+        expect(update['sight.range']).toBe(10);
+        expect(update.detectionModes).toEqual([
+            { id: 'seeInvisibility', enabled: true, range: 10 },
+            { id: 'lightPerception', enabled: true, range: 10 },
+        ]);
+    });
+
+    it('ne touche pas à la portée de vue quand le système la règle', () => {
+        expect('sight.range' in limitedVision(snapshot(source), 10, false)).toBe(false);
+    });
+
+    it('ne rallonge jamais une portée plus courte', () => {
+        const update = limitedVision(snapshot({ detectionModes: [{ id: 'x', range: 5 }], sight: { range: 5 } }), 20, true);
+        expect(update['sight.range']).toBe(5);
+        expect(update.detectionModes[0].range).toBe(5);
+    });
+
+    it('la remise rend les valeurs d’origine exactement', () => {
+        expect(restoredVision(snapshot(source))).toEqual({
+            'sight.enabled': false,
+            'sight.range': null,
+            detectionModes: source.detectionModes,
+        });
+    });
+});

@@ -12,6 +12,7 @@ export const SETTINGS = {
     EMPOWERED_REFILL_INVESTITURE: 'empoweredRefillInvestiture',
     AFFLICTED_DAMAGE: 'afflictedDamage',
     AFFLICTED_BOSS_TURNS: 'afflictedBossTurns',
+    DISORIENTED_VISION: 'disorientedVision',
 } as const;
 
 export type ModuleSettingsConfig = {
@@ -36,6 +37,8 @@ export type ModuleSettingsConfig = {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.AFFLICTED_DAMAGE}`]: boolean;
 } & {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.AFFLICTED_BOSS_TURNS}`]: string;
+} & {
+    [key in `${typeof MODULE_ID}.${typeof SETTINGS.DISORIENTED_VISION}`]: boolean;
 };
 
 type ModuleSettingsKey = (typeof SETTINGS)[keyof typeof SETTINGS];
@@ -132,6 +135,11 @@ export function registerModuleSettings() {
         {
             name: SETTINGS.AFFLICTED_DAMAGE,
             default: true,
+            scope: 'world',
+        },
+        {
+            name: SETTINGS.DISORIENTED_VISION,
+            default: false,
             scope: 'world',
         },
     ];
