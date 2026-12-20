@@ -1,3 +1,13 @@
+### Patch 1.3.1.9
+<sup>2026-12-20</sup>
+
+For other modules (see the README, "Reserved actions and action cost"): `getRemainingReactions` reads the ordinary
+reactions left, and `useReaction` takes one for a reaction that uses no item, such as a skill test.
+Nothing changes without such a module.
+
+<br>
+
+----
 ### Patch 1.3.1.8
 <sup>2026-12-19</sup>
 
