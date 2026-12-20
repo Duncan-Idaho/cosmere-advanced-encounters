@@ -458,20 +458,30 @@ export class AdvancedCosmereCombatant extends Combatant {
         );
     }
 
-    public async removeConditionsOffTurn(statuses: Set<string>){
+    /** Plus aucun état ne retire la réaction : rend celles que les états ont prises, quel qu'en soit le nom. */
+    public async returnConditionReactions(){
         //TODO: Think about RAW and if this actually makes sense
+        const names = ["Stunned", "Surprised", "Disoriented"].map((s) => game.i18n?.localize(`COSMERE.Status.${s}`));
         // Copie : le retrait modifie la liste, et une réserve de réactions donne une inscription de plus par état
         for(const reactionUsed of [...this.reactionsUsed]){
-            if(statuses.has(Status.Stunned) && reactionUsed.name == game.i18n?.localize("COSMERE.Status.Stunned")){
-                this.removeReaction(reactionUsed);
-            }
-            else if(statuses.has(Status.Surprised) && reactionUsed.name == game.i18n?.localize("COSMERE.Status.Surprised")){
-                this.removeReaction(reactionUsed);
-            }
-            else if(statuses.has(Status.Disoriented) && reactionUsed.name == game.i18n?.localize("COSMERE.Status.Disoriented")){
-                this.removeReaction(reactionUsed);
-            }
+            if(names.includes(reactionUsed.name)) this.removeReaction(reactionUsed);
         }
+    }
+
+    /** Surprised s'est arrêté avec le tour précédent : le tour en cours, déjà calculé, n'en porte pas la pénalité. */
+    public async endSurprisedPenalty(){
+        // La remise à zéro du début de tour peut encore être en cours d'écriture.
+        await this._pendingActionsUpdate?.catch(() => undefined);
+        const name = game.i18n?.localize("COSMERE.Status.Surprised");
+        const actions = this.actionsUsed.filter((used) => used.name == name);
+        const reactions = this.reactionsUsed.filter((used) => used.name == name);
+        if(!actions.length && !reactions.length) return;
+        for(const used of actions) await this.removeAction(used, false);
+        for(const used of reactions) await this.removeReaction(used, false);
+        if(this.actor.statuses.has(Status.Disoriented)) {
+            await this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Disoriented")), "base", false);
+        }
+        await this.sendUpdateFromActions();
     }
 
     public async setMaxBaseActions(){

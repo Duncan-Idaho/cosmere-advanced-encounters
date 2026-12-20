@@ -157,6 +157,31 @@ describe('Surprised à la fin du tour', () => {
     });
 });
 
+describe('Surprised venu d’un objet', () => {
+    const avecObjet = (actor: any) => {
+        const objet = { id: 'e1', statuses: new Set(['surprised']), disabled: false };
+        actor.allApplicableEffects = function* () {
+            yield* actor.effects.values();
+            yield objet;
+        };
+        return actor;
+    };
+
+    it('le direct qui part ne finit pas la surprise, et l’objet n’est ni noté ni retiré', async () => {
+        const actor = avecObjet(acteur());
+        const fast = combattant('rapide', actor);
+        const slow = combattant('lent', actor);
+        await startSurprisedTurn(fast);
+        const ending = endingSurprisedEffects(combat(fast, slow), 'lent');
+        expect(isSurpriseEnding(actor, ending)).toBe(false);
+
+        const seul = avecObjet(acteur(false));
+        const c = combattant('c1', seul);
+        await startSurprisedTurn(c);
+        expect(c.update).not.toHaveBeenCalled();
+    });
+});
+
 describe('avertissement du tour rapide', () => {
     it('Surprised : averti ; boss, sans l’état ou réglage désactivé : rien', () => {
         warnFastTurnWhileSurprised(combattant('c1', acteur(false)));
