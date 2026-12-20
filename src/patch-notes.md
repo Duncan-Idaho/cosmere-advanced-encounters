@@ -1,3 +1,17 @@
+### Patch 1.3.1.10
+<sup>2026-12-20</sup>
+
+Stunned, Surprised and Disoriented now count the same whether the effect is on the character or in one of their items
+(an injury, for instance):
+
+- Adding, removing, enabling or disabling such an effect takes or gives back the reaction, without errors in the console
+- The reaction comes back only once no active condition takes it anymore
+- The module never ends an item's effect; only Surprised placed directly on the character is removed at the end of the turn
+- A boss whose Surprised is stopped by another module at the end of its first turn is not penalized on the second one
+
+<br>
+
+----
 ### Patch 1.3.1.9
 <sup>2026-12-20</sup>
 
