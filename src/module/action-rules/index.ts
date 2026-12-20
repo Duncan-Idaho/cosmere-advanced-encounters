@@ -10,6 +10,7 @@ import type { AdvancedCosmereCombatant } from '../documents/combatant';
 import { MODULE_ID } from '../constants';
 import { TriggerChains } from './chains';
 import { ActionCostModifier, ActionFilter, ActionRules } from './engine';
+import { getRemainingReactions, useOrdinaryReaction } from './reactions';
 import { TRIGGERED_PAID } from './triggered-paid-list';
 
 export const REGISTER_ACTIONS_HOOK = `${MODULE_ID}.registerActions`;
@@ -33,9 +34,15 @@ export interface ActionsApi {
     registerActionCost(id: string, modifier: ActionCostModifier): void;
     /** Réserve des actions au combattant, jusqu'au début de son prochain tour. */
     addActionGroup(combatant: AdvancedCosmereCombatant, group: ReservedActionGroup): Promise<void>;
+    /** Réactions ordinaires restantes, sans les réservées ; `null` tant que le décompte n'existe pas. */
+    getRemainingReactions(combatant: AdvancedCosmereCombatant): number | null;
+    /** Décompte une réaction ordinaire sous ce nom ; `false`, sans rien écrire, si c'est impossible. */
+    useReaction(combatant: AdvancedCosmereCombatant, reaction: { name: string }): Promise<boolean>;
 }
 
 export const actionsApi: ActionsApi = {
+    getRemainingReactions,
+    useReaction: useOrdinaryReaction,
     registerActionFilter: (id, filter) => actionRules.registerFilter(id, filter),
     registerActionCost: (id, modifier) => actionRules.registerCost(id, modifier),
     addActionGroup: async (combatant, { name, count, filter, type = 'act' }) => {
