@@ -64,9 +64,20 @@ Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS
 - Marque : les aides et les essais posent `MARK` (`tests/e2e/constants.ts`, `flags.world.banc`) sur chaque acteur,
   jeton et objet qu'ils créent ; la remise à zéro du kit les supprime après chaque essai, ferme les combats et appelle
   `api.remiseAZero()` du module d'essai.
+- **Canevas sur la carte graphique** (`launchOptions` de `playwright.config.ts`, ANGLE/Direct3D 11) : sans elle,
+  Chromium sans écran dessine le canevas en logiciel (7 images/s) et la page saturée ralentit chaque geste (un
+  `evaluate` 142 ms au lieu de 1 ms, un clic 1,7 s au lieu de 0,34 s). C'est ce qui faisait durer le banc plus d'une
+  heure ; il tient maintenant en quelques minutes.
 - Attente d'état : le module d'essai suit les gestionnaires de hooks asynchrones de chaque client ; `settled(gm, joueur)`
-  (`tests/e2e/foundry.ts`) attend qu'ils aient fini, avant de vérifier que « rien ne se passe ». Les seules attentes
-  fixes qui restent sont des délais voulus par le module (fenêtre de fin de tour, double-clic du tracker), commentés.
+  (`tests/e2e/foundry.ts`) attend qu'ils aient fini, avant de vérifier que « rien ne se passe » (`settledWithin` : borné,
+  dans une boucle qui répond aux dialogues). Un délai du module mesuré par `Date.now()` (fenêtre de fin de tour) passe
+  par `api.advanceClock(ms)` du module d'essai, sans attente. Infobulles : `hoverTooltip` refait le survol jusqu'au
+  texte attendu. Seules attentes fixes restantes, commentées : le double-clic du tracker (un minuteur de la page posé
+  après celui du module) et le pas de la boucle des dialogues.
+- Une course que la lenteur cachait se corrige par une attente d'état, jamais par une pause.
+- Banc en deux moitiés (`npm run test:e2e:parallele`, `scripts/banc-parallele.mjs`, `--shard`) : chaque moitié réserve
+  sa place, les deux places du poste sont prises pendant ce temps. Pour le banc complet avant une PR, quand le poste
+  est libre ; `npm run test:e2e` reste le banc d'une seule place.
 - Configurations : `playwright.config.ts` (banc complet) et `playwright.cards.config.ts` (avec Cosmere Advanced Cards,
   banc à part) passent par le service. Gardent leur instance, par le lanceur de `tests/e2e/lanceur/` (copie, à ne pas
   modifier ici) : `playwright.v14.config.ts` (le service n'a pas de système Cosmere pour Foundry 14 ; système 3.1.2 au
@@ -196,6 +207,7 @@ npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
 npm run audit:movement -- <données>…   # actions à relire (voir README) ; à la main, quand le contenu change
 npm run test:e2e   # banc en jeu par le service de bancs (tests/e2e/ : Playwright et lot Quench), sur le poste, hors CI
 npm run test:e2e:cards   # avec Cosmere Advanced Cards (cards.spec.ts), par le service
+npm run test:e2e:parallele   # le banc en deux moitiés, sur les deux places du service (environ deux fois plus vite)
 npm run test:e2e:v14   # Foundry 14, instance propre : système 3.1.2 au manifeste ouvert, sans les modules de règles
 MANIFEST_URL=… npm run test:release   # installation d'une release par l'URL de son manifeste
 ```
