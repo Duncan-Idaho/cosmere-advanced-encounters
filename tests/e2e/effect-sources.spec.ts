@@ -3,12 +3,15 @@
 import type { Page } from '@playwright/test';
 import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors, type Session } from './foundry';
+import { moduleErrors, type Session, settled } from './foundry';
 import { closeWindows, newFight, state, type Fight } from './play';
 import { seatCombat } from './tracker';
 
 const ITEM = 'Banc blessure';
-/** Au-delà, un arrêt n'est plus pris pour celui de la fin du tour. */
+/**
+ * Au-delà, un arrêt n'est plus pris pour celui de la fin du tour : la fenêtre de 3 s du module (TURN_END_WINDOW,
+ * src/module/reaction-conditions.ts), mesurée à l'horloge. Attente voulue : aucun état ne dit qu'elle est passée.
+ */
 const AFTER_TURN_END = 3500;
 
 /** Retire les objets du banc et les états posés. */
@@ -99,6 +102,7 @@ async function leaveTurn(gm: Page): Promise<void> {
     await gm.evaluate(async () => {
         await (game as any).combat.nextTurn();
     });
+    // Délai voulu par le module (voir AFTER_TURN_END).
     await gm.waitForTimeout(AFTER_TURN_END);
 }
 
@@ -164,7 +168,7 @@ for (const role of ['MJ', 'joueur'] as const) {
             await setStatus(gm, fight.combatantId, 'surprised', true);
             await expect.poll(() => reactions(page, fight)).toBe(0);
             await setStatus(gm, fight.combatantId, 'surprised', false);
-            await gm.waitForTimeout(1000);
+            await settled(gm, page);
             expect(await reactions(page, fight)).toBe(0);
             await clickToggle(page, fight, uuid);
             await expect.poll(() => reactions(page, fight)).toBe(1);
@@ -175,7 +179,7 @@ for (const role of ['MJ', 'joueur'] as const) {
             await giveItem(gm, fight.combatantId, 'surprised', { transfer: false });
             await removeItem(gm, fight.combatantId);
             await giveItem(gm, fight.combatantId, 'stunned', { disabled: true });
-            await gm.waitForTimeout(1000);
+            await settled(gm, page);
             expect(await state(gm, fight)).toMatchObject({ actions: 3, reactions: 1 });
         });
     });
@@ -212,7 +216,7 @@ test.describe('état et source, cas du MJ', () => {
         await gm.evaluate((id) => (game.settings as any).set(id, 'conditionsApplyToActions', false), MODULE_ID);
         const fight = await newFight(gm, CHARACTER);
         await giveItem(gm, fight.combatantId);
-        await gm.waitForTimeout(1000);
+        await settled(gm);
         expect(await reactions(gm, fight)).toBe(1);
     });
 
@@ -295,7 +299,7 @@ test.describe('état et source, cas du MJ', () => {
             await expect.poll(look).toEqual({ missing: 1, reactions: 0 });
             await activate(second);
             await expect.poll(current).toBe(second);
-            await gm.waitForTimeout(1500);
+            await settled(gm);
             expect(await look()).toEqual({ missing: 0, reactions: 1 });
         });
     }

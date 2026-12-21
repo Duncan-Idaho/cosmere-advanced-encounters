@@ -1,7 +1,7 @@
 // Connexion à Foundry, sur le modèle des tests Playwright du système Cosmere
 // (the-metalworks/cosmere-rpg, src/tests/playwright, licence MIT, copyright (c) 2025 The Metalworks).
 import type { Browser, BrowserContext, Page } from '@playwright/test';
-import { MODULE_ID } from './constants';
+import { FIXTURES_ID, MODULE_ID } from './constants';
 
 /** Foundry refuse les écrans trop petits. */
 export const VIEWPORT = { width: 1600, height: 900 };
@@ -33,6 +33,22 @@ export async function stillControls(session: { context: BrowserContext; page: Pa
     await session.context.addInitScript(addStyle, STILL_CONTROLS);
     await session.page.addStyleTag({ content: STILL_CONTROLS });
     return { context: session.context, page: session.page, errors: session.erreurs };
+}
+
+/**
+ * Attend que les gestionnaires de hooks asynchrones de chaque page aient fini (module d'essai, `api.idle()`) : pour
+ * vérifier que « rien ne se passe » après un geste, sans attente fixe. Appeler une fois que le geste a atteint la page
+ * (par exemple après un `expect.poll` sur son effet visible chez le MJ).
+ */
+export async function settled(...pages: Page[]): Promise<void> {
+    for (const page of pages) {
+        await page.evaluate((id) => (globalThis as any).game.modules.get(id).api.idle(), FIXTURES_ID);
+    }
+}
+
+/** Laisse passer deux images du canevas : ce qu'un changement de document doit redessiner l'est. */
+export async function nextFrames(page: Page): Promise<void> {
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
 }
 
 export const moduleErrors = (session: Session) => session.errors.filter((e) => e.includes(MODULE_ID));

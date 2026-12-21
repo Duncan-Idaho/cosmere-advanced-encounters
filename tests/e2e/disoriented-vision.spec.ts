@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test';
 import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors, type Session } from './foundry';
+import { moduleErrors, nextFrames, settled, type Session } from './foundry';
 
 const SETTING = 'disorientedVision';
 
@@ -49,6 +49,12 @@ const tokenVision = (gm: Page) =>
         return { sight: t.sight, detectionModes: t.detectionModes, flags: t.flags['cosmere-advanced-encounters']?.disorientedVision };
     });
 
+/** Le MJ a fini ce que le changement déclenche, et le joueur l'a reçu et redessiné. */
+async function quiet(gm: Page, player: Page): Promise<void> {
+    await settled(gm, player);
+    await nextFrames(player);
+}
+
 /** Jetons de la cible que le client du joueur affiche. */
 const visibleTargets = (page: Page) =>
     page.evaluate(() =>
@@ -94,11 +100,11 @@ for (const config of [
         test('Disoriented : le joueur ne voit que 10 ft', async () => {
             const info = test.info();
             await gm.evaluate(async (id) => (game as any).settings.set(id, 'disorientedVision', true), MODULE_ID);
-            await player.waitForTimeout(1500);
+            await quiet(gm, player);
             const before = await visibleTargets(player);
             const original = await tokenVision(gm);
             await setStatus(gm, true);
-            await player.waitForTimeout(2500);
+            await expect.poll(() => visibleTargets(player)).toEqual([1100]);
             await player.screenshot({ path: info.outputPath('joueur-disoriented.png') });
             await gm.screenshot({ path: info.outputPath('mj-disoriented.png') });
             const seen = await visibleTargets(player);
@@ -108,19 +114,18 @@ for (const config of [
             // Le MJ voit tout.
             expect(await visibleTargets(gm)).toEqual([1100, 1600]);
             await setStatus(gm, false);
-            await player.waitForTimeout(2000);
-            expect(await visibleTargets(player)).toEqual(before);
+            await expect.poll(() => visibleTargets(player)).toEqual(before);
             // Valeurs du jeton identiques à celles d'avant, drapeau retiré.
-            expect(await tokenVision(gm)).toEqual(original);
+            await expect.poll(() => tokenVision(gm)).toEqual(original);
         });
 
         test('Awareness 9 : aucun changement', async () => {
             await gm.evaluate(async (name) => (game as any).actors.getName(name).update({ 'system.attributes.awa.value': 9 }), CHARACTER);
             await gm.evaluate(async (id) => (game as any).settings.set(id, 'disorientedVision', true), MODULE_ID);
-            await player.waitForTimeout(1500);
+            await quiet(gm, player);
             const before = await visibleTargets(player);
             await setStatus(gm, true);
-            await player.waitForTimeout(2000);
+            await quiet(gm, player);
             expect(await visibleTargets(player)).toEqual(before);
             expect((await tokenVision(gm)).flags).toBeUndefined();
         });
@@ -128,7 +133,7 @@ for (const config of [
         test('réglage coupé : rien', async () => {
             const before = await visibleTargets(player);
             await setStatus(gm, true);
-            await player.waitForTimeout(2000);
+            await quiet(gm, player);
             expect(await visibleTargets(player)).toEqual(before);
             expect((await tokenVision(gm)).flags).toBeUndefined();
         });

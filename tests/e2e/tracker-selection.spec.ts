@@ -7,7 +7,10 @@ import { expect, test } from './fixtures';
 import { moduleErrors } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
 
-/** Plus long que l'attente du double-clic (250 ms) : ce qui devait se faire est fait. */
+/**
+ * Plus long que l'attente du double-clic du module (250 ms, DOUBLE_CLICK_DELAY) : ce qui devait se faire est fait.
+ * Attente voulue, seulement pour vérifier que rien ne se passe : le délai du module ne laisse aucun état à attendre.
+ */
 const SETTLED = 700;
 
 const SETTINGS = {
@@ -66,7 +69,7 @@ test.describe('tracker : sélection du jeton', () => {
     };
 
     const expectNothing = async (page: Page) => {
-        await page.waitForTimeout(SETTLED);
+        await page.waitForTimeout(SETTLED); // délai du double-clic, voir SETTLED
         expect(await controlled(page)).toEqual([]);
     };
 
@@ -75,7 +78,7 @@ test.describe('tracker : sélection du jeton', () => {
     };
 
     const expectStill = async (page: Page) => {
-        await page.waitForTimeout(SETTLED);
+        await page.waitForTimeout(SETTLED); // délai du double-clic, voir SETTLED
         expect(await pivot(page)).toEqual(AWAY());
     };
 
@@ -153,7 +156,7 @@ test.describe('tracker : sélection du jeton', () => {
             await expect(row(gm, table.npc.combatantIds[0])).toBeVisible();
             const notes = await gm.locator('.notification').count();
             await clickRow(gm, table.npc);
-            await gm.waitForTimeout(SETTLED);
+            await gm.waitForTimeout(SETTLED); // délai du double-clic, voir SETTLED
             expect(await controlled(gm)).toEqual([]);
             expect(await gm.locator('.notification').count()).toBeLessThanOrEqual(notes);
         } finally {

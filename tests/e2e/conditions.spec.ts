@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { refill, SYSTEM_FULL_SPEED, systemAction, testAction, walkSpeed } from './actions';
 import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors, type Session } from './foundry';
+import { moduleErrors, type Session, settled } from './foundry';
 import { closeWindows, dragToken, newFight, state, useAction, type Fight } from './play';
 
 /** Le personnage sert aux autres bancs : aucun état ne doit lui rester. */
@@ -78,7 +78,7 @@ for (const role of ['MJ', 'joueur'] as const) {
             await expect.poll(() => state(page, fight)).toMatchObject({ walk: half });
             await setStatus(gm, fight, 'slowed', false);
             await setStatus(gm, fight, 'prone', true);
-            await gm.waitForTimeout(1000);
+            await settled(gm);
             await expect.poll(() => state(gm, fight)).toMatchObject({ walk: half });
             await setStatus(gm, fight, 'immobilized', true);
             await expect.poll(() => state(page, fight)).toMatchObject({ walk: 0, actions: 2 });
@@ -101,11 +101,11 @@ for (const role of ['MJ', 'joueur'] as const) {
             await setStatus(gm, fight, 'immobilized', true);
             const x = await tokenX(gm);
             await dragToken(page, 1);
-            // Le temps qu'une action automatique soit décomptée.
-            await page.waitForTimeout(3000);
+            // Le glissé arrivé chez le MJ, puis ce qu'il aurait décompté : rien.
+            await expect.poll(() => tokenX(gm)).toBe(x + 100);
+            await settled(gm, page);
             await expect.poll(() => state(gm, fight)).toMatchObject({ walk: 0, actions: 3 });
             // Réglage par défaut : avertir, sans bloquer.
-            await expect.poll(() => tokenX(gm)).toBe(x + 100);
             await expect(warning(page).first()).toBeVisible();
         });
     });
@@ -138,7 +138,7 @@ test('boss : le reste de chaque combattant lié est divisé une seule fois', asy
     await setStatus(gm, fight, 'slowed', true);
     await expect.poll(budgets).toEqual([13, 13]);
     await setStatus(gm, fight, 'prone', true);
-    await gm.waitForTimeout(1000);
+    await settled(gm);
     await expect.poll(budgets).toEqual([13, 13]);
     expect(moduleErrors(gmSession).length).toBe(errorsBefore);
 });

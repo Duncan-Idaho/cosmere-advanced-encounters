@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { SYSTEM_FULL_SPEED, systemAction } from './actions';
 import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { moduleErrors, settled } from './foundry';
 import { closeWindows, dragToken, state, useAction, type Fight } from './play';
 import { seatCombat, type Seat, type Table } from './tracker';
 
@@ -52,8 +52,8 @@ test.describe('se relever', () => {
     const activate = async (page: Page, seat: Seat, index = 0) => {
         await row(page, seat, index).locator('[data-action="activateCombatant"]').click();
         await expect.poll(current).toBe(seat.combatantIds[index]);
-        // Le temps du début de tour, chez le MJ.
-        await gm.waitForTimeout(800);
+        // Le début de tour, chez le MJ.
+        await settled(gm);
     };
 
     const nextRound = async () => {
@@ -163,7 +163,7 @@ test.describe('se relever', () => {
 
         await setting('conditionsApplyToActions', false);
         await setStatus(table.hero, 'prone');
-        await gm.waitForTimeout(1000);
+        await settled(gm, player);
         await expect(button(player, table.hero)).toHaveCount(0);
     });
 });

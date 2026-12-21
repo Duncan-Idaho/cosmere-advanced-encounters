@@ -134,6 +134,8 @@ export async function answerDialogs(page: Page, done: () => Promise<boolean>): P
             });
             throw new Error(`dialogues du système : rien après ${seen.join(', ') || 'aucun dialogue'} ${context}`);
         }
+        // Pas d'un sondage qui mêle la page (dialogues) et le monde (`done`) : une courte pause entre deux tours, pas
+        // une attente d'état.
         await page.waitForTimeout(100);
     }
 }
@@ -189,20 +191,29 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
         win.canvas.tokens.activate();
         const client = (x: number, y: number) => win.canvas.clientCoordinatesFromCanvas({ x, y });
         const { x, y } = token.center;
-        return { from: client(x, y), to: client(x + squares * win.canvas.grid.size, y) };
+        return {
+            id: token.id as string,
+            from: client(x, y),
+            to: client(x + squares * win.canvas.grid.size, y),
+            // Coin du jeton à l'arrivée : l'aperçu du glissé doit y être avant de lâcher.
+            target: token.document.x + squares * win.canvas.grid.size,
+        };
     }, { squares, tokenId });
-    // Canevas sans carte graphique, quelques images par seconde : le survol et la fin du geste les attendent.
+    // Canevas sans carte graphique, quelques images par seconde : chaque étape du geste attend que le canevas l'ait
+    // prise (survol, glissé commencé, aperçu arrivé), pas une durée.
     // Le traitement de l'appui y dépasse les 500 ms de l'« appui long », qui annulerait le glissé : délai allongé.
     await page.evaluate(() => {
         (globalThis as any).foundry.canvas.interaction.MouseInteractionManager.LONG_PRESS_DURATION_MS = 60_000;
     });
-    const pause = () => page.waitForTimeout(700);
     await page.mouse.move(points.from.x, points.from.y);
-    await pause();
+    await page.waitForFunction((id) => (globalThis as any).canvas.tokens.get(id)?.hover === true, points.id);
     await page.mouse.down();
     await page.mouse.move((points.from.x + points.to.x) / 2, points.to.y, { steps: 3 });
-    await pause();
+    await page.waitForFunction(() => (globalThis as any).canvas.tokens.preview.children.length > 0);
     await page.mouse.move(points.to.x, points.to.y, { steps: 3 });
-    await pause();
+    await page.waitForFunction(
+        (target) => Math.abs(((globalThis as any).canvas.tokens.preview.children[0]?.document.x ?? -1e9) - target) < 1,
+        points.target,
+    );
     await page.mouse.up();
 }
