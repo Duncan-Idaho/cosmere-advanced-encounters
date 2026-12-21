@@ -41,9 +41,21 @@ export async function stillControls(session: { context: BrowserContext; page: Pa
  * (par exemple après un `expect.poll` sur son effet visible chez le MJ).
  */
 export async function settled(...pages: Page[]): Promise<void> {
-    for (const page of pages) {
-        await page.evaluate((id) => (globalThis as any).game.modules.get(id).api.idle(), FIXTURES_ID);
+    if (!(await settledWithin(15_000, ...pages))) {
+        throw new Error('pas de repos après 15 s : un gestionnaire de hook attend encore (dialogue ouvert ?)');
     }
+}
+
+/**
+ * Comme `settled`, borné : rend false si une page n'est pas au repos dans le délai (un gestionnaire attend peut-être
+ * la réponse à un dialogue). Pour une boucle qui répond aux dialogues entre deux essais.
+ */
+export async function settledWithin(ms: number, ...pages: Page[]): Promise<boolean> {
+    for (const page of pages) {
+        const idle = await page.evaluate(({ id, ms }) => (globalThis as any).game.modules.get(id).api.idle(ms), { id: FIXTURES_ID, ms });
+        if (!idle) return false;
+    }
+    return true;
 }
 
 /** Laisse passer deux images du canevas : ce qu'un changement de document doit redessiner l'est. */

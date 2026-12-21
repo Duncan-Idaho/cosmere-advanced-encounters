@@ -1,7 +1,7 @@
 // Un état agit de même, posé sur le personnage ou rangé dans un de ses objets (#58). Vraie souris pour l'effet
 // d'objet, depuis l'onglet des effets de la fiche, en MJ et en joueur.
 import type { Page } from '@playwright/test';
-import { CHARACTER, MARK, MODULE_ID } from './constants';
+import { CHARACTER, FIXTURES_ID, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session, settled } from './foundry';
 import { closeWindows, newFight, state, type Fight } from './play';
@@ -10,7 +10,7 @@ import { seatCombat } from './tracker';
 const ITEM = 'Banc blessure';
 /**
  * Au-delà, un arrêt n'est plus pris pour celui de la fin du tour : la fenêtre de 3 s du module (TURN_END_WINDOW,
- * src/module/reaction-conditions.ts), mesurée à l'horloge. Attente voulue : aucun état ne dit qu'elle est passée.
+ * src/module/reaction-conditions.ts), mesurée par Date.now() chez le MJ. L'essai avance l'horloge du MJ d'autant.
  */
 const AFTER_TURN_END = 3500;
 
@@ -102,8 +102,8 @@ async function leaveTurn(gm: Page): Promise<void> {
     await gm.evaluate(async () => {
         await (game as any).combat.nextTurn();
     });
-    // Délai voulu par le module (voir AFTER_TURN_END).
-    await gm.waitForTimeout(AFTER_TURN_END);
+    await settled(gm);
+    await gm.evaluate(({ id, ms }) => (globalThis as any).game.modules.get(id).api.advanceClock(ms), { id: FIXTURES_ID, ms: AFTER_TURN_END });
 }
 
 const reactions = async (page: Page, fight: Fight) => (await state(page, fight))?.reactions;

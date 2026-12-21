@@ -35,8 +35,28 @@ function wrap(fn) {
         return off(hook, fn);
     };
 }
-async function idle() {
-    while (pending.size) await Promise.allSettled([...pending]);
+// Horloge du client avancée à la demande : un délai du module mesuré par Date.now() (fenêtre de fin de tour) passe
+// sans être attendu. Le décalage ne fait que croître : le temps du client ne recule jamais.
+let offset = 0;
+{
+    const now = Date.now.bind(Date);
+    Date.now = () => now() + offset;
+}
+function advanceClock(ms) {
+    offset += ms;
+}
+// Sans limite : jusqu'au repos. Avec une limite (ms) : rend false si le repos n'est pas venu à temps (un gestionnaire
+// qui attend la réponse à un dialogue ne finit qu'une fois le dialogue répondu).
+async function idle(limit) {
+    const until = limit === undefined ? Infinity : Date.now() + limit;
+    while (pending.size) {
+        const left = until - Date.now();
+        if (left <= 0) return false;
+        const all = Promise.allSettled([...pending]);
+        if (left === Infinity) await all;
+        else await Promise.race([all, new Promise((resolve) => globalThis.setTimeout(resolve, left))]);
+    }
+    return true;
 }
 
 // Un module tiers qui déclare ses actions, comme le décrit le README : le hook, puis l'API.
@@ -60,8 +80,11 @@ globalThis.Hooks.once('cosmere-advanced-encounters.registerActions', (api) => {
 globalThis.Hooks.once('init', () => {
     globalThis.game.modules.get('cae-e2e-fixtures').api = {
         idle,
+        advanceClock,
         remiseAZero() {
             globalThis.caeE2eEachTurn = false;
+            // Un gestionnaire resté en attente (dialogue fermé sans réponse) ne bloque pas l'essai suivant.
+            pending.clear();
         },
     };
 });

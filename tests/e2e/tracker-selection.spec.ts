@@ -4,14 +4,22 @@
 import type { Locator, Page } from '@playwright/test';
 import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors, settled } from './foundry';
+import { moduleErrors, nextFrames, settled } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
 
+/** Plus long que l'attente du double-clic du module (250 ms, DOUBLE_CLICK_DELAY). */
+const AFTER_DOUBLE_CLICK = 260;
+
 /**
- * Plus long que l'attente du double-clic du module (250 ms, DOUBLE_CLICK_DELAY) : ce qui devait se faire est fait.
- * Attente voulue, seulement pour vérifier que rien ne se passe : le délai du module ne laisse aucun état à attendre.
+ * Ce que le clic devait faire est fait : un minuteur de la page, posé après celui du double-clic du module, part
+ * forcément après lui ; puis le repos de la page et une image (un centrage commencé a déjà bougé la caméra).
+ * Seulement pour vérifier que rien ne se passe : le délai du module ne laisse aucun état à attendre.
  */
-const SETTLED = 700;
+async function afterClick(page: Page): Promise<void> {
+    await page.evaluate((ms) => new Promise((resolve) => setTimeout(resolve, ms)), AFTER_DOUBLE_CLICK);
+    await settled(page);
+    await nextFrames(page);
+}
 
 const SETTINGS = {
     trackerClickSelect: 'gm',
@@ -74,7 +82,7 @@ test.describe('tracker : sélection du jeton', () => {
     };
 
     const expectNothing = async (page: Page) => {
-        await page.waitForTimeout(SETTLED); // délai du double-clic, voir SETTLED
+        await afterClick(page);
         expect(await controlled(page)).toEqual([]);
     };
 
@@ -83,7 +91,7 @@ test.describe('tracker : sélection du jeton', () => {
     };
 
     const expectStill = async (page: Page) => {
-        await page.waitForTimeout(SETTLED); // délai du double-clic, voir SETTLED
+        await afterClick(page);
         expect(await pivot(page)).toEqual(AWAY());
     };
 
@@ -161,7 +169,7 @@ test.describe('tracker : sélection du jeton', () => {
             await expect(row(gm, table.npc.combatantIds[0])).toBeVisible();
             const notes = await gm.locator('.notification').count();
             await clickRow(gm, table.npc);
-            await gm.waitForTimeout(SETTLED); // délai du double-clic, voir SETTLED
+            await afterClick(gm);
             expect(await controlled(gm)).toEqual([]);
             expect(await gm.locator('.notification').count()).toBeLessThanOrEqual(notes);
         } finally {

@@ -140,6 +140,11 @@ export async function answerDialogs(page: Page, done: () => Promise<boolean>): P
     }
 }
 
+/** Dialogues du système ouverts dans la page (dépense, jet). */
+export function openDialogs(page: Page): Promise<number> {
+    return page.locator('[id$=".consume"], dialog.roll-configuration').count();
+}
+
 /** Utilise l'action et attend qu'elle soit décomptée (action, réaction, ou l'une des deux). */
 export async function useAction(page: Page, fight: Fight, actionId: string): Promise<DialogKind[]> {
     // Un joueur peut recevoir le combat neuf après le MJ.
