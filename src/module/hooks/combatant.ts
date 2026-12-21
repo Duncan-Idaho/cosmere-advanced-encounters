@@ -17,6 +17,7 @@ import { movementConditions, reducedSpeed, spendMovement } from "../movement/con
 import { penalizedSpeed } from "../movement/engine";
 import { endStandUpPenalty, standUpPenalty } from "../stand-up";
 import { refillAtTurnStart } from "../empowered";
+import { afflictedAtTurnEnd } from "../afflicted";
 import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, isActiveEffect, startSurprisedTurn } from "../surprised";
 import { checkUnconsciousAction, slowDownBeforeTurn } from "../turn-states";
 import { bindWakeUpButton, offerWakeUp } from "../wake-up";
@@ -423,17 +424,19 @@ Hooks.on("combatTurnChange", async (
     const currentId = current.combatantId ?? null;
     const turnStarts = prior?.combatantId !== currentId || prior?.round !== current.round;
 
-    const ended = turnStarts && prior?.combatantId ? combat.combatants.get(prior.combatantId)?.actor : undefined;
-    if(ended) noteTurnEnd(ended);
     const endedCombatant = turnStarts && prior?.combatantId ? combat.combatants.get(prior.combatantId) : undefined;
+    const ended = endedCombatant?.actor;
+    if(ended) noteTurnEnd(ended);
     // Un personnage Unconscious peut reprendre conscience à la fin de son tour
     const wakeUpOffered = endedCombatant ? offerWakeUp(endedCombatant) : undefined;
+    // Les dégâts d'Afflicted tombent à la fin du tour, avant que le suivant ne commence
+    const afflicted = endedCombatant ? afflictedAtTurnEnd(endedCombatant) : undefined;
 
     const ending = endingSurprisedEffects(combat, currentId);
     const removed = inTurnOrder(() => endSurprisedTurns(combat, currentId));
     const combatant = currentId ? combat.combatants.get(currentId) : undefined;
     if(!combatant){
-        await Promise.all([removed, wakeUpOffered]);
+        await Promise.all([removed, afflicted, wakeUpOffered]);
         return;
     }
     const noted = turnStarts ? startSurprisedTurn(combatant, ending) : undefined;
@@ -447,5 +450,5 @@ Hooks.on("combatTurnChange", async (
     const stoodUp = turnStarts ? endStandUpPenalty(combatant) : undefined;
     const empowered = turnStarts ? refillAtTurnStart(combatant) : undefined;
 
-    await Promise.all([removed, noted, refreshed, stoodUp, empowered, wakeUpOffered]);
+    await Promise.all([removed, noted, refreshed, stoodUp, empowered, afflicted, wakeUpOffered]);
 });

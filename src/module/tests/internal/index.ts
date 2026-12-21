@@ -11,6 +11,7 @@ import { registerActionRulesTestBatch } from "./action-rules";
 import { registerTriggeredTestBatch } from "./triggered";
 import { registerEmpoweredTestBatch } from "./empowered";
 import { registerTurnStatesTestBatch } from "./turn-states";
+import { registerAfflictedTestBatch } from "./afflicted";
 
 
 /* TODO: Add tests for:
@@ -59,5 +60,6 @@ export function registerInternalTestBatches(quench: Quench){
     registerTriggeredTestBatch(quench);
     registerEmpoweredTestBatch(quench);
     registerTurnStatesTestBatch(quench);
+    registerAfflictedTestBatch(quench);
 
 }

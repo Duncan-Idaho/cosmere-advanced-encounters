@@ -89,6 +89,23 @@
                 "name": "Empowered refills Investiture",
                 "hint": "A combatant who is Empowered gets their Investiture back to its maximum, without spending spheres, when the encounter begins and at the start of each of their turns."
             },
+            "afflictedDamage": {
+                "name": "Afflicted deals its damage",
+                "hint": "At the end of each of a combatant's turns, each Afflicted effect rolls the damage written in its brackets (for example [1d4 vital]) in a damage card and applies it, with the usual undo. An effect whose damage cannot be read only posts a reminder."
+            },
+            "afflictedBossTurns": {
+                "name": "Afflicted: boss turns",
+                "hint": "A boss has two turns. Afflicted damage is taken at the end of its fast turn, its slow turn, or both. A combatant with a single turn takes it at the end of that turn whatever this says."
+            },
+            "afflictedBossTurnsOptions": {
+                "fast": "End of the fast turn",
+                "slow": "End of the slow turn",
+                "both": "End of both turns"
+            },
+            "disorientedVision": {
+                "name": "Disoriented: vision reduced to the senses range",
+                "hint": "A Disoriented character's tokens only see within the range of their senses, even in daylight, and even on a scene where token vision is off (only on that player's screen; the scene is not changed). The original vision is restored when the condition ends."
+            },
             "basicMoveActionWhen": {
                 "name": "Basic movement action options",
                 "hint": "Determines when the basic 'Move' action should be taken. Can be taken automatically whenever a token needs more movement speed, prompt the user to confirm move action usage, or never use it automatically."
@@ -108,6 +125,9 @@
             "unconsciousAction": "{actor} is Unconscious and cannot use {actionName}.",
             "cannotWakeUp": "Unconscious could not be removed from {actor}: remove the effect by hand.",
             "cannotStandUp": "Prone could not be removed from {actor}: remove the effect by hand."
+        },
+        "afflicted": {
+            "reminder": "{actor} is Afflicted ({effect}): damage to apply by hand."
         },
         "empowered": {
             "turn": "{actors} is Empowered: Investiture refilled.",

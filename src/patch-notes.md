@@ -1,4 +1,4 @@
-### Patch 1.3.1.12
+### Patch 1.3.1.15
 <sup>2026-12-21</sup>
 
 Surprised and Unconscious in the combat tracker:
@@ -11,6 +11,47 @@ Surprised and Unconscious in the combat tracker:
 - At the end of an Unconscious player character's turn, a message offers “Regain consciousness”: Unconscious is removed
   (Prone stays) and health goes from 0 to 1
 - Stunned and Surprised together still count as Stunned alone (two actions less)
+- French texts added
+
+<br>
+
+----
+### Patch 1.3.1.14
+<sup>2026-12-21</sup>
+
+Disoriented now reduces vision:
+
+- New world setting “Disoriented: vision reduced to the senses range” (off by default)
+- A Disoriented character's tokens only see within the range of their senses (Awareness 5/10/20/50/100 ft; Awareness 9+ is not affected), even in daylight; all detection modes are bounded
+- Also works on scenes where token vision is off: only that player's screen is reduced (the scene is not changed), and the rest of the map is shown dimmed
+- The original vision values are restored when the condition ends
+- French texts added
+
+<br>
+
+----
+### Patch 1.3.1.13
+<sup>2026-12-21</sup>
+
+Afflicted damage is now applied automatically:
+
+- The damage is applied right after the roll, with the system's usual damage-taken card and its undo button
+- New world setting “Afflicted: boss turns”: a boss takes the damage at the end of its fast turn, its slow turn (default) or both; a combatant with a single turn takes it at the end of that turn
+- French texts added
+
+<br>
+
+----
+### Patch 1.3.1.12
+<sup>2026-12-21</sup>
+
+An Afflicted combatant takes its damage at the end of each of their turns:
+
+- Each Afflicted effect (items included) rolls the damage written in its brackets, such as [1d4 vital], and posts a damage card with the usual apply button
+- Several Afflicted effects: one roll each
+- An effect whose damage cannot be read only posts a reminder in the chat
+- Adversaries too; a boss at the end of each of its two turns
+- World setting “Afflicted deals its damage” (on by default) to turn it off
 - French texts added
 
 <br>
