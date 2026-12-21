@@ -189,7 +189,7 @@ if (api.getRemainingReactions(combatant) > 0) await api.useReaction(combatant, {
 
 Not run in CI: they run on a Windows machine through a local Foundry test-bench service (test queue, disposable
 licensed Foundry 13 instances, Stormlight and Mistborn content cached from an account that owns it), reached through
-the `FOUNDRY_BANCS_URL` (or `FOUNDRY_BANCS_PORT`) and `FOUNDRY_BANCS_JETON` environment variables. Without the service,
+the `FOUNDRY_BANCS_JETON` environment variable (address `127.0.0.1:47300` unless `FOUNDRY_BANCS_URL` or `FOUNDRY_BANCS_PORT` says otherwise). Without the service,
 the in-game tests stop with "banc en jeu non disponible". The bench kit is in `tests/e2e/kit/`.
 
 ```

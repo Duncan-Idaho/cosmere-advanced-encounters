@@ -18,6 +18,7 @@ export class BancIndisponible extends Error {
   }
 }
 
+const PORT_DEFAUT = 47300;
 const DELAI_REQUETE_MS = 10_000;
 // Libérer répond une fois l'instance arrêtée, qui peut finir son lancement d'abord.
 const DELAI_LIBERER_MS = 180_000;
@@ -27,8 +28,8 @@ const ATTENTE_MAX_MS = 60 * 60 * 1000;
 
 /** Adresse et jeton du service, lus dans l'environnement ; BancIndisponible s'il en manque un. */
 export function adresseService(env = process.env) {
-  const base = env.FOUNDRY_BANCS_URL || (env.FOUNDRY_BANCS_PORT ? `http://127.0.0.1:${env.FOUNDRY_BANCS_PORT}` : null);
-  if (!base) return { erreur: 'FOUNDRY_BANCS_URL ou FOUNDRY_BANCS_PORT absent de l\'environnement' };
+  // Sans adresse, le port de départ du service (47300, sur 127.0.0.1) : le jeton seul suffit.
+  const base = env.FOUNDRY_BANCS_URL || `http://127.0.0.1:${env.FOUNDRY_BANCS_PORT || PORT_DEFAUT}`;
   if (!env.FOUNDRY_BANCS_JETON) return { erreur: 'FOUNDRY_BANCS_JETON absent de l\'environnement' };
   return { base: base.replace(/\/+$/, ''), jeton: env.FOUNDRY_BANCS_JETON };
 }

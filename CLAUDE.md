@@ -49,8 +49,8 @@ seul un vrai client Foundry montre (rendu, sockets entre MJ et joueur). Le reste
 
 ### Mise en place dans ce module
 
-Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS_URL` (ou `FOUNDRY_BANCS_PORT`, sur
-`127.0.0.1`) et `FOUNDRY_BANCS_JETON`.
+Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS_JETON`, seul requis ; adresse
+`127.0.0.1:47300`, sauf `FOUNDRY_BANCS_URL` ou `FOUNDRY_BANCS_PORT`.
 
 - `playwright.config.ts` : `workers: 1`, reporter du kit (`tests/e2e/kit/reporter.mjs`), traces gardées en échec.
 - `tests/e2e/global-setup.ts` : `miseEnPlace` du kit. Liens : `build/` (le module construit), Quench 0.10.0 et, pour
@@ -64,6 +64,9 @@ Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS
 - Marque : les aides et les essais posent `MARK` (`tests/e2e/constants.ts`, `flags.world.banc`) sur chaque acteur,
   jeton et objet qu'ils créent ; la remise à zéro du kit les supprime après chaque essai, ferme les combats et appelle
   `api.remiseAZero()` du module d'essai.
+- Attente d'état : le module d'essai suit les gestionnaires de hooks asynchrones de chaque client ; `settled(gm, joueur)`
+  (`tests/e2e/foundry.ts`) attend qu'ils aient fini, avant de vérifier que « rien ne se passe ». Les seules attentes
+  fixes qui restent sont des délais voulus par le module (fenêtre de fin de tour, double-clic du tracker), commentés.
 - Configurations : `playwright.config.ts` (banc complet) et `playwright.cards.config.ts` (avec Cosmere Advanced Cards,
   banc à part) passent par le service. Gardent leur instance, par le lanceur de `tests/e2e/lanceur/` (copie, à ne pas
   modifier ici) : `playwright.v14.config.ts` (le service n'a pas de système Cosmere pour Foundry 14 ; système 3.1.2 au
@@ -105,6 +108,19 @@ test('la fiche affiche le bouton', async ({ mj, joueur, marque, reglages }) => {
   // ... le geste réel, chez le joueur
 });
 ```
+
+Dans un module en TypeScript, `fixtures.d.mts` (même dossier) type `creerFixtures` : `mj`, `joueur`, `marque`,
+`reglages` s'utilisent sans retypage.
+
+La marque ne sert qu'à la **présence** : la remise à zéro supprime tout document qui en porte une. Quand les documents
+sont créés dans des aides qui tournent dans la page, une marque constante suffit ; la marque propre à l'essai
+(`marque`) n'est utile que pour distinguer des essais.
+
+### Jamais d'attente fixe
+
+Pas de `waitForTimeout` ni de `sleep` : une attente fixe est trop courte sur un poste chargé et trop longue le reste
+du temps. On attend un **état** : assertion qui réessaie (`expect(...).toBeVisible()`), `page.waitForFunction`,
+`expect.poll`.
 
 ### Essais en série dans un monde
 
