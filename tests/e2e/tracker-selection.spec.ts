@@ -4,7 +4,7 @@
 import type { Locator, Page } from '@playwright/test';
 import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { moduleErrors, settled } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
 
 /**
@@ -40,10 +40,15 @@ test.describe('tracker : sélection du jeton', () => {
     const controlled = (page: Page): Promise<string[]> =>
         page.evaluate(() => (globalThis as any).canvas.tokens.controlled.map((t: any) => t.id as string).sort());
 
-    /** Caméra à l'écart de tous les jetons, rien de sélectionné. */
+    /**
+     * Caméra à l'écart de tous les jetons, rien de sélectionné. D'abord le repos (début de tour, création des jetons) et
+     * la fin d'un centrage animé en cours, qui ramènerait sinon la caméra après coup.
+     */
     const reset = async (page: Page) => {
+        await settled(gm, page);
         await page.evaluate(async () => {
             const canvas = (globalThis as any).canvas;
+            await (globalThis as any).foundry.canvas.animation.CanvasAnimation.getAnimation('canvas.animatePan')?.promise;
             canvas.tokens.releaseAll();
             await canvas.pan({ x: 1800, y: 1800, scale: 1 });
         });

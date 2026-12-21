@@ -1,6 +1,6 @@
 // Connexion à Foundry, sur le modèle des tests Playwright du système Cosmere
 // (the-metalworks/cosmere-rpg, src/tests/playwright, licence MIT, copyright (c) 2025 The Metalworks).
-import type { Browser, BrowserContext, Page } from '@playwright/test';
+import { expect, type Browser, type BrowserContext, type Locator, type Page } from '@playwright/test';
 import { FIXTURES_ID, MODULE_ID } from './constants';
 
 /** Foundry refuse les écrans trop petits. */
@@ -49,6 +49,29 @@ export async function settled(...pages: Page[]): Promise<void> {
 /** Laisse passer deux images du canevas : ce qu'un changement de document doit redessiner l'est. */
 export async function nextFrames(page: Page): Promise<void> {
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+/**
+ * Survole à la souris et attend l'infobulle attendue. Foundry l'active 500 ms après l'entrée de la souris : si
+ * l'interface se redessine entre-temps, la souris est sur un autre élément et l'infobulle reste l'ancienne. Le
+ * survol est donc refait, depuis une souris à l'écart et sans infobulle, jusqu'au texte attendu.
+ */
+export async function hoverTooltip(page: Page, target: Locator, expected: string | RegExp): Promise<string> {
+    const read = async () => {
+        await page.mouse.move(0, 0);
+        await page.evaluate(() => (globalThis as any).game.tooltip.deactivate());
+        await target.hover({ timeout: 5_000 });
+        try {
+            await page.locator('#tooltip.active').waitFor({ timeout: 2_000 });
+        } catch {
+            return '';
+        }
+        return (await page.locator('#tooltip').innerText()).trim();
+    };
+    const poll = expect.poll(read, { timeout: 30_000 });
+    if (typeof expected === 'string') await poll.toBe(expected);
+    else await poll.toMatch(expected);
+    return (await page.locator('#tooltip').innerText()).trim();
 }
 
 export const moduleErrors = (session: Session) => session.errors.filter((e) => e.includes(MODULE_ID));
