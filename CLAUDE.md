@@ -13,7 +13,13 @@ Le suivi du travail est dans les issues de ce dépôt.
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 surveillée | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
+| Cosmere Advanced Cards (banc `cards`) | 0.5.1 (tag `0.5.1` ; avant, `v0.4.0`) | `Duncan-Idaho/cosmere-advanced-cards`, release |
 | Amont | 1.3.1 | `posadist-revolution/cosmere-advanced-encounters`, tag `release-1.3.1` (lecture seule) |
+
+Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (aujourd'hui Cosmere
+Advanced Cards ; constante `CARDS` de `tests/e2e/instance.ts`, tag et somme SHA-256 : le tag n'a pas toujours le
+préfixe `v`). Quand l'un d'eux publie, une issue de ce dépôt aligne le banc, le rejoue et publie si le code a dû
+changer.
 
 Lire le code d'une dépendance à son tag (clone en lecture seule hors du dépôt), jamais sa branche principale. Ces
 versions sont tenues à jour par des issues de ce dépôt.

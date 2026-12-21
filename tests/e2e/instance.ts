@@ -11,7 +11,8 @@ import { GENERATION, WORLD } from './constants';
 const LAUNCHER = path.resolve('tests/e2e/lanceur/instance.ps1');
 const TAR = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 // Cosmere Advanced Cards, pour l'essai avec les deux modules (`playwright.cards.config.ts`) : sa carte « retirer Unconscious ».
-const CARDS = { version: '0.3.0', sha256: '0272af566b28827c26f4d96a3706ff9a98ab553a390cf7a38ee27015e9e0bc6a' };
+/** Dernière release de Cosmere Advanced Cards ; le tag n'a pas toujours le préfixe « v » (0.4.0 : v0.4.0, 0.5.x : 0.5.x). */
+const CARDS = { version: '0.5.1', tag: '0.5.1', sha256: '12fbaa16709ac8f3ff6471ca9db40db40c42b495a315f7e46b1d8e143c70db12' };
 const QUENCH = { version: '0.10.0', sha256: 'd0403332fe9d28e666b2b82c280ad070c71b41cb85744c0ab879857c28d32866' };
 // Version publiée du système, sans version V14 : voir `forceSystem`.
 const SYSTEM = { version: '3.1.2', sha256: '38eefcdfee33c207168eb91bb99dad21dbd026972820059c672559de3faf9fe1' };
@@ -64,7 +65,7 @@ export async function fetchCards(): Promise<string> {
     const folder = path.resolve('.cache', `cards-${CARDS.version}`);
     if (existsSync(path.join(folder, 'module.json'))) return folder;
 
-    const url = `https://github.com/Duncan-Idaho/cosmere-advanced-cards/releases/download/v${CARDS.version}/module.zip`;
+    const url = `https://github.com/Duncan-Idaho/cosmere-advanced-cards/releases/download/${CARDS.tag}/module.zip`;
     const response = await fetch(url);
     if (!response.ok) throw new Error(`Cosmere Advanced Cards : ${url} répond ${response.status}`);
     const zip = Buffer.from(await response.arrayBuffer());
