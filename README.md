@@ -187,22 +187,26 @@ if (api.getRemainingReactions(combatant) > 0) await api.useReaction(combatant, {
 >
 > ### In-game tests (maintainers)
 
-Not run in CI: they need a Windows machine with a licensed Foundry 13
-test instance provided outside this repository (and an account that owns the Stormlight and Mistborn content).
+Not run in CI: they run on a Windows machine through a local Foundry test-bench service (test queue, disposable
+licensed Foundry 13 instances, Stormlight and Mistborn content cached from an account that owns it), reached through
+the `FOUNDRY_BANCS_URL` (or `FOUNDRY_BANCS_PORT`) and `FOUNDRY_BANCS_JETON` environment variables. Without the service,
+the in-game tests stop with "banc en jeu non disponible". The bench kit is in `tests/e2e/kit/`.
 
 ```
-npm run test:e2e                         # build, new instance, content modules downloaded from source, Playwright + Quench
-npm run test:e2e:v14                     # the same on Foundry 14, without the content modules
-MANIFEST_URL=<…/module.json> npm run test:release   # installs a published release by its manifest URL
+npm run test:e2e                         # build, then Playwright + Quench through the bench service
+npm run test:e2e:cards                   # with Cosmere Advanced Cards
+npm run test:e2e:v14                     # Foundry 14, own test instance, without the content modules
+MANIFEST_URL=<…/module.json> npm run test:release   # installs a published release by its manifest URL (own instance)
 ```
 
-The Cosmere system has no Foundry 14 release yet: `test:e2e:v14` installs system 3.1.2 in the test instance and removes
+The Cosmere system has no Foundry 14 release yet: `test:e2e:v14` installs system 3.1.2 in its own test instance and removes
 `compatibility.maximum` from its manifest. Parts of that system break on Foundry 14; the module's manifest accepts Foundry 14
-but stays `verified` for Foundry 13.
+but stays `verified` for Foundry 13. `test:e2e:v14` and `test:release` start their own instance with the launcher in
+`tests/e2e/lanceur/`: `E2E_KEEP=1` leaves it running after the tests, `E2E_INSTANCE` names it; it is separate from your
+own Foundry data and is stopped by its pid.
 
-`E2E_KEEP=1` leaves the instance running after the tests; `E2E_INSTANCE` names it. The instance is separate from
-your own Foundry data and is stopped by its pid. `tests/e2e/` plays each case from the actor sheet with a real
-mouse, as GM and as a player, through the system's dialogs. It also clicks the combat tracker's rows.
+`tests/e2e/` plays each case from the actor sheet with a real mouse, as GM and as a player, through the system's
+dialogs. It also clicks the combat tracker's rows.
 
 ### Auditing the built-in list (maintainers)
 >

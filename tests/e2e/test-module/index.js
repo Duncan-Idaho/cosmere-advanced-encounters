@@ -14,3 +14,12 @@ globalThis.Hooks.once('cosmere-advanced-encounters.registerActions', (api) => {
         api.addActionGroup(combatant, { name: 'Banc réserve', count: 1, filter: 'cae-e2e.reserved' });
     });
 });
+// Remise à zéro du kit de banc, après chaque essai (session MJ) : l'état que le module d'essai garde hors des
+// documents.
+globalThis.Hooks.once('init', () => {
+    globalThis.game.modules.get('cae-e2e-fixtures').api = {
+        remiseAZero() {
+            globalThis.caeE2eEachTurn = false;
+        },
+    };
+});

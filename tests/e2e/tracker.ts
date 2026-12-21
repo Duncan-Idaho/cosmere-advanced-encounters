@@ -1,6 +1,6 @@
 // Le combat des essais du tracker : un PJ, un PNJ géré par le MJ, un PNJ confié au joueur et un boss.
 import { expect, type Page } from '@playwright/test';
-import { CHARACTER, PLAYER } from './constants';
+import { CHARACTER, MARK, PLAYER } from './constants';
 
 export interface Seat {
     name: string;
@@ -22,7 +22,7 @@ const NAMES = { hero: CHARACTER, npc: 'Banc PNJ du MJ', ward: 'Banc PNJ confié'
 /** Combat neuf, commencé, sans tour en cours ; l'onglet Combat ouvert sur chaque poste. */
 export async function seatCombat(gm: Page, players: Page[]): Promise<Table> {
     const table: Table = await gm.evaluate(
-        async ({ names, playerName }) => {
+        async ({ names, playerName, mark }) => {
             const g = game as any;
             const win = globalThis as any;
             for (const combat of [...g.combats]) await combat.delete();
@@ -34,7 +34,7 @@ export async function seatCombat(gm: Page, players: Page[]): Promise<Table> {
             const OWNER = win.CONST.DOCUMENT_OWNERSHIP_LEVELS.OWNER;
             const adversary = async (name: string, extra: any = {}) =>
                 g.actors.getName(name) ??
-                win.Actor.create({ name, type: 'adversary', ...extra });
+                win.Actor.create({ name, type: 'adversary', ...extra, flags: mark });
             await adversary(names.npc);
             await adversary(names.ward, { ownership: { default: 0, [player.id]: OWNER } });
             await adversary(names.boss, { system: { role: 'boss' } });
@@ -48,7 +48,9 @@ export async function seatCombat(gm: Page, players: Page[]): Promise<Table> {
                     { x, y, ...(key === 'hero' ? { actorLink: true } : {}) },
                     { parent: scene },
                 );
-                const [token] = await scene.createEmbeddedDocuments('Token', [prototype.toObject()]);
+                const [token] = await scene.createEmbeddedDocuments('Token', [
+                    { ...prototype.toObject(), flags: { ...prototype.flags, ...mark } },
+                ]);
                 seats[key] = {
                     name,
                     tokenId: token.id,
@@ -76,7 +78,7 @@ export async function seatCombat(gm: Page, players: Page[]): Promise<Table> {
             await combat.startCombat();
             return seats;
         },
-        { names: NAMES, playerName: PLAYER },
+        { names: NAMES, playerName: PLAYER, mark: MARK },
     );
 
     // Le boss reçoit sa seconde ligne du module, chez le MJ, après coup.

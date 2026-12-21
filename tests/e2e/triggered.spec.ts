@@ -2,7 +2,7 @@
 // Les actions sont désignées par l'empreinte de leur identifiant (voir content.ts) : aucun nom ici.
 import type { Page } from '@playwright/test';
 import { refill } from './actions';
-import { CHARACTER, GENERATION, MODULE_ID } from './constants';
+import { CHARACTER, GENERATION, MARK, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
@@ -80,13 +80,14 @@ const setting = (gm: Page, value: string) =>
 
 /** Une arme du système, équipée. */
 const equipWeapon = (gm: Page) =>
-    gm.evaluate(async (name) => {
+    gm.evaluate(async ({ name, mark }) => {
         const actor = (game as any).actors.getName(name);
         const weapons = await (game as any).packs.get('cosmere-rpg.items').getDocuments({ type: 'weapon' });
         const source = weapons.sort((a: any, b: any) => a.id.localeCompare(b.id))[0].toObject();
         source.system.equipped = true;
+        source.flags = { ...source.flags, ...mark };
         await actor.createEmbeddedDocuments('Item', [source]);
-    }, CHARACTER);
+    }, { name: CHARACTER, mark: MARK });
 
 const items = (gm: Page) => gm.evaluate((name) => (game as any).actors.getName(name).items.map((i: any) => i.id) as string[], CHARACTER);
 

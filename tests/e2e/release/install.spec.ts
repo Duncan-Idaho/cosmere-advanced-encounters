@@ -9,7 +9,8 @@ import { CHARACTER, GM, MODULE_ID, WORLD } from '../constants';
 import { join, leave, moduleErrors, VIEWPORT } from '../foundry';
 import { instanceFolder, startInstance } from '../instance';
 import { newFight, state, useAction } from '../play';
-import { enableModules, seedWorld } from '../seed';
+import { activerModules } from '../kit/foundry.mjs';
+import { seedWorld } from '../seed';
 
 const manifestUrl = process.env.MANIFEST_URL;
 
@@ -71,7 +72,7 @@ test('le module s’installe par l’URL de son manifeste, sans avertissement, e
         console.log(row.html.replace(/\s+/g, ' '));
         expect(row).toMatchObject({ found: true, disabled: false, warnings: 0 });
 
-        await enableModules(gm.page, [MODULE_ID]);
+        await activerModules(gm.page, [MODULE_ID]);
         await seedWorld(gm.page);
         const warnings = await gm.page.evaluate(() => (ui as any).notifications.queue?.map((n: any) => n.message) ?? []);
         expect(warnings.filter((w: string) => w.includes(MODULE_ID))).toEqual([]);

@@ -1,7 +1,7 @@
 // Un état agit de même, posé sur le personnage ou rangé dans un de ses objets (#58). Vraie souris pour l'effet
 // d'objet, depuis l'onglet des effets de la fiche, en MJ et en joueur.
 import type { Page } from '@playwright/test';
-import { CHARACTER, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
 import { closeWindows, newFight, state, type Fight } from './play';
@@ -28,18 +28,19 @@ async function clear(gm: Page): Promise<void> {
 /** Ajoute au combattant un objet qui porte l'état. Rend l'uuid de l'effet. */
 const giveItem = (gm: Page, combatantId: string, status = 'surprised', extra: Record<string, unknown> = {}) =>
     gm.evaluate(
-        async ({ id, status, extra, name }) => {
+        async ({ id, status, extra, name, mark }) => {
             const actor = (game as any).combat.combatants.get(id).actor;
             const [item] = await actor.createEmbeddedDocuments('Item', [
                 {
                     name,
                     type: 'injury',
+                    flags: mark,
                     effects: [{ name, img: 'icons/svg/blood.svg', statuses: [status], transfer: true, ...extra }],
                 },
             ]);
             return item.effects.contents[0].uuid as string;
         },
-        { id: combatantId, status, extra, name: ITEM },
+        { id: combatantId, status, extra, name: ITEM, mark: MARK },
     );
 
 const removeItem = (gm: Page, combatantId: string) =>

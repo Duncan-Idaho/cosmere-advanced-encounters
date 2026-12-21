@@ -17,7 +17,7 @@ const reglesAmont = [
 
 export default tseslint.config(
     // src/declarations : types copiés du système, que l'analyseur refuse (`implements` avant `extends`).
-    { ignores: ['build/**', 'src/declarations/**', '.cache/**', 'test-results/**', 'tests/e2e/lanceur/**'] },
+    { ignores: ['build/**', 'src/declarations/**', '.cache/**', 'test-results/**', 'tests/e2e/lanceur/**', 'tests/e2e/kit/**'] },
     js.configs.recommended,
     ...tseslint.configs.recommended,
     {

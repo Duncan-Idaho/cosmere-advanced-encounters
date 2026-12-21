@@ -1,6 +1,6 @@
 // Disoriented : vision du jeton réduite au rayon des sens, vue sur l'écran du joueur (jetons visibles, captures).
 import type { Page } from '@playwright/test';
-import { CHARACTER, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
 
@@ -9,7 +9,7 @@ const SETTING = 'disorientedVision';
 /** Scène à jouer : un jeton du personnage au centre, une cible inconnue du joueur à 5 ft et une à 30 ft. */
 async function setUp(gm: Page, { tokenVision, globalLight }: { tokenVision: boolean; globalLight: boolean }) {
     await gm.evaluate(
-        async ({ character, tokenVision, globalLight, moduleId }) => {
+        async ({ character, tokenVision, globalLight, moduleId, mark }) => {
             const g = game as any;
             const win = globalThis as any;
             await g.settings.set(moduleId, 'disorientedVision', false);
@@ -23,13 +23,14 @@ async function setUp(gm: Page, { tokenVision, globalLight }: { tokenVision: bool
             const actor = g.actors.getName(character);
             await actor.update({ 'system.attributes.awa.value': 2 });
             let target = g.actors.getName('Cible');
-            if (!target) target = await win.Actor.create({ name: 'Cible', type: 'adversary', ownership: { default: 0 } });
+            if (!target) target = await win.Actor.create({ name: 'Cible', type: 'adversary', ownership: { default: 0 }, flags: mark });
             const mine = await actor.getTokenDocument({ x: 1000, y: 1000, actorLink: true }, { parent: scene });
             const near = await target.getTokenDocument({ x: 1100, y: 1000 }, { parent: scene });
             const far = await target.getTokenDocument({ x: 1600, y: 1000 }, { parent: scene });
-            await scene.createEmbeddedDocuments('Token', [mine.toObject(), near.toObject(), far.toObject()]);
+            const marked = (t: any) => ({ ...t.toObject(), flags: { ...t.flags, ...mark } });
+            await scene.createEmbeddedDocuments('Token', [marked(mine), marked(near), marked(far)]);
         },
-        { character: CHARACTER, tokenVision, globalLight, moduleId: MODULE_ID },
+        { character: CHARACTER, tokenVision, globalLight, moduleId: MODULE_ID, mark: MARK },
     );
 }
 

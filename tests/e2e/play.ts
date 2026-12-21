@@ -2,7 +2,7 @@
 // Le geste : clic de la vraie souris sur « utiliser » dans la fiche, puis réponse aux dialogues du système.
 // Aucun appel à `useItem` ni `use` : un essai qui saute les dialogues ne voit pas tout.
 import { expect, type Locator, type Page } from '@playwright/test';
-import { CHARACTER, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 
 export interface Fight {
     combatantId: string;
@@ -15,7 +15,7 @@ export interface Fight {
  */
 export async function newFight(gm: Page, actorName = CHARACTER): Promise<Fight> {
     const fight = await gm.evaluate(
-        async ({ name, linked }) => {
+        async ({ name, linked, mark }) => {
             const g = game as any;
             const win = globalThis as any;
             for (const combat of [...g.combats]) await combat.delete();
@@ -25,7 +25,7 @@ export async function newFight(gm: Page, actorName = CHARACTER): Promise<Fight> 
             const actor = g.actors.getName(name);
             const overrides = linked ? { actorLink: true } : {};
             const prototype = await actor.getTokenDocument({ x: 500, y: 500, ...overrides }, { parent: scene });
-            const [token] = await scene.createEmbeddedDocuments('Token', [prototype.toObject()]);
+            const [token] = await scene.createEmbeddedDocuments('Token', [{ ...prototype.toObject(), flags: { ...prototype.flags, ...mark } }]);
             const combat = await win.Combat.create({ scene: scene.id, active: true });
             const [combatant] = await combat.createEmbeddedDocuments('Combatant', [
                 { tokenId: token.id, sceneId: scene.id, actorId: actor.id },
@@ -34,7 +34,7 @@ export async function newFight(gm: Page, actorName = CHARACTER): Promise<Fight> 
             await combat.setCurrentTurnFromCombatant(combatant);
             return { combatantId: combatant.id as string, actorId: actor.id as string };
         },
-        { name: actorName, linked: actorName === CHARACTER },
+        { name: actorName, linked: actorName === CHARACTER, mark: MARK },
     );
     await expect
         .poll(async () => state(gm, fight))

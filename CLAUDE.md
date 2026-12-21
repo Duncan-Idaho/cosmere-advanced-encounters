@@ -29,27 +29,112 @@ versions sont tenues à jour par des issues de ce dépôt.
 Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de l'état de l'issue en
 cours, ou d'une issue sans label.
 
-## Instance de test (`tests/e2e/lanceur/`)
+## Bancs
 
-Les bancs et les essais à la main se font dans une instance Foundry jetable, lancée par le lanceur de ce dépôt. Il
-installe les versions de `tests/e2e/lanceur/manifeste.json`, démarre Foundry sur un port libre de `127.0.0.1` et
-n'écrit jamais dans les données Foundry de la machine.
+Kit de banc copié tel quel dans `tests/e2e/kit/` (version dans `tests/e2e/kit/VERSION`) ; on ne le modifie pas ici :
+un écart se signale dans « Pour le pilote », et une nouvelle copie arrive par une issue de ce dépôt.
 
+Les essais e2e passent par le **service de bancs** du poste : il tient la file d'attente, lance une instance Foundry
+prête (système, modules publiés de référence, contenu premium déjà en cache, monde ouvert), la suit et la nettoie. Le
+banc ne lance jamais Foundry lui-même. Sans service : « banc en jeu non disponible », et rien d'autre (pas de repli).
+
+### Quand un essai e2e est justifié
+
+Un essai e2e coûte une place (un Foundry et un navigateur, 0,5 à 1,5 Go) et des secondes par geste. Il est justifié
+seulement pour le **geste réel** : ce que l'utilisateur fait dans l'interface (clic, glisser, menu, fiche), et ce que
+seul un vrai client Foundry montre (rendu, sockets entre MJ et joueur). Le reste :
+
+- logique pure (calculs, règles, transformation de données) : **Vitest** ;
+- comportement dans Foundry sans geste (hooks, documents, API du module) : **Quench**, lancé une fois depuis le banc.
+
+### Mise en place dans ce module
+
+Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS_URL` (ou `FOUNDRY_BANCS_PORT`, sur
+`127.0.0.1`) et `FOUNDRY_BANCS_JETON`.
+
+- `playwright.config.ts` : `workers: 1`, reporter du kit (`tests/e2e/kit/reporter.mjs`), traces gardées en échec.
+- `tests/e2e/global-setup.ts` : `miseEnPlace` du kit. Liens : `build/` (le module construit), Quench 0.10.0 et, pour
+  la variante cards, Cosmere Advanced Cards (téléchargés une fois dans `.cache/`, somme SHA256 vérifiée :
+  `tests/e2e/dependances.ts`), et le module d'essai `tests/e2e/test-module` (`cae-e2e-fixtures`). Modules activés :
+  ceux-là et les quatre modules de règles (`CONTENT_MODULES`), copiés par le service depuis son cache. Joueur
+  `Joueur démo` ; le monde est préparé par `seedWorld` (`tests/e2e/seed.ts`).
+- `tests/e2e/fixtures.ts` : `creerFixtures` du kit (MJ puis joueur, avec le canevas, une fois par worker), lues par les
+  essais sous les noms `gmSession` et `playerSession`. Le lot Quench (`quench.spec.ts`) passe par la session MJ du
+  worker.
+- Marque : les aides et les essais posent `MARK` (`tests/e2e/constants.ts`, `flags.world.banc`) sur chaque acteur,
+  jeton et objet qu'ils créent ; la remise à zéro du kit les supprime après chaque essai, ferme les combats et appelle
+  `api.remiseAZero()` du module d'essai.
+- Configurations : `playwright.config.ts` (banc complet) et `playwright.cards.config.ts` (avec Cosmere Advanced Cards,
+  banc à part) passent par le service. Gardent leur instance, par le lanceur de `tests/e2e/lanceur/` (copie, à ne pas
+  modifier ici) : `playwright.v14.config.ts` (le service n'a pas de système Cosmere pour Foundry 14 ; système 3.1.2 au
+  manifeste ouvert) et `playwright.release.config.ts` (installation depuis l'écran de configuration d'une instance
+  neuve, dossier de l'instance lu sur le disque). Le lanceur demande `FOUNDRY_TEST_ROOT` (racine des instances, copie
+  de Foundry et licence) et `FOUNDRY_TEST_PROTECTED` (dossiers où rien ne s'écrit).
+
+### Cycle de vie d'un banc
+
+- **Lancement** (une fois) : `global-setup` demande une place au service et attend son tour (rang affiché) ; le service
+  lance l'instance ; le bail est renouvelé toutes les 15 s tant que le banc tourne ; le navigateur ne s'ouvre qu'une
+  fois l'instance prête ; modules activés, joueurs créés, monde préparé. À la fin, même en échec, le teardown libère
+  le banc. Un banc tué sans teardown : le bail expire seul après 60 s et le service arrête l'instance.
+- **Worker** (une fois) : `mj` puis `joueur` se connectent, chacun dans son contexte de navigateur. Jamais une
+  connexion par essai.
+- **Essai** : utilise `mj.page` et `joueur.page`, marque ce qu'il crée, puis la remise à zéro passe.
+
+### Remise à zéro par l'API
+
+Entre deux essais, le monde revient à l'état laissé par `preparer`, par l'API, sans reconnexion ni rechargement (sauf
+si l'essai porte justement sur eux) :
+
+- chaque document créé par un essai porte sa marque : `Actor.create(marquer({ name, type }, marque))` (drapeau
+  `flags.world.banc`) ; jetons et objets embarqués aussi ;
+- après chaque essai, la fixture automatique ferme les fenêtres de chaque session, appelle
+  `game.modules.get(<module d'essai>).api.remiseAZero()` si le module d'essai l'expose (état propre au module : ce
+  qu'il garde hors des documents), supprime tous les documents marqués, et ferme tous les combats
+  (`toutSupprimer`, par défaut `['combats']`) ;
+- un réglage changé par l'essai passe par `reglages.poser('mon-module.cle', valeur)` : remis à sa valeur d'avant.
+
+```js
+import { test, expect, marquer } from './fixtures.mjs';
+
+test('la fiche affiche le bouton', async ({ mj, joueur, marque, reglages }) => {
+  await reglages.poser('mon-module.mode', 'complet');
+  await mj.page.evaluate(async (donnees) => {
+    await Actor.create(donnees);
+  }, marquer({ name: 'Héros', type: 'character' }, marque));
+  // ... le geste réel, chez le joueur
+});
 ```
-pwsh -File tests/e2e/lanceur/instance.ps1 lancer -Nom <nom> -Module <worktree>\build
-pwsh -File tests/e2e/lanceur/instance.ps1 arreter -Nom <nom>     # par pid ; supprimer pour effacer
-```
 
-Prérequis du poste (Windows, PowerShell 7), fournis hors de ce dépôt et réglés une fois pour l'utilisateur Windows :
+### Essais en série dans un monde
 
-- `FOUNDRY_TEST_ROOT` : racine des instances (défaut `%LOCALAPPDATA%\foundry-test`), avec la copie de Foundry
-  (`foundry/v<génération>/resources/app`) et la licence signée. À la première activation seulement,
-  `FOUNDRY_LICENSE_KEY` dans un fichier env ignoré par Git, donné par `-Secrets` (bancs : `FOUNDRY_SECRETS_FILE`) ; une
-  session ne lit jamais ce fichier.
-- `FOUNDRY_TEST_PROTECTED` : dossiers de la machine où rien ne doit être écrit, séparés par « ; ».
+Un banc = un monde = `workers: 1`. Les essais d'un banc ne dépendent pas de leur ordre : chacun part de l'état
+préparé. Pour aller plus vite, on ne multiplie pas les workers : on retire de l'e2e ce qui n'est pas un geste réel.
 
-Les fichiers du lanceur sont une copie : on ne les modifie pas ici (une nouvelle copie arrive par une issue de ce
-dépôt) ; un défaut se signale dans « Pour le pilote ».
+### Pendant le travail et avant la PR
+
+- Pendant le travail : un sous-ensemble, `npx playwright test --grep "<motif>"` (quelques essais, quelques minutes).
+- Avant la PR : le **banc complet, en arrière-plan** (la session n'attend pas au premier plan : un outil shell
+  s'arrête au bout de 10 min) ; on suit son avancement par le service, puis on lit le résultat.
+- Le service sert dans l'ordre d'arrivée, 2 places par défaut : un banc peut attendre son tour.
+
+### Suivi par l'API
+
+Pendant qu'il tourne, le banc envoie son avancement (le reporter du kit). Avec le jeton en en-tête
+`Authorization: Bearer <jeton>` :
+
+- `GET /suivi/encours` : bancs en cours, essais faits sur le total, échecs ;
+- `GET /suivi/<nom>` : un banc (son nom est affiché par la mise en place) ;
+- `GET /suivi/termines` : derniers bancs finis, avec leur résultat ;
+- `GET /etat` : places, file d'attente, mémoire.
+
+### Échecs
+
+- Traces Playwright conservées pour chaque essai en échec (`trace: 'retain-on-failure'`) dans `test-results/` :
+  `npx playwright show-trace test-results/<essai>/trace.zip`.
+- « banc en jeu non disponible » : variables absentes, jeton refusé ou service arrêté ; rien à corriger dans le
+  module.
+- « modules toujours inactifs » : dépendance absente du manifeste ou compatibilité de Foundry.
 
 ## Fork et amont
 
@@ -93,8 +178,9 @@ npm run build      # le module, dans build/
 npm run lint
 npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
 npm run audit:movement -- <données>…   # actions à relire (voir README) ; à la main, quand le contenu change
-npm run test:e2e   # banc en jeu (tests/e2e/ : Playwright et lot Quench), sur le poste seulement, hors CI
-npm run test:e2e:v14   # le même sur Foundry 14 : système 3.1.2 au manifeste ouvert, sans les modules de règles
+npm run test:e2e   # banc en jeu par le service de bancs (tests/e2e/ : Playwright et lot Quench), sur le poste, hors CI
+npm run test:e2e:cards   # avec Cosmere Advanced Cards (cards.spec.ts), par le service
+npm run test:e2e:v14   # Foundry 14, instance propre : système 3.1.2 au manifeste ouvert, sans les modules de règles
 MANIFEST_URL=… npm run test:release   # installation d'une release par l'URL de son manifeste
 ```
 
@@ -102,8 +188,7 @@ MANIFEST_URL=… npm run test:release   # installation d'une release par l'URL d
 - Essais en jeu : Quench (`src/module/tests/`, `@ethaks/fvtt-quench`), dans une instance de test seulement, avec `build/`
   lié (le module lié remplace la publication amont du même identifiant) ; le module Quench doit y être actif.
 - **Jamais** `npm run link` (`scripts/link-foundry.js`) : il vise les données Foundry de l'humain.
-- Banc `tests/e2e/` : instance neuve à chaque lancement (`cae-e2e-<empreinte du dossier>`), modules de règles
-  téléchargés depuis la source, arrêt par pid. Avant une release, tout rejouer sur `main` à jour.
+- Banc `tests/e2e/` : par le service de bancs (voir « Bancs »). Avant une release, tout rejouer sur `main` à jour.
 - Système cible : **Cosmere RPG 3** (décision de l'humain du 2026-12-10), déclaré `minimum` 3.0.0 dans
   `module.json` ; la 2.x n'est plus déclarée ni essayée.
 
@@ -117,7 +202,7 @@ Les règles de ce module pour les bancs d'essai, les défauts rapportés par l'h
   l'humain (source, clavier, réglages).
 - Le défaut d'un autre module (système, Argon, HUD) ne se contourne pas ici : dire la cause, proposer la correction
   ailleurs.
-- Les modules de règles se téléchargent depuis la source à chaque mise en place d'une instance ; rien de leur contenu
-  n'entre dans le dépôt.
+- Les modules de règles viennent du cache du service de bancs (dernière version, rafraîchie chaque jour) ; rien de
+  leur contenu n'entre dans le dépôt.
 - Une demande se reformule et se fait valider avant de coder ; une recette reçoit un tableau « attendu / livré ».
 - Une leçon apprise ici qui vaut ailleurs se signale dans « Pour le pilote ».

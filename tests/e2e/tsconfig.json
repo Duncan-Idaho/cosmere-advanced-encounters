@@ -6,6 +6,8 @@
         "strict": true,
         "skipLibCheck": true,
         "noEmit": true,
+        "allowJs": true,
+        "checkJs": false,
         "types": ["node"],
         "lib": ["es2022", "dom"]
     },

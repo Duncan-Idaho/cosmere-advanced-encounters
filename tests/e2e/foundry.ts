@@ -18,25 +18,35 @@ export interface Session {
 // Seule la rotation est coupée ; le clic reste celui de la vraie souris.
 const STILL_CONTROLS = '.combat-tracker .combatant-turn-finish-control { animation: none !important; }';
 
+/** Pose la feuille de style au chargement de chaque page (rechargements compris). */
+function addStyle(css: string): void {
+    const doc = (globalThis as any).document;
+    doc.addEventListener('DOMContentLoaded', () => {
+        const style = doc.createElement('style');
+        style.textContent = css;
+        doc.head.append(style);
+    });
+}
+
+/** Session du kit (connectée, page chargée) vue comme une session du module : rotation coupée, erreurs. */
+export async function stillControls(session: { context: BrowserContext; page: Page; erreurs: string[] }): Promise<Session> {
+    await session.context.addInitScript(addStyle, STILL_CONTROLS);
+    await session.page.addStyleTag({ content: STILL_CONTROLS });
+    return { context: session.context, page: session.page, errors: session.erreurs };
+}
+
 export const moduleErrors = (session: Session) => session.errors.filter((e) => e.includes(MODULE_ID));
 
 export async function waitForReady(page: Page): Promise<void> {
     await page.waitForFunction(() => typeof game !== 'undefined' && game.ready === true, null, { timeout: 90_000 });
 }
 
-/** Ouvre un navigateur séparé (donc une session Foundry séparée) et rejoint le monde. */
+/** Ouvre un navigateur séparé (donc une session Foundry séparée) et rejoint le monde ; hors kit : essai de release. */
 export async function join(browser: Browser, baseURL: string, userName: string, { canvas = false } = {}): Promise<Session> {
     const context = await browser.newContext({ baseURL, viewport: VIEWPORT });
     // Réglage client : posé avant le chargement, il évite un rechargement.
     await context.addInitScript((noCanvas) => localStorage.setItem('core.noCanvas', noCanvas), String(!canvas));
-    await context.addInitScript((css) => {
-        const doc = (globalThis as any).document;
-        doc.addEventListener('DOMContentLoaded', () => {
-            const style = doc.createElement('style');
-            style.textContent = css;
-            doc.head.append(style);
-        });
-    }, STILL_CONTROLS);
+    await context.addInitScript(addStyle, STILL_CONTROLS);
     const page = await context.newPage();
 
     const errors: string[] = [];

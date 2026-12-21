@@ -1,7 +1,7 @@
 // Les états et le budget de déplacement : action jouée depuis la fiche et jeton glissé à la vraie souris.
 import type { Page } from '@playwright/test';
 import { refill, SYSTEM_FULL_SPEED, systemAction, testAction, walkSpeed } from './actions';
-import { CHARACTER, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
 import { closeWindows, dragToken, newFight, state, useAction, type Fight } from './play';
@@ -116,10 +116,13 @@ test('boss : le reste de chaque combattant lié est divisé une seule fois', asy
     const gm = gmSession.page;
     const errorsBefore = moduleErrors(gmSession).length;
     const name = 'Boss essai';
-    await gm.evaluate(async (name) => {
-        const win = globalThis as any;
-        if (!(game as any).actors.getName(name)) await win.Actor.create({ name, type: 'adversary', system: { role: 'boss' } });
-    }, name);
+    await gm.evaluate(
+        async ({ name, mark }) => {
+            const win = globalThis as any;
+            if (!(game as any).actors.getName(name)) await win.Actor.create({ name, type: 'adversary', system: { role: 'boss' }, flags: mark });
+        },
+        { name, mark: MARK },
+    );
     const fight = await newFight(gm, name);
     const budgets = () =>
         gm.evaluate(
