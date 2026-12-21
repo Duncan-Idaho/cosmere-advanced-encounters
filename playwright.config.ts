@@ -15,6 +15,14 @@ export default defineConfig({
     // Le reporter du kit envoie l'avancement au service (page du service, GET /suivi/<nom>).
     reporter: [['list'], ['./tests/e2e/kit/reporter.mjs']],
     // Traces gardées seulement pour un essai en échec.
-    use: { trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+    use: {
+        trace: 'retain-on-failure',
+        screenshot: 'only-on-failure',
+        // Le canevas de Foundry sur la carte graphique du poste (ANGLE, Direct3D 11) : sans ces options, Chromium sans
+        // écran le dessine en logiciel (SwiftShader), à quelques images par seconde, et la page, saturée, ralentit
+        // chaque geste (mesuré : 7 images/s, `evaluate` 142 ms, clic 1,7 s ; avec la carte : 60 images/s, 1 ms,
+        // 0,34 s). Sans carte graphique, Chromium revient seul au rendu logiciel.
+        launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-gpu-rasterization'] },
+    },
     outputDir: 'test-results',
 });
