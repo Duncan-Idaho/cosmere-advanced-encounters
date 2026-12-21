@@ -210,15 +210,24 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
     await page.evaluate(() => {
         (globalThis as any).foundry.canvas.interaction.MouseInteractionManager.LONG_PRESS_DURATION_MS = 60_000;
     });
-    await page.mouse.move(points.from.x, points.from.y);
-    await page.waitForFunction((id) => (globalThis as any).canvas.tokens.get(id)?.hover === true, points.id);
+    // Le survol naît d'un mouvement : la souris vient toujours d'à côté (elle peut déjà être sur le jeton), et le
+    // geste est refait si le canevas ne l'a pas pris.
+    const hovered = async () => {
+        await page.mouse.move(points.from.x - 30, points.from.y - 30);
+        await page.mouse.move(points.from.x, points.from.y, { steps: 2 });
+        return page
+            .waitForFunction((id) => (globalThis as any).canvas.tokens.get(id)?.hover === true, points.id, { timeout: 2_000 })
+            .then(() => true, () => false);
+    };
+    await expect.poll(hovered, { timeout: 10_000 }).toBe(true);
     await page.mouse.down();
     await page.mouse.move((points.from.x + points.to.x) / 2, points.to.y, { steps: 3 });
-    await page.waitForFunction(() => (globalThis as any).canvas.tokens.preview.children.length > 0);
+    await page.waitForFunction(() => (globalThis as any).canvas.tokens.preview.children.length > 0, null, { timeout: 10_000 });
     await page.mouse.move(points.to.x, points.to.y, { steps: 3 });
     await page.waitForFunction(
         (target) => Math.abs(((globalThis as any).canvas.tokens.preview.children[0]?.document.x ?? -1e9) - target) < 1,
         points.target,
+        { timeout: 10_000 },
     );
     await page.mouse.up();
 }
