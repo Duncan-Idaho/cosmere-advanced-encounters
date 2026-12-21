@@ -1,4 +1,4 @@
-// Surprised : retiré d'office à la fin du tour s'il était déjà là à son début ; avertissement au tour rapide.
+// Surprised : retiré d'office à la fin du tour s'il était déjà là à son début (l'avertissement du tour rapide : turn-states).
 import { MODULE_ID } from '@module/constants';
 import { getModuleSetting, SETTINGS } from '@module/settings';
 
@@ -94,12 +94,4 @@ async function announceRemoval(combatant: any) {
         speaker: (ChatMessage as any).getSpeaker({ actor: combatant.actor, token: combatant.token }),
         ...(whisper ? { whisper } : {}),
     });
-}
-
-/** Le tour rapide d'un boss est imposé : pas d'avertissement. */
-export function warnFastTurnWhileSurprised(combatant: any): void {
-    if (!applies() || combatant.isBoss || !combatant.actor?.statuses.has(STATUS)) return;
-    ui.notifications?.warn(
-        (game as any).i18n.format(`${MODULE_ID}.warning.surprisedFastTurn`, { actor: combatant.actor.name }),
-    );
 }

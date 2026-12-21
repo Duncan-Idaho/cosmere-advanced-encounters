@@ -19,6 +19,8 @@ import { endStandUpPenalty, standUpPenalty } from "../stand-up";
 import { refillAtTurnStart } from "../empowered";
 import { afflictedAtTurnEnd } from "../afflicted";
 import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, isActiveEffect, startSurprisedTurn } from "../surprised";
+import { checkUnconsciousAction, slowDownBeforeTurn } from "../turn-states";
+import { bindWakeUpButton, offerWakeUp } from "../wake-up";
 import { affectedActor, effectArrived, effectLeft, effectToggled, itemArrived, itemLeft, noteTurnEnd } from "../reaction-conditions";
 
 
@@ -35,6 +37,10 @@ export function activateCombatantHooks(){
         }
         // Le coût est calculé ici, une fois ; le décompte (USE_ITEM) reprend le même
         const { eti, keepCost } = triggerOf(options);
+        // Unconscious : aucune action sauf deux ; une action déclenchée suit celle qui l'a lancée
+        if(eti === undefined && game.combat.getCombatantsByActor(options.actor).length > 0 && !checkUnconsciousAction(options.actor, item)){
+            return false;
+        }
         const costFor = costForUsage(actionRules.startUsage(item, eti, keepCost), item, eti !== undefined);
 
         // Check the settings for what level of control the module has over using actions
@@ -156,11 +162,15 @@ export function activateCombatantHooks(){
         if(!game.user?.isActiveGM) return;
         effectArrived(activeEffect);
         reduceMovementForEffect(activeEffect);
+        slowDownForEffect(activeEffect);
     });
     Hooks.on("updateActiveEffect", (activeEffect, change, options) => {
         if(!game.user?.isActiveGM) return;
         effectToggled(activeEffect, change, options);
-        if((change as { disabled?: boolean }).disabled === false) reduceMovementForEffect(activeEffect as CosmereActiveEffect);
+        if((change as { disabled?: boolean }).disabled === false){
+            reduceMovementForEffect(activeEffect as CosmereActiveEffect);
+            slowDownForEffect(activeEffect as CosmereActiveEffect);
+        }
     });
     Hooks.on("deleteActiveEffect", (activeEffect, options) => {
         if(game.user?.isActiveGM) effectLeft(activeEffect, options);
@@ -170,7 +180,11 @@ export function activateCombatantHooks(){
         if(!game.user?.isActiveGM) return;
         itemArrived(item);
         for(const effect of (item as any).effects) reduceMovementForEffect(effect);
+        if((item as any).parent?.documentName === "Actor") void slowDownBeforeTurn((item as any).parent);
     });
+
+    // Le bouton « Reprendre conscience » du message de fin de tour
+    Hooks.on("renderChatMessageHTML", (message, html) => bindWakeUpButton(message, html as HTMLElement));
     Hooks.on("deleteItem", (item, options) => {
         if(game.user?.isActiveGM) itemLeft(item, options);
     });
@@ -252,6 +266,13 @@ export function activateCombatantHooks(){
         tokenCombatant.update({ flags: { [MODULE_ID]: { remainingMovementFromLastAction: budget, movementShares: shares } } } as Combatant.UpdateData);
         return true;
     });
+}
+
+/** Surprised ou Unconscious reçu avant le tour : tour lent. */
+function slowDownForEffect(activeEffect: CosmereActiveEffect){
+    if(!game.user?.isActiveGM || !isActiveEffect(activeEffect)) return;
+    const actor = affectedActor(activeEffect);
+    if(actor) void slowDownBeforeTurn(actor);
 }
 
 function reduceMovementForEffect(activeEffect: CosmereActiveEffect){
@@ -406,6 +427,8 @@ Hooks.on("combatTurnChange", async (
     const endedCombatant = turnStarts && prior?.combatantId ? combat.combatants.get(prior.combatantId) : undefined;
     const ended = endedCombatant?.actor;
     if(ended) noteTurnEnd(ended);
+    // Un personnage Unconscious peut reprendre conscience à la fin de son tour
+    const wakeUpOffered = endedCombatant ? offerWakeUp(endedCombatant) : undefined;
     // Les dégâts d'Afflicted tombent à la fin du tour, avant que le suivant ne commence
     const afflicted = endedCombatant ? afflictedAtTurnEnd(endedCombatant) : undefined;
 
@@ -413,7 +436,7 @@ Hooks.on("combatTurnChange", async (
     const removed = inTurnOrder(() => endSurprisedTurns(combat, currentId));
     const combatant = currentId ? combat.combatants.get(currentId) : undefined;
     if(!combatant){
-        await Promise.all([removed, afflicted]);
+        await Promise.all([removed, afflicted, wakeUpOffered]);
         return;
     }
     const noted = turnStarts ? startSurprisedTurn(combatant, ending) : undefined;
@@ -427,5 +450,5 @@ Hooks.on("combatTurnChange", async (
     const stoodUp = turnStarts ? endStandUpPenalty(combatant) : undefined;
     const empowered = turnStarts ? refillAtTurnStart(combatant) : undefined;
 
-    await Promise.all([removed, noted, refreshed, stoodUp, empowered, afflicted]);
+    await Promise.all([removed, noted, refreshed, stoodUp, empowered, afflicted, wakeUpOffered]);
 });

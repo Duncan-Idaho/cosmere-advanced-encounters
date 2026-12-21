@@ -36,9 +36,15 @@ function actionsOfContent(gm: Page): Promise<Candidate[]> {
 }
 
 /** Le premier document (dans l'ordre des paquets et des identifiants) portant une action de cette empreinte. */
-export async function findContent(gm: Page, key: string, kind: Found['kind'], pack: RegExp): Promise<Found> {
+export async function findContent(
+    gm: Page,
+    key: string,
+    kind: Found['kind'],
+    pack: RegExp,
+    keyOf: (systemId: string) => string = builtinKey,
+): Promise<Found> {
     const matches = (await actionsOfContent(gm))
-        .filter((c) => c.kind === kind && pack.test(c.pack) && builtinKey(c.systemId) === key)
+        .filter((c) => c.kind === kind && pack.test(c.pack) && keyOf(c.systemId) === key)
         .sort((a, b) => `${a.pack}/${a.documentId}`.localeCompare(`${b.pack}/${b.documentId}`));
     if (!matches.length) throw new Error(`contenu absent : ${kind} ${key} dans ${pack}`);
     return matches[0];
@@ -52,7 +58,12 @@ export interface Imported {
 }
 
 /** Pose l'objet sur le personnage, ou importe l'adversaire tel quel, puis retrouve l'action par empreinte. */
-export async function importContent(gm: Page, found: Found, key: string): Promise<Imported> {
+export async function importContent(
+    gm: Page,
+    found: Found,
+    key: string,
+    keyOf: (systemId: string) => string = builtinKey,
+): Promise<Imported> {
     const { actorName, actions } = await gm.evaluate(
         async ({ pack, documentId, kind, character }) => {
             const g = game as any;
@@ -77,7 +88,7 @@ export async function importContent(gm: Page, found: Found, key: string): Promis
         },
         { ...found, character: CHARACTER },
     );
-    const action = actions.find((a) => builtinKey(a.systemId) === key);
+    const action = actions.find((a) => keyOf(a.systemId) === key);
     if (!action) throw new Error(`action absente après import : ${key}`);
     return { actorName, actionId: action.id, description: action.description };
 }

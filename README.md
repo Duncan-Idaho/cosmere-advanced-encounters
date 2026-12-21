@@ -147,7 +147,30 @@ if (api.getRemainingReactions(combatant) > 0) await api.useReaction(combatant, {
 > - The reaction Surprised took does not come back with this removal: it returns at the next refresh (see "Refresh
 >   combatant actions time"). Removing Surprised by hand still gives it back at once.
 > - A boss loses it at the end of the first of its two turns.
-> - Choosing a fast turn for a Surprised combatant shows a warning; nothing is blocked.
+> - Choosing a fast turn for a Surprised combatant shows a warning; nothing is blocked unless the GM chose "block" (see
+>   below).
+> - Surprised and Stunned do not add up: when both are there, Stunned alone counts (two actions less, not three).
+>
+> ### Surprised and Unconscious: slow turn, fast turn marked
+>
+> With the same setting:
+>
+> - A combatant who gets Surprised or Unconscious **before playing** in the round switches to a slow turn. One who has
+>   already played (or is playing) keeps its speed. At the start of each round, those who still have the state and have
+>   not played switch to a slow turn again.
+> - A boss has no turn to switch: its **fast line** is greyed and crossed out in the tracker (it keeps only the slow
+>   one), with a tooltip. Activating that line anyway shows the same warning, and is refused with "block".
+> - While the combatant has one of them, the fast turn control in the tracker is greyed and crossed out, with a tooltip
+>   that says why. Another module (a HUD, for instance) reads the same two things: the actor's statuses and the setting
+>   "Action usability check type".
+> - Choosing a fast turn anyway shows a warning, and is refused only when "Action usability check type" is set to "Warn
+>   the player and block the action" (GM and players alike).
+> - An Unconscious character who uses an action other than the two the rules still allow gets a warning, or is refused
+>   with "block"; "Nothing" lets it through. A triggered action follows the action that started it.
+> - At the end of an Unconscious player character's turn, a chat message (to the GM and the owners) has a button
+>   "Regain consciousness": Unconscious is removed (Prone stays) and health goes from 0 to 1. With the module Cosmere
+>   Advanced Cards, which already offers "Remove Unconscious" once health is back above 0, the message comes only when
+>   health is 0. An NPC regains consciousness when it regains health: no message.
 >
 > ### Conditions from a character or from their items
 >

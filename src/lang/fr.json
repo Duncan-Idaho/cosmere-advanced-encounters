@@ -23,6 +23,20 @@
                 "hint": "Les jetons d'un personnage Disoriented ne voient que dans le rayon de ses sens, même en plein jour et même dans une scène sans vision des jetons (sur l'écran de ce joueur seulement ; la scène n'est pas modifiée). La vision d'origine revient quand l'état finit."
             }
         },
+        "warning": {
+            "surprisedFastTurn": "{actor} est Surprised et ne peut pas prendre de tour rapide.",
+            "unconsciousFastTurn": "{actor} est Unconscious et ne peut pas prendre de tour rapide.",
+            "unconsciousAction": "{actor} est Unconscious et ne peut pas utiliser {actionName}.",
+            "cannotWakeUp": "Unconscious n'a pas pu être retiré à {actor} : retirer l'effet à la main."
+        },
+        "fast_turn_forbidden": {
+            "surprised": "Surprised : pas de tour rapide",
+            "unconscious": "Unconscious : toujours un tour lent"
+        },
+        "wake_up": {
+            "message": "{actor} est Unconscious. À la fin d'un tour, un personnage peut reprendre conscience (sans action) : Unconscious est retiré et, à 0 santé, la santé passe à 1.",
+            "button": "Reprendre conscience"
+        },
         "afflicted": {
             "reminder": "{actor} est Afflicted ({effect}) : dégâts à appliquer à la main."
         },

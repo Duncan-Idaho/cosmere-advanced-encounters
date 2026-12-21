@@ -63,7 +63,7 @@
             },
             "checkActionUsability": {
                 "name": "Action usability check type",
-                "hint": "Determines what the behavior should be when a combatant uses actions or reactions that they don't have enough remaining to use."
+                "hint": "Determines what the behavior should be when a combatant uses actions or reactions that they don't have enough remaining to use. It also applies to an Unconscious character using any action but the two it is still allowed, and to choosing a fast turn while Surprised or Unconscious (a warning is always shown there; only \"block\" refuses)."
             },
             "check_action_usability_options":
             {
@@ -74,7 +74,7 @@
             "conditionsApplyToActions":
             {
                 "name": "Conditions apply to combatant actions and movement",
-                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious). Surprised is also removed at the end of the turn, and choosing a fast turn while Surprised shows a warning. A Prone combatant gets a button to stand up."
+                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious). Surprised is also removed at the end of the turn. Surprised and Unconscious forbid the fast turn: a combatant who gets one of them before playing switches to a slow turn, and the tracker marks the fast turn control. At the end of an Unconscious character's turn, a message offers to regain consciousness. A Prone combatant gets a button to stand up."
             },
             "activateSetsTurn":
             {
@@ -121,6 +121,9 @@
             "notEnoughActionType": "{actor} does not have enough {actionCostType}s to use {actionName}!",
             "notEnoughMovementType": "{actor} does not have enough {moveType} movement to move that distance!",
             "surprisedFastTurn": "{actor} is Surprised and cannot take a fast turn.",
+            "unconsciousFastTurn": "{actor} is Unconscious and cannot take a fast turn.",
+            "unconsciousAction": "{actor} is Unconscious and cannot use {actionName}.",
+            "cannotWakeUp": "Unconscious could not be removed from {actor}: remove the effect by hand.",
             "cannotStandUp": "Prone could not be removed from {actor}: remove the effect by hand."
         },
         "afflicted": {
@@ -132,6 +135,14 @@
         },
         "surprised": {
             "removed": "{actor} is no longer Surprised (end of turn)."
+        },
+        "fast_turn_forbidden": {
+            "surprised": "Surprised: no fast turn",
+            "unconscious": "Unconscious: always a slow turn"
+        },
+        "wake_up": {
+            "message": "{actor} is Unconscious. At the end of a turn, a character can regain consciousness (no action): Unconscious is removed and, at 0 health, health becomes 1.",
+            "button": "Regain consciousness"
         },
         "actionCostType":{
             "act": "action",

@@ -13,7 +13,8 @@ import { ActionCost, chooseGroup } from '../action-rules/engine';
 import { getModuleSetting, SETTINGS } from '../settings';
 import { applyConditions } from '../movement/conditions';
 import { actorMovementConditions } from '../helpers/movement';
-import { isSurpriseEnding, SURPRISED_AT_TURN_START, warnFastTurnWhileSurprised } from '../surprised';
+import { isSurpriseEnding, SURPRISED_AT_TURN_START } from '../surprised';
+import { allowFastTurn } from '../turn-states';
 import { TEST_HOOKS } from '../tests/helpers/test-hooks';
 
 let _schema:
@@ -178,13 +179,18 @@ export class AdvancedCosmereCombatant extends Combatant {
     public async toggleTurnSpeed() {
         const newSpeed =
             this.turnSpeed === TurnSpeed.Slow ? TurnSpeed.Fast : TurnSpeed.Slow;
-        if (newSpeed === TurnSpeed.Fast) warnFastTurnWhileSurprised(this);
+        // Surprised, Unconscious : averti, et refusé si le MJ l'a réglé ainsi
+        if (newSpeed === TurnSpeed.Fast && !allowFastTurn(this)) return;
+        await this.setTurnSpeed(newSpeed);
+    }
 
-        // Update the turn speed
+    /** Fixe la vitesse du tour, sans avertissement, et ajuste les actions de base. */
+    public async setTurnSpeed(speed: TurnSpeed) {
+        if (this.turnSpeed === speed) return;
         await this.update({
             flags: {
                 [SYSTEM_ID]: {
-                    'turnSpeed': newSpeed
+                    'turnSpeed': speed
                 }
             }
         }, {turnEvents: false})

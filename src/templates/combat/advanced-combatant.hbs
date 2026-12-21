@@ -1,4 +1,4 @@
-<li class="combatant flexrow {{css}} {{turnSpeed}} {{#if hidden}}hide{{/if}} {{#if isDefeated}}defeated{{/if}}" data-phase="{{turnSpeed}}" data-combatant-id="{{id}}">
+<li class="combatant flexrow {{css}} {{turnSpeed}} {{#if fastTurnLost}}cae-fast-lost{{/if}} {{#if hidden}}hide{{/if}} {{#if isDefeated}}defeated{{/if}}" data-phase="{{turnSpeed}}" data-combatant-id="{{id}}">
     <img class="token-image" src="{{img}}" alt="{{name}}" />
     <div class="token-name flexcol">
         <h4 class="combatant-name">{{name}}</h4>
@@ -45,11 +45,11 @@
     <div class="combatant-turn-controls">
         {{#if isOwner}}
             {{#unless isBoss}}
-                <a class="combatant-turn-speed-control turn-{{turnSpeed}}" role="button" data-tooltip="COSMERE.Combat.ToggleTurn" data-action="toggleSpeed"></a>
+                <a class="combatant-turn-speed-control turn-{{turnSpeed}} {{#if fastTurnForbidden}}cae-fast-forbidden{{/if}}" role="button" data-tooltip="{{turnSpeedTooltip}}" data-action="toggleSpeed"></a>
             {{/unless}}
         {{/if}}
         {{#if @root.combat.round}}
-            <a class="combatant-turn-finish-control {{#if activated}}done{{/if}}" data-tooltip="cosmere-advanced-encounters.activate_combatant" {{#if isOwner}}data-action="activateCombatant"{{/if}}></a>
+            <a class="combatant-turn-finish-control {{#if activated}}done{{/if}}" data-tooltip="{{activateTooltip}}" {{#if isOwner}}data-action="activateCombatant"{{/if}}></a>
         {{/if}}
     </div>
 </li>

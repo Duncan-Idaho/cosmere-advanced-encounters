@@ -10,6 +10,7 @@ import { registerActionMovementTestBatch } from "./action-movement";
 import { registerActionRulesTestBatch } from "./action-rules";
 import { registerTriggeredTestBatch } from "./triggered";
 import { registerEmpoweredTestBatch } from "./empowered";
+import { registerTurnStatesTestBatch } from "./turn-states";
 import { registerAfflictedTestBatch } from "./afflicted";
 
 
@@ -58,6 +59,7 @@ export function registerInternalTestBatches(quench: Quench){
     registerActionRulesTestBatch(quench);
     registerTriggeredTestBatch(quench);
     registerEmpoweredTestBatch(quench);
+    registerTurnStatesTestBatch(quench);
     registerAfflictedTestBatch(quench);
 
 }
