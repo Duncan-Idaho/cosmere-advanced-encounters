@@ -56,6 +56,14 @@ A personal module, shared publicly in case it helps someone else. It is written 
 >   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
 > - A module's registration replaces the built-in entry for that id.
 >
+> ### Strike paid by the reaction
+>
+> The system's opportunity-attack reaction has no roll: the attack is made with a weapon or unarmed. After using it, the
+> combatant's next melee weapon strike (or unarmed strike) is paid by that reaction: it takes no action, raises no
+> warning and is allowed by “block” even with no action left. The tracker shows it as a reserved action. It is lost if
+> not used before the combatant's next turn, or if the reaction is given back. Ranged weapon strikes are not covered
+> (an adversary's own strike actions have no attack type, so all of them are).
+>
 > ### Triggered actions
 >
 > When an action makes the system use another one (a `use-item` event), only the first one is paid: the triggered

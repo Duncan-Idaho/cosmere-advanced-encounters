@@ -1,3 +1,15 @@
+### Patch 1.3.1.18
+<sup>2026-12-22</sup>
+
+After the system's opportunity-attack reaction, the strike that goes with it is paid by the reaction:
+
+- The next melee weapon strike or unarmed strike takes no action, with no warning, and is allowed by “block” with no action left
+- It is shown in the tracker as a reserved action, and lost at the combatant's next turn or if the reaction is given back
+- Ranged weapon strikes still cost an action (an adversary's own strike actions cannot be told apart and are all covered)
+
+<br>
+
+----
 ### Patch 1.3.1.17
 <sup>2026-12-22</sup>
 

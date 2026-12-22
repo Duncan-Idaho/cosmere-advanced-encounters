@@ -9,6 +9,7 @@ import { AnyMutableObject } from '@league-of-foundry-developers/foundry-vtt-type
 import { MODULE_ID, SYSTEM_ID } from '@module/constants';
 import { ActionGroup, indexOfUsedAction, UsedAction } from './used-action';
 import { actionRules } from '../action-rules';
+import { FREE_STRIKE_FILTER, isFreeStrike, isPendingFreeStrike } from '../action-rules/free-strike';
 import { ActionCost, chooseGroup } from '../action-rules/engine';
 import { getModuleSetting, SETTINGS } from '../settings';
 import { applyConditions } from '../movement/conditions';
@@ -538,6 +539,19 @@ export class AdvancedCosmereCombatant extends Combatant {
         await this.sendUpdateFromActions();
     }
 
+    /** Cette frappe serait payée par une réaction déjà prise. */
+    public holdsFreeStrike(item: CosmereItem): boolean{
+        return isFreeStrike(item) && this.actionsAvailableGroups.some(isPendingFreeStrike);
+    }
+
+    /** Retire la frappe réservée pas encore prise (réaction rendue, ou tour suivant) ; `name` : celle de ce nom. */
+    public async dropFreeStrike(name?: string, updateNow: boolean = true){
+        const kept = this.actionsAvailableGroups.filter((group) => !(isPendingFreeStrike(group) && (name === undefined || group.name === name)));
+        if(kept.length == this.actionsAvailableGroups.length) return;
+        this.actionsAvailableGroups = kept;
+        if(updateNow) await this.sendUpdateFromActions();
+    }
+
     public async useAction(action : UsedAction, actionGroupName? : string, updateNow: boolean = true){
         // console.log("useAction");
         let actionGroupToUse : ActionGroup | undefined;
@@ -609,6 +623,7 @@ export class AdvancedCosmereCombatant extends Combatant {
         }
         reactionGroup.removeAction(reaction);
         this._localReactionsUsed?.splice(reactionIndex, 1);
+        await this.dropFreeStrike(reaction.name, false);
 
         if(updateNow) await this.sendUpdateFromActions();
         return true;

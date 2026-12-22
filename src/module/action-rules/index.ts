@@ -10,6 +10,7 @@ import type { AdvancedCosmereCombatant } from '../documents/combatant';
 import { MODULE_ID } from '../constants';
 import { TriggerChains } from './chains';
 import { ActionCostModifier, ActionFilter, ActionRules } from './engine';
+import { FREE_STRIKE_FILTER, isFreeStrike } from './free-strike';
 import { getRemainingReactions, useOrdinaryReaction } from './reactions';
 import { TRIGGERED_PAID } from './triggered-paid-list';
 
@@ -17,6 +18,7 @@ export const REGISTER_ACTIONS_HOOK = `${MODULE_ID}.registerActions`;
 
 export const actionRules = new ActionRules();
 export const triggerChains = new TriggerChains(TRIGGERED_PAID);
+actionRules.registerFilter(FREE_STRIKE_FILTER, ({ item }) => isFreeStrike(item));
 
 export interface ReservedActionGroup {
     /** Nom du groupe, affiché au survol dans le tracker ; un groupe du même nom est remplacé. */
