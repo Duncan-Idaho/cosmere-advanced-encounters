@@ -1,3 +1,14 @@
+### Patch 1.3.1.16
+<sup>2026-12-22</sup>
+
+Undone movement:
+
+- A movement reverted with `revertRecordedMovement` (macro or module) no longer costs movement budget, is no longer refused for lack of budget, and no longer spends a Move action
+- The module does not give back the cost of the reverted movement: that is up to whatever reverts it
+
+<br>
+
+----
 ### Patch 1.3.1.15
 <sup>2026-12-21</sup>
 
