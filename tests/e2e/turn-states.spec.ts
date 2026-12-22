@@ -251,6 +251,22 @@ test.describe('Surprised et Unconscious', () => {
 
         const UNCONSCIOUS_ACTION = /Unconscious and cannot use/;
 
+        test('un autre module lit par l’API quelle action est interdite, sans avertissement', async () => {
+            const read = () =>
+                player.evaluate(
+                    ({ id, moduleId, items }) => {
+                        const { actor } = (game as any).combat.combatants.get(id);
+                        const api = (game as any).modules.get(moduleId).api;
+                        return items.map((item) => api.getForbiddingStatus(actor, actor.items.get(item)) as string | null);
+                    },
+                    { id: table.hero.combatantIds[0], moduleId: MODULE_ID, items: [allowedId, otherId] },
+                );
+            expect(await read()).toEqual([null, 'unconscious']);
+            expect(await warningCount(player, UNCONSCIOUS_ACTION)).toBe(0);
+            await setStatus(table.hero, 'unconscious', false);
+            await expect.poll(read).toEqual([null, null]);
+        });
+
         test('l’action permise passe sans avertissement', async () => {
             await setting('checkActionUsability', 'block');
             await useAction(player, fight(table.hero), allowedId);

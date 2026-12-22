@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canStandUp, STAND_UP_SPEED_PENALTY } from '../../src/module/stand-up';
+import { standUpAllowed, STAND_UP_SPEED_PENALTY } from '../../src/module/stand-up';
 import { MovementRegistry, penalizedSpeed, planMovement } from '../../src/module/movement/engine';
 import { movementConditions } from '../../src/module/movement/conditions';
 
@@ -7,19 +7,19 @@ const on = { enabled: true, started: true };
 
 describe('bouton « se relever »', () => {
     it('montré à un combattant Prone, combat commencé, réglage activé', () => {
-        expect(canStandUp(new Set(['prone']), on)).toBe(true);
-        expect(canStandUp(new Set(['prone', 'slowed']), on)).toBe(true);
+        expect(standUpAllowed(new Set(['prone']), on)).toBe(true);
+        expect(standUpAllowed(new Set(['prone', 'slowed']), on)).toBe(true);
     });
 
     it('caché sans Prone, hors combat ou réglage désactivé', () => {
-        expect(canStandUp(new Set(['slowed']), on)).toBe(false);
-        expect(canStandUp(undefined, on)).toBe(false);
-        expect(canStandUp(new Set(['prone']), { ...on, enabled: false })).toBe(false);
-        expect(canStandUp(new Set(['prone']), { ...on, started: false })).toBe(false);
+        expect(standUpAllowed(new Set(['slowed']), on)).toBe(false);
+        expect(standUpAllowed(undefined, on)).toBe(false);
+        expect(standUpAllowed(new Set(['prone']), { ...on, enabled: false })).toBe(false);
+        expect(standUpAllowed(new Set(['prone']), { ...on, started: false })).toBe(false);
     });
 
     it.each(['restrained', 'immobilized', 'unconscious'])('caché quand %s interdit de se déplacer', (status) => {
-        expect(canStandUp(new Set(['prone', status]), on)).toBe(false);
+        expect(standUpAllowed(new Set(['prone', status]), on)).toBe(false);
     });
 });
 

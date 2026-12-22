@@ -9,7 +9,7 @@ import { TEMPLATES } from '@module/helpers/templates.mjs';
 import { ActionGroup, UsedAction } from '@src/module/documents/used-action';
 import { listenToRowClicks } from '@module/tracker-selection';
 import { isInitiativeEntry, menuEntry } from './context-menu';
-import { showsStandUp, standUp } from '@module/stand-up';
+import { canStandUp, standUp } from '@module/stand-up';
 import { allowFastTurn, fastTurnForbidden, fastTurnLost } from '@module/turn-states';
 import { MODULE_ID } from '@module/constants';
 import { ShownUsedAction, withReservedGroup } from './extra-actions';
@@ -154,7 +154,7 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
             reactionsUsed: withReservedGroup(combatant.reactionsUsed, combatant.reactionsAvailable),
             freeActionsUsed: combatant.freeActionsUsed,
             specialActionsUsed: combatant.specialActionsUsed,
-            canStandUp: showsStandUp(combatant, combat),
+            canStandUp: canStandUp(combatant),
             fastTurnForbidden: forbidden,
             turnSpeedTooltip: forbidden
                 ? game.i18n!.localize(`${MODULE_ID}.fast_turn_forbidden.${forbidden}`)

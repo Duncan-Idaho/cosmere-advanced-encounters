@@ -1,3 +1,13 @@
+### Patch 1.3.1.19
+<sup>2026-12-22</sup>
+
+For other modules (see the README, "Conditions, for other modules"): `getForbiddingStatus` tells which condition forbids
+an action, `canStandUp` and `standUp` make a Prone combatant stand up, and `getSpeed` gives a combatant's speed after
+conditions. Nothing changes without such a module.
+
+<br>
+
+----
 ### Patch 1.3.1.18
 <sup>2026-12-22</sup>
 

@@ -16,13 +16,14 @@ export const STAND_UP_PENALTY = 'standUpSpeedPenalty';
 const applies = () => !!getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS);
 
 /** Caché quand un autre état interdit tout déplacement (Restrained, Immobilized, Unconscious). */
-export function canStandUp(statuses: ReadonlySet<string> | undefined, { enabled, started }: { enabled: boolean; started: boolean }): boolean {
+export function standUpAllowed(statuses: ReadonlySet<string> | undefined, { enabled, started }: { enabled: boolean; started: boolean }): boolean {
     const { noSpeed, immobile } = movementConditions(statuses);
     return enabled && started && !!statuses?.has(STATUS) && !noSpeed && !immobile;
 }
 
-export function showsStandUp(combatant: any, combat: any): boolean {
-    return !!combatant.isOwner && canStandUp(combatant.actor?.statuses, { enabled: applies(), started: !!combat.started });
+/** Vrai si l'utilisateur de ce client peut relever ce combattant. */
+export function canStandUp(combatant: any): boolean {
+    return !!combatant.isOwner && standUpAllowed(combatant.actor?.statuses, { enabled: applies(), started: !!combatant.parent?.started });
 }
 
 /** Pieds à retirer à la vitesse de ce combattant. */
@@ -32,10 +33,11 @@ export function standUpPenalty(combatant: any): number {
 
 const pending = new Set<string>();
 
-export async function standUp(combatant: any): Promise<void> {
+/** Relève le combattant ; résolue une fois tout écrit : `true`, ou `false` s'il n'a pas été relevé par cet appel. */
+export async function standUp(combatant: any): Promise<boolean> {
     const actor = combatant.actor;
     // Deux clics avant le retrait de l'état ne notent qu'une action.
-    if (!actor || !showsStandUp(combatant, combatant.parent) || pending.has(actor.uuid)) return;
+    if (!actor || !canStandUp(combatant) || pending.has(actor.uuid)) return false;
     pending.add(actor.uuid);
     try {
         await actor.toggleStatusEffect(STATUS, { active: false });
@@ -44,13 +46,14 @@ export async function standUp(combatant: any): Promise<void> {
             ui.notifications?.warn(
                 (game as any).i18n.format(`${MODULE_ID}.warning.cannotStandUp`, { actor: actor.name }),
             );
-            return;
+            return false;
         }
         await combatant.update(
             { flags: { [MODULE_ID]: { [STAND_UP_PENALTY]: STAND_UP_SPEED_PENALTY } } },
             { turnEvents: false },
         );
         await combatant.useFreeAction(new UsedAction(1, (game as any).i18n.localize(`${MODULE_ID}.stand_up`)));
+        return true;
     } finally {
         pending.delete(actor.uuid);
     }

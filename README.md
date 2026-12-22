@@ -98,6 +98,29 @@ the start of its next turn, whatever “Refresh combatant actions time” says:
 - removing Prone by hand reduces nothing; restoring the free action in the tracker does not undo standing up;
 - there is no button while the combatant is Restrained, Immobilized or Unconscious.
 
+### Conditions, for other modules
+
+What the module itself uses to apply the conditions, on the same `api` object, any time after `init` (combatants need
+`ready`). With “Conditions apply to combatant actions and movement” off, conditions change nothing here either.
+
+```js
+const api = game.modules.get('cosmere-advanced-encounters').api;
+api.getForbiddingStatus(actor, item);   // 'unconscious', or null
+if (api.canStandUp(combatant)) await api.standUp(combatant);
+api.getSpeed(combatant, 'walk');        // 13 for a speed of 25 while Slowed
+```
+
+- `getForbiddingStatus(actor, item)`: the id of the condition that forbids this action to this actor, or `null`. It
+  shows no warning. It does not depend on “Action usability check type”, which decides what happens on use (nothing, a
+  warning or a refusal), nor on a combat. It does not look at the actions left, nor at what triggers the action.
+- `canStandUp(combatant)`: whether the current user can make this combatant stand up now, as for the tracker's button
+  (see “Standing up”).
+- `standUp(combatant)`: same as the button. Resolves once everything is written: `true`, or `false` when this call did
+  not make the combatant stand up (not allowed, already under way, or Prone held by an effect with several conditions,
+  which shows a warning).
+- `getSpeed(combatant, mode)`: speed in feet for `'walk'`, `'fly'`, `'swim'` or `'blink'`, after standing up and
+  conditions; `null` when the actor has no speed in that mode. It is a speed, not the movement left this turn.
+
 ### Reserved actions and action cost
 >
 > Another module can give a combatant actions reserved for some uses, and change what an action costs. Register

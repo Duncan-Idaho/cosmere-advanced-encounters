@@ -14,6 +14,7 @@ import { initializeTestHooks } from '@module/tests';
 import { QueuedMoveData } from './module/helpers/movement';
 import { callRegisterMovementHook, exposeMovementApi } from '@module/movement';
 import { callRegisterActionsHook, exposeActionsApi } from '@module/action-rules';
+import { exposeStatesApi } from '@module/states-api';
 import { activateDisorientedVision } from '@module/disoriented-vision';
 import { activateTurnSelection, registerTrackerSelectionSettings } from '@module/tracker-selection';
 
@@ -41,6 +42,7 @@ Hooks.once('init', async function() {
     initializeTestHooks();
     exposeMovementApi();
     exposeActionsApi();
+    exposeStatesApi();
 	// Preload Handlebars templates.
 	return preloadHandlebarsTemplates();
 });

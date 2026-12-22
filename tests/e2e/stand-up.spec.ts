@@ -144,6 +144,42 @@ test.describe('se relever', () => {
         await expect.poll(() => look(table.boss, 1)).toMatchObject({ penalty: 0 });
     });
 
+    for (const role of ['MJ', 'joueur'] as const) {
+        test(`${role} : un autre module relève le combattant et lit sa vitesse par l’API, le suivi suit`, async () => {
+            const page = role === 'MJ' ? gm : player;
+            const full = await speed(table.hero);
+            await activate(page, table.hero);
+            await setStatus(table.hero, 'prone');
+            await expect(button(page, table.hero)).toBeVisible();
+
+            const seen = await page.evaluate(
+                async ({ id, moduleId }) => {
+                    const api = (game as any).modules.get(moduleId).api;
+                    const c = (game as any).combat.combatants.get(id);
+                    const read = () => [api.canStandUp(c), api.getSpeed(c, 'walk')];
+                    const before = read();
+                    const done = [await api.standUp(c), await api.standUp(c)];
+                    // Lu aussitôt : la promesse est résolue une fois tout écrit.
+                    const flags = c.flags[moduleId];
+                    return { before, done, after: read(), free: flags.freeActionsUsed.length, penalty: flags.standUpSpeedPenalty };
+                },
+                { id: table.hero.combatantIds[0], moduleId: MODULE_ID },
+            );
+            expect(seen).toEqual({
+                before: [true, Math.ceil(full / 2)],
+                done: [true, false],
+                after: [false, full - 5],
+                free: 1,
+                penalty: 5,
+            });
+            await expect(button(page, table.hero)).toHaveCount(0);
+
+            // La vitesse lue est celle que l'action donne.
+            await useAction(page, fight(table.hero), await systemAction(gm, SYSTEM_FULL_SPEED));
+            await expect.poll(() => state(gm, fight(table.hero))).toMatchObject({ walk: full - 5 });
+        });
+    }
+
     test('visible pour le propriétaire et le MJ seulement ; caché ou sans effet sinon', async () => {
         await setStatus(table.npc, 'prone');
         await expect(button(gm, table.npc)).toBeVisible();
