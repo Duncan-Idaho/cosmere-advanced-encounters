@@ -20,7 +20,7 @@
             },
             "disorientedVision": {
                 "name": "Disoriented : vision réduite au rayon des sens",
-                "hint": "Les jetons d'un personnage Disoriented ne voient que dans le rayon de ses sens, même en plein jour et même dans une scène sans vision des jetons (sur l'écran de ce joueur seulement ; la scène n'est pas modifiée). La vision d'origine revient quand l'état finit."
+                "hint": "Les jetons d'un personnage Disoriented ne voient que dans le rayon de ses sens, même en plein jour et même s'ils voient loin d'habitude. Leur joueur ne voit que ce que voient ces jetons, pas ce que voient ses alliés, sauf s'il sélectionne un autre de ses jetons. Dans une scène avec vision des jetons, le reste est masqué comme d'habitude. Dans une scène sans vision des jetons, le reste de la carte est grisé et ses jetons sont cachés, sur l'écran de ce joueur seulement : les autres joueurs et le MJ voient toujours tout, et la scène n'est pas modifiée. La vue d'origine revient quand l'état finit."
             }
         },
         "warning": {

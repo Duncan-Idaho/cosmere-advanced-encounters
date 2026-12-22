@@ -104,7 +104,7 @@
             },
             "disorientedVision": {
                 "name": "Disoriented: vision reduced to the senses range",
-                "hint": "A Disoriented character's tokens only see within the range of their senses, even in daylight, and even on a scene where token vision is off (only on that player's screen; the scene is not changed). The original vision is restored when the condition ends."
+                "hint": "A Disoriented character's tokens only see within the range of their senses, even in daylight and even if they normally see far. Their player sees only what those tokens see, not what allies see, unless they select another token of theirs. On a scene with token vision, the rest is hidden as usual. On a scene without token vision, the rest of the map is dimmed and its tokens are hidden, on that player's screen only: the other players and the GM still see everything, and the scene is not changed. The original view comes back when the condition ends."
             },
             "basicMoveActionWhen": {
                 "name": "Basic movement action options",
