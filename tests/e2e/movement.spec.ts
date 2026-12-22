@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { refill, SYSTEM_FULL_SPEED, systemAction, testAction, walkSpeed } from './actions';
 import { CHARACTER } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors, type Session } from './foundry';
+import { moduleErrors, type Session, settled } from './foundry';
 import { answerPopup, closeWindows, movementPopup, newFight, state, useAction, useFromSheet, type Fight } from './play';
 
 for (const role of ['MJ', 'joueur'] as const) {
@@ -40,7 +40,7 @@ for (const role of ['MJ', 'joueur'] as const) {
         test("une action absente de la liste n'ouvre rien", async () => {
             const seen = await useAction(page, fight, await testAction(gm, 'cae-e2e-unknown'));
             expect(seen).toEqual(['consume', 'roll']);
-            await page.waitForTimeout(1000);
+            await settled(gm, page);
             await expect(movementPopup(page)).toHaveCount(0);
             await expect.poll(() => state(gm, fight)).toEqual({ walk: 0, fly: 0, actions: 2, reactions: 1 });
         });
@@ -66,7 +66,7 @@ for (const role of ['MJ', 'joueur'] as const) {
         test("montant variable : « aucun » n'ajoute rien", async () => {
             await useAction(page, fight, await testAction(gm, 'cae-e2e-ask'));
             await answerPopup(page, 'none');
-            await page.waitForTimeout(1000);
+            await settled(gm, page);
             await expect.poll(() => state(gm, fight)).toEqual({ walk: 0, fly: 0, actions: 2, reactions: 1 });
         });
 
@@ -75,7 +75,7 @@ for (const role of ['MJ', 'joueur'] as const) {
             const dialog = page.locator('[id$=".consume"]');
             await dialog.locator('button[data-action="close"]').click();
             await expect(dialog).toHaveCount(0);
-            await page.waitForTimeout(1000);
+            await settled(gm, page);
             await expect(movementPopup(page)).toHaveCount(0);
             await expect.poll(() => state(gm, fight)).toEqual({ walk: 0, fly: 0, actions: 3, reactions: 1 });
         });

@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test';
 import { GENERATION, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { hoverTooltip, moduleErrors } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
 
 test.describe('tracker : menu contextuel et infobulles', () => {
@@ -108,10 +108,8 @@ test.describe('tracker : menu contextuel et infobulles', () => {
     });
 
     test('les boutons d’une ligne gardent leur infobulle', async () => {
-        const hover = async (page: Page, action: string, label: string) => {
-            await row(page, table.npc).locator(`[data-action="${action}"]`).hover();
-            await expect(page.locator('#tooltip')).toHaveText(label);
-        };
+        const hover = (page: Page, action: string, label: string) =>
+            hoverTooltip(page, row(page, table.npc).locator(`[data-action="${action}"]`), label);
         await hover(gm, 'toggleHidden', 'Toggle Visibility');
         await hover(gm, 'toggleDefeated', 'Mark Defeated');
         await hover(gm, 'pingCombatant', 'Ping Token');

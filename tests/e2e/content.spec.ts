@@ -7,7 +7,7 @@ import { refill, walkSpeed } from './actions';
 import { CHARACTER } from './constants';
 import { findContent, importContent, upstreamDetects, type Found } from './content';
 import { expect, test } from './fixtures';
-import { moduleErrors, type Session } from './foundry';
+import { moduleErrors, type Session, settled } from './foundry';
 import { answerDialogs, answerPopup, closeWindows, movementPopup, newFight, state, useAction, useFromSheet } from './play';
 
 const HANDBOOK = /^cosmere-rpg-stormlight-handbook\./;
@@ -145,7 +145,7 @@ test.describe('contenu réel', () => {
             const fight = await newFight(gm, actorName);
             try {
                 await useAction(page, fight, actionId);
-                await page.waitForTimeout(1500);
+                await settled(gm, page);
                 await expect(movementPopup(page)).toHaveCount(0);
                 await expect.poll(() => state(gm, fight)).toMatchObject({ walk: 0, fly: 0 });
             } finally {

@@ -1,7 +1,7 @@
 // Début de combat au bouton du tracker : en V14, le registre des effets actifs du cœur
 // doit être prévenu (`startCombat` du module n'appelle pas son parent).
 import type { Page } from '@playwright/test';
-import { GENERATION } from './constants';
+import { GENERATION, MARK } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors } from './foundry';
 
@@ -9,7 +9,7 @@ const HERO = 'Banc début de combat';
 
 /** Combat neuf, non commencé, avec un adversaire ; l'onglet Combat ouvert. */
 async function prepare(gm: Page): Promise<void> {
-    await gm.evaluate(async (name) => {
+    await gm.evaluate(async ({ name, mark }) => {
         const g = game as any;
         const win = globalThis as any;
         for (const combat of [...g.combats]) await combat.delete();
@@ -17,12 +17,12 @@ async function prepare(gm: Page): Promise<void> {
         if (win.canvas.scene?.id !== scene.id) await scene.view();
         await scene.deleteEmbeddedDocuments('Token', scene.tokens.map((t: any) => t.id));
         await g.actors.getName(name)?.delete();
-        const actor = await win.Actor.create({ name, type: 'adversary' });
+        const actor = await win.Actor.create({ name, type: 'adversary', flags: mark });
         const prototype = await actor.getTokenDocument({ x: 500, y: 500, actorLink: true }, { parent: scene });
-        const [token] = await scene.createEmbeddedDocuments('Token', [prototype.toObject()]);
+        const [token] = await scene.createEmbeddedDocuments('Token', [{ ...prototype.toObject(), flags: { ...prototype.flags, ...mark } }]);
         const combat = await win.Combat.create({ scene: scene.id, active: true });
         await combat.createEmbeddedDocuments('Combatant', [{ tokenId: token.id, sceneId: scene.id, actorId: actor.id }]);
-    }, HERO);
+    }, { name: HERO, mark: MARK });
     if (!(await gm.locator('#combat li.combatant').first().isVisible())) {
         await gm.locator('#sidebar [data-tab="combat"]').first().click();
     }

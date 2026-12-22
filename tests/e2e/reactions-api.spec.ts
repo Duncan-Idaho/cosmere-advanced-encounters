@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test';
 import { refill } from './actions';
 import { CHARACTER, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { hoverTooltip, moduleErrors } from './foundry';
 import { newFight, state } from './play';
 
 const NAME = 'Banc réaction';
@@ -34,8 +34,7 @@ for (const role of ['MJ', 'joueur'] as const) {
         const row = page.locator(`#combat li.combatant[data-combatant-id="${fight.combatantId}"]`);
         if (!(await row.isVisible())) await page.locator('#sidebar [data-tab="combat"]').first().click();
         const used = row.locator(`button[data-action="restoreReaction"][action-name="${NAME}"]`);
-        await used.hover();
-        await expect(page.locator('#tooltip')).toContainText(NAME);
+        await hoverTooltip(page, used, new RegExp(NAME));
         await used.click();
         await expect(used).toHaveCount(0);
         await expect.poll(async () => (await state(gm, fight))?.reactions).toBe(1);

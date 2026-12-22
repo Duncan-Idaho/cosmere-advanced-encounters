@@ -8,6 +8,13 @@ export const GM = 'Gamemaster';
 export const PLAYER = 'Joueur démo';
 export const CHARACTER = 'Personnage démo';
 
+/**
+ * Drapeaux de marque du kit de banc (`flags.world.banc`) : tout document créé par un essai les porte, et la remise à
+ * zéro du kit le supprime après l'essai. Une seule valeur pour tous les essais : la marque est posée dans les aides,
+ * dans la page, et la remise à zéro ne regarde que sa présence.
+ */
+export const MARK = { world: { banc: 'cae-e2e' } };
+
 /** Modules de règles (contenu sous licence), installés depuis la source à chaque mise en place. */
 export const CONTENT_MODULES = [
     'cosmere-rpg-stormlight-handbook',

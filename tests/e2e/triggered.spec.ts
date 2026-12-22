@@ -2,11 +2,11 @@
 // Les actions sont désignées par l'empreinte de leur identifiant (voir content.ts) : aucun nom ici.
 import type { Page } from '@playwright/test';
 import { refill } from './actions';
-import { CHARACTER, GENERATION, MODULE_ID } from './constants';
+import { CHARACTER, GENERATION, MARK, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
-import { moduleErrors, type Session } from './foundry';
-import { answerDialogs, closeWindows, newFight, useFromSheet, type Fight } from './play';
+import { moduleErrors, type Session, settledWithin } from './foundry';
+import { answerDialogs, closeWindows, type Fight, newFight, openDialogs, useFromSheet } from './play';
 
 const HANDBOOK = /^cosmere-rpg-(stormlight|mistborn)-handbook\./;
 
@@ -80,13 +80,14 @@ const setting = (gm: Page, value: string) =>
 
 /** Une arme du système, équipée. */
 const equipWeapon = (gm: Page) =>
-    gm.evaluate(async (name) => {
+    gm.evaluate(async ({ name, mark }) => {
         const actor = (game as any).actors.getName(name);
         const weapons = await (game as any).packs.get('cosmere-rpg.items').getDocuments({ type: 'weapon' });
         const source = weapons.sort((a: any, b: any) => a.id.localeCompare(b.id))[0].toObject();
         source.system.equipped = true;
+        source.flags = { ...source.flags, ...mark };
         await actor.createEmbeddedDocuments('Item', [source]);
-    }, CHARACTER);
+    }, { name: CHARACTER, mark: MARK });
 
 const items = (gm: Page) => gm.evaluate((name) => (game as any).actors.getName(name).items.map((i: any) => i.id) as string[], CHARACTER);
 
@@ -122,17 +123,15 @@ test.describe('action déclenchée', () => {
                     await page.evaluate((id) => (globalThis as any).canvas.tokens.placeables.find((t: any) => t.actor?.id === id)?.control(), fight.actorId);
 
                     await useFromSheet(page, fight, root.actionId);
-                    // Fini quand l'inscription ne change plus, tous les dialogues répondus.
-                    let last = '';
-                    let since = 0;
+                    // Fini quand l'inscription est faite, le MJ et le joueur au repos, et plus aucun dialogue ouvert :
+                    // une action déclenchée ouvre les siens pendant ce repos, et la boucle y répond au tour suivant.
                     await answerDialogs(page, async () => {
-                        const now = JSON.stringify(await record(page, fight));
-                        if (now !== last) {
-                            last = now;
-                            since = Date.now();
-                        }
-                        const r = JSON.parse(now) as Record;
-                        return r.act.length + r.rea.length + r.fre + r.spe > 0 && Date.now() - since > 4000;
+                        const r = await record(page, fight);
+                        if (r.act.length + r.rea.length + r.fre + r.spe === 0) return false;
+                        if ((await openDialogs(page)) > 0) return false;
+                        // Repos borné : un gestionnaire qui attend un dialogue ne finit qu'une fois celui-ci répondu.
+                        if (!(await settledWithin(500, gm, page))) return false;
+                        return (await openDialogs(page)) === 0;
                     });
                     await expect.poll(() => record(gm, fight)).toEqual(c.expected);
                     expect(moduleErrors(session).length).toBe(errorsBefore);

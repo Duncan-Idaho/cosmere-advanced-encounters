@@ -2,7 +2,7 @@
 import type { Page } from '@playwright/test';
 import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { moduleErrors, settled } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
 
 test.describe('Surprised', () => {
@@ -48,8 +48,8 @@ test.describe('Surprised', () => {
     const activate = async (page: Page, seat: Seat, index = 0) => {
         await row(page, seat, index).locator('[data-action="activateCombatant"]').click();
         await expect.poll(current).toBe(seat.combatantIds[index]);
-        // Le temps du début de tour, chez le MJ.
-        await gm.waitForTimeout(800);
+        // Le début de tour, chez le MJ.
+        await settled(gm);
     };
 
     const endTurnButton = (page: Page) => page.locator('#combat button[data-action="nextTurn"]');
@@ -116,7 +116,7 @@ test.describe('Surprised', () => {
             await activate(gm, table.npc);
             await nextRound();
             await expect.poll(() => look(table.npc)).toMatchObject({ surprised: false });
-            await gm.waitForTimeout(1000);
+            await settled(gm, player);
             // Au début du round, la réaction revient avec le round ; sinon elle reste prise.
             expect((await look(table.npc)).reactions).toBe(when === 'roundStart' ? 1 : 0);
             expect(await messages()).toBe(1);
@@ -128,7 +128,7 @@ test.describe('Surprised', () => {
         await surprise(table.hero);
         await endTurnButton(player).click();
         await expect.poll(current).toBeNull();
-        await gm.waitForTimeout(1000);
+        await settled(gm, player);
         expect((await look(table.hero)).surprised).toBe(true);
         await nextRound();
         await activate(player, table.hero);
@@ -149,7 +149,7 @@ test.describe('Surprised', () => {
         await activate(gm, table.boss, 1);
         await expect.poll(() => look(table.boss)).toMatchObject({ surprised: false });
         await nextRound();
-        await gm.waitForTimeout(1000);
+        await settled(gm, player);
         expect(await messages()).toBe(1);
     });
 
@@ -160,7 +160,7 @@ test.describe('Surprised', () => {
         await activate(player, table.hero);
         await endTurnButton(player).click();
         await expect.poll(current).toBeNull();
-        await gm.waitForTimeout(1000);
+        await settled(gm, player);
         expect((await look(table.hero)).surprised).toBe(true);
         expect(await speedWarnings(player).count()).toBe(0);
     });

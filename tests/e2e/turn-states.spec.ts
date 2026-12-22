@@ -5,7 +5,7 @@ import { refill, testAction } from './actions';
 import { CHARACTER, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { moduleErrors, settled } from './foundry';
 import { closeWindows, answerDialogs, state, useAction, useFromSheet, type Fight } from './play';
 import { seatCombat, type Seat, type Table } from './tracker';
 import { sha256Hex } from '../../src/module/movement/sha256';
@@ -55,8 +55,8 @@ test.describe('Surprised et Unconscious', () => {
     const activate = async (page: Page, seat: Seat, index = 0) => {
         await row(page, seat, index).locator('[data-action="activateCombatant"]').click();
         await expect.poll(current).toBe(seat.combatantIds[index]);
-        // Le temps du début de tour, chez le MJ.
-        await gm.waitForTimeout(800);
+        // Le début de tour, chez le MJ.
+        await settled(gm);
     };
 
     /** Choisit le tour rapide à la souris, sur la ligne de la page. */
@@ -177,7 +177,7 @@ test.describe('Surprised et Unconscious', () => {
             await setting('checkActionUsability', 'block');
             await row(gm, table.boss, fast).locator('[data-action="activateCombatant"]').click();
             await expect.poll(() => warningCount(gm, /cannot take a fast turn/)).toBe(2);
-            await gm.waitForTimeout(800);
+            await settled(gm, player);
             expect(await current()).toBeNull();
             // La ligne lente reste jouable
             await activate(gm, table.boss, slow);
@@ -189,7 +189,7 @@ test.describe('Surprised et Unconscious', () => {
         await expect.poll(() => speedOf(table.hero)).toBe('fast');
         await activate(player, table.hero);
         await setStatus(table.hero, 'unconscious');
-        await gm.waitForTimeout(800);
+        await settled(gm, player);
         expect(await speedOf(table.hero)).toBe('fast');
         await gm.locator('#combat button[data-action="nextRound"]').click();
         await expect.poll(() => speedOf(table.hero)).toBe('slow');
@@ -201,7 +201,7 @@ test.describe('Surprised et Unconscious', () => {
         await activate(player, table.hero);
         await setStatus(table.hero, 'surprised');
         await expect(speedControl(player, table.hero)).toHaveClass(/cae-fast-forbidden/);
-        await gm.waitForTimeout(1000);
+        await settled(gm, player);
         expect(await speedOf(table.hero)).toBe('fast');
     });
 
@@ -220,7 +220,7 @@ test.describe('Surprised et Unconscious', () => {
         await expect(speedWarnings(player, /cannot take a fast turn/)).toHaveCount(1);
         await clickSpeed(gm, table.npc);
         await expect(speedWarnings(gm, /cannot take a fast turn/)).toHaveCount(1);
-        await gm.waitForTimeout(800);
+        await settled(gm, player);
         expect(await speedOf(table.hero)).toBe('slow');
         expect(await speedOf(table.npc)).toBe('slow');
     });
@@ -230,7 +230,7 @@ test.describe('Surprised et Unconscious', () => {
         await clickSpeed(player, table.hero);
         await expect.poll(() => speedOf(table.hero)).toBe('fast');
         await setStatus(table.hero, 'unconscious');
-        await gm.waitForTimeout(1000);
+        await settled(gm, player);
         expect(await speedOf(table.hero)).toBe('fast');
         await expect(speedControl(player, table.hero)).not.toHaveClass(/cae-fast-forbidden/);
     });
@@ -268,7 +268,7 @@ test.describe('Surprised et Unconscious', () => {
             await useFromSheet(player, fight(table.hero), otherId);
             await expect.poll(() => warningCount(player, UNCONSCIOUS_ACTION)).toBe(1);
             await answerDialogs(player, async () => true);
-            await player.waitForTimeout(1000);
+            await settled(gm, player);
             expect(await state(player, fight(table.hero))).toEqual(before);
         });
 
@@ -317,7 +317,7 @@ test.describe('Surprised et Unconscious', () => {
         await setStatus(table.npc, 'unconscious');
         await activate(gm, table.npc);
         await activate(gm, table.ward);
-        await gm.waitForTimeout(1500);
+        await settled(gm, player);
         expect(await gm.evaluate(() => (game as any).messages.filter((m: any) => m.content.includes('cae-wake-up')).length)).toBe(0);
     });
 });

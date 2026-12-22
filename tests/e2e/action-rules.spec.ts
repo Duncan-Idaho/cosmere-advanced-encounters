@@ -4,7 +4,7 @@ import type { Page } from '@playwright/test';
 import { refill, testAction } from './actions';
 import { CHARACTER, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors, waitForReady, type Session } from './foundry';
+import { moduleErrors, type Session, settled, waitForReady } from './foundry';
 import { answerDialogs, closeWindows, newFight, useFromSheet, type Fight } from './play';
 
 const NAME = 'Banc réserve';
@@ -151,7 +151,7 @@ test.describe('actions réservées : tracker et tours', () => {
         try {
             for (let i = 0; i < 3; i++) {
                 await nextTurn(gm, fight);
-                await gm.waitForTimeout(500);
+                await settled(gm);
                 await expect.poll(() => groups(gm, fight)).toEqual({ groups: ['base 3', `${NAME} 1`], used: [] });
             }
         } finally {

@@ -2,7 +2,7 @@
 // Le geste : clic de la vraie souris sur « utiliser » dans la fiche, puis réponse aux dialogues du système.
 // Aucun appel à `useItem` ni `use` : un essai qui saute les dialogues ne voit pas tout.
 import { expect, type Locator, type Page } from '@playwright/test';
-import { CHARACTER, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 
 export interface Fight {
     combatantId: string;
@@ -15,7 +15,7 @@ export interface Fight {
  */
 export async function newFight(gm: Page, actorName = CHARACTER): Promise<Fight> {
     const fight = await gm.evaluate(
-        async ({ name, linked }) => {
+        async ({ name, linked, mark }) => {
             const g = game as any;
             const win = globalThis as any;
             for (const combat of [...g.combats]) await combat.delete();
@@ -25,7 +25,7 @@ export async function newFight(gm: Page, actorName = CHARACTER): Promise<Fight> 
             const actor = g.actors.getName(name);
             const overrides = linked ? { actorLink: true } : {};
             const prototype = await actor.getTokenDocument({ x: 500, y: 500, ...overrides }, { parent: scene });
-            const [token] = await scene.createEmbeddedDocuments('Token', [prototype.toObject()]);
+            const [token] = await scene.createEmbeddedDocuments('Token', [{ ...prototype.toObject(), flags: { ...prototype.flags, ...mark } }]);
             const combat = await win.Combat.create({ scene: scene.id, active: true });
             const [combatant] = await combat.createEmbeddedDocuments('Combatant', [
                 { tokenId: token.id, sceneId: scene.id, actorId: actor.id },
@@ -34,7 +34,7 @@ export async function newFight(gm: Page, actorName = CHARACTER): Promise<Fight> 
             await combat.setCurrentTurnFromCombatant(combatant);
             return { combatantId: combatant.id as string, actorId: actor.id as string };
         },
-        { name: actorName, linked: actorName === CHARACTER },
+        { name: actorName, linked: actorName === CHARACTER, mark: MARK },
     );
     await expect
         .poll(async () => state(gm, fight))
@@ -134,8 +134,15 @@ export async function answerDialogs(page: Page, done: () => Promise<boolean>): P
             });
             throw new Error(`dialogues du système : rien après ${seen.join(', ') || 'aucun dialogue'} ${context}`);
         }
+        // Pas d'un sondage qui mêle la page (dialogues) et le monde (`done`) : une courte pause entre deux tours, pas
+        // une attente d'état.
         await page.waitForTimeout(100);
     }
+}
+
+/** Dialogues du système ouverts dans la page (dépense, jet). */
+export function openDialogs(page: Page): Promise<number> {
+    return page.locator('[id$=".consume"], dialog.roll-configuration').count();
 }
 
 /** Utilise l'action et attend qu'elle soit décomptée (action, réaction, ou l'une des deux). */
@@ -187,22 +194,55 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
         const token = tokenId ? win.canvas.tokens.get(tokenId) : win.canvas.tokens.placeables[0];
         await win.canvas.animatePan({ x: token.center.x + 200, y: token.center.y, scale: 1, duration: 0 });
         win.canvas.tokens.activate();
+        // Seul ce jeton est glissé : un autre resté sélectionné serait glissé avec lui.
+        win.canvas.tokens.releaseAll();
         const client = (x: number, y: number) => win.canvas.clientCoordinatesFromCanvas({ x, y });
         const { x, y } = token.center;
-        return { from: client(x, y), to: client(x + squares * win.canvas.grid.size, y) };
+        return {
+            id: token.id as string,
+            from: client(x, y),
+            to: client(x + squares * win.canvas.grid.size, y),
+            // Coin du jeton à l'arrivée : l'aperçu du glissé doit y être avant de lâcher.
+            target: token.document.x + squares * win.canvas.grid.size,
+        };
     }, { squares, tokenId });
-    // Canevas sans carte graphique, quelques images par seconde : le survol et la fin du geste les attendent.
+    // Canevas sans carte graphique, quelques images par seconde : chaque étape du geste attend que le canevas l'ait
+    // prise (survol, glissé commencé, aperçu arrivé), pas une durée.
     // Le traitement de l'appui y dépasse les 500 ms de l'« appui long », qui annulerait le glissé : délai allongé.
     await page.evaluate(() => {
         (globalThis as any).foundry.canvas.interaction.MouseInteractionManager.LONG_PRESS_DURATION_MS = 60_000;
     });
-    const pause = () => page.waitForTimeout(700);
-    await page.mouse.move(points.from.x, points.from.y);
-    await pause();
+    // Le survol naît d'une entrée : la souris vient toujours de hors du jeton (elle peut déjà être dessus, et un jeton
+    // redessiné, par un état posé, perd son survol), et le
+    // geste est refait si le canevas ne l'a pas pris.
+    const hovered = async () => {
+        await page.mouse.move(points.from.x - 150, points.from.y - 150);
+        await page.mouse.move(points.from.x, points.from.y, { steps: 2 });
+        return page
+            .waitForFunction((id) => (globalThis as any).canvas.tokens.get(id)?.hover === true, points.id, { timeout: 2_000 })
+            .then(() => true, () => false);
+    };
+    await expect.poll(hovered, { timeout: 10_000 }).toBe(true);
     await page.mouse.down();
     await page.mouse.move((points.from.x + points.to.x) / 2, points.to.y, { steps: 3 });
-    await pause();
+    const preview = (id: string) =>
+        (globalThis as any).canvas.tokens.preview.children.find((c: any) => c._original?.id === id)?.document.x ?? null;
+    await page.waitForFunction(`(${preview})(${JSON.stringify(points.id)}) !== null`, null, { timeout: 10_000 });
     await page.mouse.move(points.to.x, points.to.y, { steps: 3 });
-    await pause();
+    // Foundry ne traite pas un mouvement trop proche du précédent pendant un glissé : le dernier peut être ignoré et
+    // l'aperçu rester en chemin. Il est redonné (un pixel de côté, puis la cible) jusqu'à l'arrivée de l'aperçu.
+    const arrived = () =>
+        page.evaluate(`Math.abs(((${preview})(${JSON.stringify(points.id)}) ?? -1e9) - ${points.target}) < 1`) as Promise<boolean>;
+    await expect
+        .poll(
+            async () => {
+                if (await arrived()) return true;
+                await page.mouse.move(points.to.x + 1, points.to.y);
+                await page.mouse.move(points.to.x, points.to.y);
+                return arrived();
+            },
+            { timeout: 10_000 },
+        )
+        .toBe(true);
     await page.mouse.up();
 }

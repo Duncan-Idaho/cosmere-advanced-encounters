@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { CHARACTER } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { moduleErrors, settled } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
 
 const CARDS = 'cosmere-advanced-cards';
@@ -57,7 +57,8 @@ test.describe('reprendre conscience avec Cosmere Advanced Cards', () => {
     const playTurn = async () => {
         await row(player, table.hero).locator('[data-action="activateCombatant"]').click();
         await expect.poll(current).toBe(table.hero.combatantIds[0]);
-        await gm.waitForTimeout(800);
+        // Le début de tour, chez le MJ.
+        await settled(gm);
         await player.locator('#combat button[data-action="nextTurn"]').click();
         await expect.poll(current).toBeNull();
     };
@@ -96,15 +97,15 @@ test.describe('reprendre conscience avec Cosmere Advanced Cards', () => {
         await expect(player.locator('#chat .cae-wake-up')).toHaveCount(1);
         await player.locator('#chat .cae-wake-up').click();
         await expect.poll(look).toEqual({ unconscious: false, prone: true, health: 1 });
-        // Le temps que la carte, si elle venait, vienne
-        await gm.waitForTimeout(2500);
+        // La carte, si elle venait, serait venue
+        await settled(gm, player);
         expect(await counts()).toEqual({ card: 0, wakeUp: 1 });
     });
 
     test('santé au-dessus de 0 : pas de message de ce module, la carte de Cosmere Advanced Cards suffit', async () => {
         await prepare(4);
         await playTurn();
-        await gm.waitForTimeout(2000);
+        await settled(gm, player);
         expect((await counts()).wakeUp).toBe(0);
     });
 });

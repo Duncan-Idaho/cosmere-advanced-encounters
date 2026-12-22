@@ -4,11 +4,22 @@
 import type { Locator, Page } from '@playwright/test';
 import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
-import { moduleErrors } from './foundry';
+import { moduleErrors, nextFrames, settled } from './foundry';
 import { seatCombat, type Seat, type Table } from './tracker';
 
-/** Plus long que l'attente du double-clic (250 ms) : ce qui devait se faire est fait. */
-const SETTLED = 700;
+/** Plus long que l'attente du double-clic du module (250 ms, DOUBLE_CLICK_DELAY). */
+const AFTER_DOUBLE_CLICK = 260;
+
+/**
+ * Ce que le clic devait faire est fait : un minuteur de la page, posé après celui du double-clic du module, part
+ * forcément après lui ; puis le repos de la page et une image (un centrage commencé a déjà bougé la caméra).
+ * Seulement pour vérifier que rien ne se passe : le délai du module ne laisse aucun état à attendre.
+ */
+async function afterClick(page: Page): Promise<void> {
+    await page.evaluate((ms) => new Promise((resolve) => setTimeout(resolve, ms)), AFTER_DOUBLE_CLICK);
+    await settled(page);
+    await nextFrames(page);
+}
 
 const SETTINGS = {
     trackerClickSelect: 'gm',
@@ -37,10 +48,15 @@ test.describe('tracker : sélection du jeton', () => {
     const controlled = (page: Page): Promise<string[]> =>
         page.evaluate(() => (globalThis as any).canvas.tokens.controlled.map((t: any) => t.id as string).sort());
 
-    /** Caméra à l'écart de tous les jetons, rien de sélectionné. */
+    /**
+     * Caméra à l'écart de tous les jetons, rien de sélectionné. D'abord le repos (début de tour, création des jetons) et
+     * la fin d'un centrage animé en cours, qui ramènerait sinon la caméra après coup.
+     */
     const reset = async (page: Page) => {
+        await settled(gm, page);
         await page.evaluate(async () => {
             const canvas = (globalThis as any).canvas;
+            await (globalThis as any).foundry.canvas.animation.CanvasAnimation.getAnimation('canvas.animatePan')?.promise;
             canvas.tokens.releaseAll();
             await canvas.pan({ x: 1800, y: 1800, scale: 1 });
         });
@@ -66,7 +82,7 @@ test.describe('tracker : sélection du jeton', () => {
     };
 
     const expectNothing = async (page: Page) => {
-        await page.waitForTimeout(SETTLED);
+        await afterClick(page);
         expect(await controlled(page)).toEqual([]);
     };
 
@@ -75,7 +91,7 @@ test.describe('tracker : sélection du jeton', () => {
     };
 
     const expectStill = async (page: Page) => {
-        await page.waitForTimeout(SETTLED);
+        await afterClick(page);
         expect(await pivot(page)).toEqual(AWAY());
     };
 
@@ -153,7 +169,7 @@ test.describe('tracker : sélection du jeton', () => {
             await expect(row(gm, table.npc.combatantIds[0])).toBeVisible();
             const notes = await gm.locator('.notification').count();
             await clickRow(gm, table.npc);
-            await gm.waitForTimeout(SETTLED);
+            await afterClick(gm);
             expect(await controlled(gm)).toEqual([]);
             expect(await gm.locator('.notification').count()).toBeLessThanOrEqual(notes);
         } finally {

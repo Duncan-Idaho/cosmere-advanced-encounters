@@ -1,7 +1,7 @@
 // Contenu réel des modules de règles, choisi par type et par empreinte de `system.id` : aucun nom ici.
 import type { Page } from '@playwright/test';
 import { builtinKey } from '../../src/module/movement/engine';
-import { CHARACTER, CONTENT_MODULES } from './constants';
+import { CHARACTER, CONTENT_MODULES, MARK } from './constants';
 
 export interface Found {
     pack: string;
@@ -65,17 +65,17 @@ export async function importContent(
     keyOf: (systemId: string) => string = builtinKey,
 ): Promise<Imported> {
     const { actorName, actions } = await gm.evaluate(
-        async ({ pack, documentId, kind, character }) => {
+        async ({ pack, documentId, kind, character, mark }) => {
             const g = game as any;
             const collection = g.packs.get(pack);
             let actor;
             if (kind === 'Actor') {
                 const source = await collection.getDocument(documentId);
-                actor = g.actors.getName(source.name) ?? (await g.actors.importFromCompendium(collection, documentId));
+                actor = g.actors.getName(source.name) ?? (await g.actors.importFromCompendium(collection, documentId, { flags: { ...source.flags, ...mark } }));
             } else {
                 actor = g.actors.getName(character);
                 const source = await collection.getDocument(documentId);
-                await actor.createEmbeddedDocuments('Item', [source.toObject()]);
+                await actor.createEmbeddedDocuments('Item', [{ ...source.toObject(), flags: { ...source.flags, ...mark } }]);
             }
             return {
                 actorName: actor.name as string,
@@ -86,7 +86,7 @@ export async function importContent(
                 })),
             };
         },
-        { ...found, character: CHARACTER },
+        { ...found, character: CHARACTER, mark: MARK },
     );
     const action = actions.find((a) => keyOf(a.systemId) === key);
     if (!action) throw new Error(`action absente après import : ${key}`);

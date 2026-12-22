@@ -5,7 +5,7 @@ import { refill, testAction } from './actions';
 import { CHARACTER, GENERATION, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
-import { moduleErrors, type Session } from './foundry';
+import { hoverTooltip, moduleErrors, type Session } from './foundry';
 import { answerDialogs, closeWindows, newFight, useFromSheet, type Fight } from './play';
 
 const NAME = 'Banc réserve';
@@ -36,16 +36,6 @@ const style = (button: Locator) =>
         const { color, filter, opacity } = win.getComputedStyle(node);
         return { color: color as string, filter: filter as string, opacity: Number(opacity) };
     });
-
-/** Survole à la souris et rend le texte de l'infobulle. */
-async function hover(page: Page, button: Locator): Promise<string> {
-    await page.mouse.move(0, 0);
-    await expect(page.locator('#tooltip.active')).toHaveCount(0);
-    await button.hover();
-    const tooltip = page.locator('#tooltip');
-    await expect(tooltip).toHaveClass(/active/);
-    return (await tooltip.innerText()).trim();
-}
 
 const scheme = (page: Page, value: 'light' | 'dark') =>
     page.evaluate(async (v) => {
@@ -88,7 +78,7 @@ for (const role of ['MJ', 'joueur'] as const) {
                 const available = await style(reserved);
                 expect(available.color).not.toBe((await style(ordinary)).color);
                 expect(available.opacity).toBe(1);
-                expect(await hover(page, reserved)).toBe(`Use reserved ${label}: ${name}`);
+                await hoverTooltip(page, reserved, `Use reserved ${label}: ${name}`);
 
                 await reserved.click();
                 const used = row.locator('button.cae-reserved');
@@ -98,7 +88,7 @@ for (const role of ['MJ', 'joueur'] as const) {
                 expect(spent.color).toBe(available.color);
                 expect(spent.filter).toContain('saturate');
                 expect(spent.opacity).toBeLessThan(1);
-                expect(await hover(page, used)).toBe(`Restore used reserved ${label} (${name}): Manual Action`);
+                await hoverTooltip(page, used, `Restore used reserved ${label} (${name}): Manual Action`);
 
                 await used.click();
                 await expect(used).toHaveCount(0);
@@ -126,7 +116,7 @@ for (const role of ['MJ', 'joueur'] as const) {
                 expect(spent.opacity).toBeLessThan(1);
                 expect(spent.color).not.toBe((await style(row.locator('button.actions-available'))).color);
                 const name = (await included.getAttribute('action-name'))!;
-                expect(await hover(page, included)).toBe(`Restore action included in another one: ${name}`);
+                await hoverTooltip(page, included, `Restore action included in another one: ${name}`);
             } finally {
                 await closeWindows(page);
                 await gm.evaluate(
@@ -174,7 +164,7 @@ test('captures : les trois cas, thèmes clair et sombre', async ({ gmSession }) 
             await expect(row.locator('button.cae-included')).toHaveCount(1);
             await gm.mouse.move(0, 0);
             await row.screenshot({ path: `test-results/captures/actions-en-plus-${theme}.png` });
-            await hover(gm, row.locator('button.cae-included'));
+            await hoverTooltip(gm, row.locator('button.cae-included'), /./);
             await gm.screenshot({ path: `test-results/captures/infobulle-${theme}.png`, clip: await around(row) });
         }
     } finally {
