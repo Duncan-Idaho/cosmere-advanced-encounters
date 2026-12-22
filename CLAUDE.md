@@ -102,10 +102,11 @@ si l'essai porte justement sur eux) :
 
 - chaque document créé par un essai porte sa marque : `Actor.create(marquer({ name, type }, marque))` (drapeau
   `flags.world.banc`) ; jetons et objets embarqués aussi ;
-- après chaque essai, la fixture automatique ferme les fenêtres de chaque session, appelle
+- après chaque essai, la fixture automatique, dans **chaque session ouverte**, ferme les fenêtres, appelle
   `game.modules.get(<module d'essai>).api.remiseAZero()` si le module d'essai l'expose (état propre au module : ce
-  qu'il garde hors des documents), supprime tous les documents marqués, et ferme tous les combats
-  (`toutSupprimer`, par défaut `['combats']`) ;
+  qu'il garde hors des documents) et vide les notifications ; chez le MJ, elle supprime aussi tous les documents
+  marqués et ferme tous les combats (`toutSupprimer`, par défaut `['combats']`). `remiseAZero()` tourne donc aussi
+  chez le joueur : elle n'y écrit ni document ni réglage du monde ;
 - un réglage changé par l'essai passe par `reglages.poser('mon-module.cle', valeur)` : remis à sa valeur d'avant.
 
 ```js

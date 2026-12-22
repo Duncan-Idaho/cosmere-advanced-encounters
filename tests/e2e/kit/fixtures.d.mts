@@ -1,15 +1,10 @@
 // Types du kit de banc (version : fichier VERSION) pour un module en TypeScript : fixtures.mjs sans retypage.
 //   import { creerFixtures } from './kit/fixtures.mjs';
 //   export const test = creerFixtures({ moduleEssai: 'mon-module-essais' });   // typé par ce fichier
-import type { BrowserContext, Page, TestType } from '@playwright/test';
+import type { TestType } from '@playwright/test';
+import type { SessionBanc } from './foundry.mjs';
 
-export interface SessionBanc {
-  context: BrowserContext;
-  page: Page;
-  utilisateur: string;
-  /** Erreurs de la console et de la page, avec leur source. */
-  erreurs: string[];
-}
+export type { SessionBanc };
 
 export interface FixturesEssai {
   /** Marque propre à l'essai, à poser sur chaque document créé (voir `marquer`). */

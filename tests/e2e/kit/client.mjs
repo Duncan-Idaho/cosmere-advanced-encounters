@@ -5,16 +5,19 @@
 //
 // Adresse et jeton viennent de l'environnement : FOUNDRY_BANCS_URL (ou FOUNDRY_BANCS_PORT, sur 127.0.0.1) et
 // FOUNDRY_BANCS_JETON. Sans eux, ou service injoignable : BancIndisponible, « banc en jeu non disponible ». Il n'y a
-// pas de repli : sans service, pas de banc en jeu.
+// pas de repli : sans service, pas de banc en jeu. Une fois la demande reçue, un service injoignable est réessayé
+// jusqu'à 2 min pendant l'attente de la place : il redémarre peut-être, et garde alors la demande et son rang.
 
 export const MESSAGE_INDISPONIBLE = 'banc en jeu non disponible';
 
 /** Le service manque (adresse, jeton) ou ne répond pas. */
 export class BancIndisponible extends Error {
-  constructor(raison) {
+  constructor(raison, { injoignable = false } = {}) {
     super(`${MESSAGE_INDISPONIBLE} : ${raison}`);
     this.name = 'BancIndisponible';
     this.raison = raison;
+    /** Le service n'a pas répondu (il redémarre peut-être) ; faux : adresse ou jeton en cause. */
+    this.injoignable = injoignable;
   }
 }
 
@@ -24,6 +27,8 @@ const DELAI_REQUETE_MS = 10_000;
 const DELAI_LIBERER_MS = 180_000;
 const SONDE_MS = 2_000;
 const RENOUVELLEMENT_MS = 15_000;
+// Service injoignable pendant l'attente d'une place : le temps d'un redémarrage, qui garde la demande et son rang.
+const INJOIGNABLE_MAX_MS = 2 * 60 * 1000;
 const ATTENTE_MAX_MS = 60 * 60 * 1000;
 
 /** Adresse et jeton du service, lus dans l'environnement ; BancIndisponible s'il en manque un. */
@@ -45,7 +50,7 @@ async function appel({ base, jeton, fetch }, methode, chemin, corps, delaiMs = D
       signal: AbortSignal.timeout(delaiMs),
     });
   } catch (e) {
-    throw new BancIndisponible(`service injoignable (${e?.cause?.code ?? e?.name ?? 'réseau'})`);
+    throw new BancIndisponible(`service injoignable (${e?.cause?.code ?? e?.name ?? 'réseau'})`, { injoignable: true });
   }
   let contenu = null;
   try { contenu = await r.json(); } catch { /* corps vide ou non JSON */ }
@@ -135,11 +140,13 @@ class Banc {
  * @param {typeof fetch} [o.fetch]
  * @param {number} [o.sondeMs] intervalle des renouvellements pendant l'attente (2 s)
  * @param {number} [o.renouvelerMs] intervalle des renouvellements une fois prêt (15 s)
+ * @param {number} [o.injoignableMaxMs] service injoignable toléré pendant l'attente, une fois la demande reçue (2 min)
  * @returns {Promise<Banc>}
  */
 export async function reserver({
   module, generation = '13', liens = [], surEtat, surPerte, attenteMaxMs = ATTENTE_MAX_MS,
   env = process.env, fetch = globalThis.fetch, sondeMs = SONDE_MS, renouvelerMs = RENOUVELLEMENT_MS,
+  injoignableMaxMs = INJOIGNABLE_MAX_MS,
 }) {
   const adresse = adresseService(env);
   if (adresse.erreur) throw new BancIndisponible(adresse.erreur);
@@ -157,10 +164,21 @@ export async function reserver({
   try {
     signaler();
     const limite = Date.now() + attenteMaxMs;
+    let injoignableDepuis = null;
     while (banc.etat === 'attente' || banc.etat === 'demarrage') {
       if (Date.now() > limite) throw new Error(`banc ${banc.nom} pas prêt après ${Math.round(attenteMaxMs / 1000)} s (${banc.etat})`);
       await pause(sondeMs);
-      if (!(await banc.renouveler())) throw new Error(`banc ${banc.nom} terminé par le service (${banc.perdu}) avant d'être prêt`);
+      let vue;
+      try {
+        vue = await banc.renouveler();
+        injoignableDepuis = null;
+      } catch (e) {
+        if (!e.injoignable) throw e;
+        injoignableDepuis ??= Date.now();
+        if (Date.now() - injoignableDepuis >= injoignableMaxMs) throw e;
+        continue;
+      }
+      if (!vue) throw new Error(`banc ${banc.nom} terminé par le service (${banc.perdu}) avant d'être prêt`);
       signaler();
     }
     if (banc.etat !== 'pret') throw new Error(`lancement du banc ${banc.nom} en échec : ${banc.erreur ?? banc.etat}`);
