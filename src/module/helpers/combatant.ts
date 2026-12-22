@@ -13,6 +13,9 @@ export async function getCombatantForAction(actor: CosmereActor, item: CosmereIt
     }
     var combatant = game.combat.combatant;
     var actorCombatants = game.combat.getCombatantsByActor(actor)!;
+    // Une frappe réservée se prend là où elle est, sans demander le tour d'un boss
+    const holder = actorCombatants.find((c) => c.holdsFreeStrike(item));
+    if(holder) return holder;
     if(combatant && (combatant.actorId === actor.id)){
         return combatant;
     }

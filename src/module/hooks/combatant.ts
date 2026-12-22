@@ -13,6 +13,7 @@ import { actorMovementConditions, applyMovementFromItem, getDefaultMovementItemF
 import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
 import { actionRules, triggerChains } from "../action-rules";
 import { itemCost, UsageCosts } from "../action-rules/engine";
+import { FREE_STRIKE_FILTER, grantsFreeStrike } from "../action-rules/free-strike";
 import { movementConditions, reducedSpeed, spendMovement } from "../movement/conditions";
 import { penalizedSpeed } from "../movement/engine";
 import { endStandUpPenalty, standUpPenalty } from "../stand-up";
@@ -48,7 +49,8 @@ export function activateCombatantHooks(){
 
 
         if(game.combat.combatant && (game.combat.combatant?.actorId === options.actor.id)){
-            let combatant = game.combat.combatant;
+            // Un boss : la frappe réservée peut être à son autre tour
+            let combatant = game.combat.getCombatantsByActor(options.actor).find((c) => c.holdsFreeStrike(item)) ?? game.combat.combatant;
             if(!combatant?.canUseItem(item, costFor(combatant), eti !== undefined)){
                 if((game.i18n) && (options.actor)){
                     ui.notifications?.warn(
@@ -145,7 +147,7 @@ export function activateCombatantHooks(){
                 handleFreeAction(combatant, item, options);
                 break;
             case ActionCostType.Reaction:
-                handleReaction(combatant, item, options, cost.value!);
+                await handleReaction(combatant, item, options, cost.value!);
                 break;
             case ActionCostType.Special:
                 handleSpecialAction(combatant, item, options);
@@ -153,6 +155,8 @@ export function activateCombatantHooks(){
             default:
                 break;
         }
+        // Après le décompte de la réaction : la frappe qui suit est payée par elle
+        if(grantsFreeStrike(item)) await combatant.addReservedActionGroup(item.name, 1, FREE_STRIKE_FILTER);
         return;
 
     });
@@ -453,8 +457,12 @@ Hooks.on("combatTurnChange", async (
         // Les actions réservées ne valent que pour un tour, quel que soit le réglage
         : combatant.clearReservedActionGroups();
 
+    // Un boss : la frappe réservée à son autre tour se perd aussi
+    const dropped = turnStarts
+        ? Promise.all((combatant.linkedCombatantIds ?? []).map((id) => combat.combatants.get(id)?.dropFreeStrike()))
+        : undefined;
     const stoodUp = turnStarts ? endStandUpPenalty(combatant) : undefined;
     const empowered = turnStarts ? refillAtTurnStart(combatant) : undefined;
 
-    await Promise.all([removed, noted, refreshed, stoodUp, empowered, afflicted, wakeUpOffered]);
+    await Promise.all([removed, noted, refreshed, dropped, stoodUp, empowered, afflicted, wakeUpOffered]);
 });
