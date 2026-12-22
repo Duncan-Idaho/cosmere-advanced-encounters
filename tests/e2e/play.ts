@@ -194,6 +194,8 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
         const token = tokenId ? win.canvas.tokens.get(tokenId) : win.canvas.tokens.placeables[0];
         await win.canvas.animatePan({ x: token.center.x + 200, y: token.center.y, scale: 1, duration: 0 });
         win.canvas.tokens.activate();
+        // Seul ce jeton est glissé : un autre resté sélectionné serait glissé avec lui.
+        win.canvas.tokens.releaseAll();
         const client = (x: number, y: number) => win.canvas.clientCoordinatesFromCanvas({ x, y });
         const { x, y } = token.center;
         return {
@@ -210,10 +212,11 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
     await page.evaluate(() => {
         (globalThis as any).foundry.canvas.interaction.MouseInteractionManager.LONG_PRESS_DURATION_MS = 60_000;
     });
-    // Le survol naît d'un mouvement : la souris vient toujours d'à côté (elle peut déjà être sur le jeton), et le
+    // Le survol naît d'une entrée : la souris vient toujours de hors du jeton (elle peut déjà être dessus, et un jeton
+    // redessiné, par un état posé, perd son survol), et le
     // geste est refait si le canevas ne l'a pas pris.
     const hovered = async () => {
-        await page.mouse.move(points.from.x - 30, points.from.y - 30);
+        await page.mouse.move(points.from.x - 150, points.from.y - 150);
         await page.mouse.move(points.from.x, points.from.y, { steps: 2 });
         return page
             .waitForFunction((id) => (globalThis as any).canvas.tokens.get(id)?.hover === true, points.id, { timeout: 2_000 })
@@ -222,12 +225,24 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
     await expect.poll(hovered, { timeout: 10_000 }).toBe(true);
     await page.mouse.down();
     await page.mouse.move((points.from.x + points.to.x) / 2, points.to.y, { steps: 3 });
-    await page.waitForFunction(() => (globalThis as any).canvas.tokens.preview.children.length > 0, null, { timeout: 10_000 });
+    const preview = (id: string) =>
+        (globalThis as any).canvas.tokens.preview.children.find((c: any) => c._original?.id === id)?.document.x ?? null;
+    await page.waitForFunction(`(${preview})(${JSON.stringify(points.id)}) !== null`, null, { timeout: 10_000 });
     await page.mouse.move(points.to.x, points.to.y, { steps: 3 });
-    await page.waitForFunction(
-        (target) => Math.abs(((globalThis as any).canvas.tokens.preview.children[0]?.document.x ?? -1e9) - target) < 1,
-        points.target,
-        { timeout: 10_000 },
-    );
+    // Foundry ne traite pas un mouvement trop proche du précédent pendant un glissé : le dernier peut être ignoré et
+    // l'aperçu rester en chemin. Il est redonné (un pixel de côté, puis la cible) jusqu'à l'arrivée de l'aperçu.
+    const arrived = () =>
+        page.evaluate(`Math.abs(((${preview})(${JSON.stringify(points.id)}) ?? -1e9) - ${points.target}) < 1`) as Promise<boolean>;
+    await expect
+        .poll(
+            async () => {
+                if (await arrived()) return true;
+                await page.mouse.move(points.to.x + 1, points.to.y);
+                await page.mouse.move(points.to.x, points.to.y);
+                return arrived();
+            },
+            { timeout: 10_000 },
+        )
+        .toBe(true);
     await page.mouse.up();
 }
