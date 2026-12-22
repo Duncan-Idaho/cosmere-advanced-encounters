@@ -204,6 +204,12 @@ export function activateCombatantHooks(){
             return true;
         }
 
+        // Un déplacement annulé (`revertRecordedMovement`) n'est ni débité, ni refusé faute de budget. Son coût n'est
+        // pas rendu ici : c'est à celui qui annule de le faire (sinon il serait rendu deux fois).
+        if(movementData.method === "undo"){
+            return true;
+        }
+
         if(!token.actor) return true;
         var tokenCombatant: AdvancedCosmereCombatant | undefined;
         if(game.combat.combatant && (game.combat.combatant?.actorId === token.actor.id)){
