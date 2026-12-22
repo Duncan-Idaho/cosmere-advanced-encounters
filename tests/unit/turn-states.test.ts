@@ -4,6 +4,7 @@ import {
     allowFastTurn,
     checkUnconsciousAction,
     fastTurnLost,
+    getForbiddingStatus,
     slowDownBeforeTurn,
     slowDownCombat,
     UNCONSCIOUS_ALLOWED,
@@ -142,6 +143,22 @@ describe('tour lent d’office', () => {
         await slowDownBeforeTurn(actor);
         expect(d.setTurnSpeed).not.toHaveBeenCalled();
         expect(c.setTurnSpeed).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe('getForbiddingStatus', () => {
+    it.each(['none', 'warn', 'block'])('dit l’état qui interdit, sans avertir, quel que soit le réglage (%s)', (usability) => {
+        settings.checkActionUsability = usability;
+        expect(getForbiddingStatus(acteur('prone', 'unconscious'), action('strike'))).toBe('unconscious');
+        expect(getForbiddingStatus(acteur('unconscious'), action('essai-permis-1'))).toBeNull();
+        expect(getForbiddingStatus(acteur('surprised'), action('strike'))).toBeNull();
+        expect(getForbiddingStatus(undefined, action('strike'))).toBeNull();
+        expect(warnings).toEqual([]);
+    });
+
+    it('réglage des états désactivé : aucun', () => {
+        settings.conditionsApplyToActions = false;
+        expect(getForbiddingStatus(acteur('unconscious'), action('strike'))).toBeNull();
     });
 });
 

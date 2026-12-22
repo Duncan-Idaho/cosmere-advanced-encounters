@@ -170,15 +170,24 @@ function nombreValide(n: unknown): number | null {
     return typeof n === 'number' && Number.isFinite(n) && n >= 0 ? n : null;
 }
 
+/**
+ * Vitesse du mode, en pieds : réduction après s'être relevé, puis fraction, puis états. `null` : l'acteur n'a pas de
+ * vitesse dans ce mode.
+ */
+export function effectiveSpeed(ctx: Pick<MovementContext, 'actor' | 'conditions' | 'speedPenalty'>, mode: BudgetMode, fraction = 1): number | null {
+    const vitesse = nombreValide(ctx.actor?.system?.movement?.[mode]?.rate?.value);
+    if (vitesse === null) return null;
+    return reducedSpeed(penalizedSpeed(vitesse, ctx.speedPenalty?.() ?? 0) * fraction, ctx.conditions?.() ?? NO_CONDITIONS);
+}
+
 /** Distance en pieds (`null` : inconnue, à demander), et si elle vient de la vitesse. */
 function resolve(distance: MovementDistance | undefined, ctx: MovementContext, mode: BudgetMode): { feet: number | null; fromSpeed: boolean } {
     const fixed = (feet: number | null) => ({ feet, fromSpeed: false });
     if (!distance) return fixed(null);
     if ('feet' in distance) return fixed(nombreValide(distance.feet));
     if ('rate' in distance) {
-        const vitesse = nombreValide(ctx.actor?.system?.movement?.[mode]?.rate?.value);
-        const feet = vitesse === null ? null : penalizedSpeed(vitesse, ctx.speedPenalty?.() ?? 0) * distance.rate;
-        return { feet, fromSpeed: vitesse !== null };
+        const feet = effectiveSpeed(ctx, mode, distance.rate);
+        return { feet, fromSpeed: feet !== null };
     }
     if ('regex' in distance) {
         const correspondance = plainText(ctx.item?.system?.description?.value).match(distance.regex);
@@ -220,12 +229,10 @@ export function planMovement(registry: MovementRegistry, ctx: MovementContext): 
     const entry = registry.entryFor(ctx.item);
     if (!entry) return undefined;
     const mode = movementMode(entry, ctx);
-    const conditions = ctx.conditions?.() ?? NO_CONDITIONS;
     // Immobilized, Unconscious : rien, et rien à demander.
-    if (conditions.immobile) return { entry, mode, feet: 0, ask: false, fromSpeed: false };
+    if (ctx.conditions?.().immobile) return { entry, mode, feet: 0, ask: false, fromSpeed: false };
     const { feet, fromSpeed } = resolve(entry.distance, ctx, mode);
-    const reduced = fromSpeed && feet !== null ? reducedSpeed(feet, conditions) : feet;
-    return { entry, mode, feet: reduced, ask: entry.ask === true || feet === null, fromSpeed };
+    return { entry, mode, feet, ask: entry.ask === true || feet === null, fromSpeed };
 }
 
 async function completePlan(plan: MovementPlan, ctx: MovementContext, asker: MovementAsker): Promise<MovementResult | undefined> {

@@ -9,14 +9,13 @@ import { BasicMoveActionWhenOptions, CheckActionUsabilityOptions, getModuleSetti
 import { UsedAction } from "@module/documents/used-action";
 import { AdvancedCosmereCombatant } from "@module/documents/combatant";
 import { AdvancedCosmereCombat } from "@module/documents/combat";
-import { actorMovementConditions, applyMovementFromItem, getDefaultMovementItemForType, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
+import { applyMovementFromItem, getDefaultMovementItemForType, getSpeed, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
 import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
 import { actionRules, triggerChains } from "../action-rules";
 import { itemCost, UsageCosts } from "../action-rules/engine";
 import { FREE_STRIKE_FILTER, grantsFreeStrike } from "../action-rules/free-strike";
-import { movementConditions, reducedSpeed, spendMovement } from "../movement/conditions";
-import { penalizedSpeed } from "../movement/engine";
-import { endStandUpPenalty, standUpPenalty } from "../stand-up";
+import { movementConditions, spendMovement } from "../movement/conditions";
+import { endStandUpPenalty } from "../stand-up";
 import { refillAtTurnStart } from "../empowered";
 import { afflictedAtTurnEnd } from "../afflicted";
 import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, isActiveEffect, startSurprisedTurn } from "../surprised";
@@ -256,7 +255,7 @@ export function activateCombatantHooks(){
 
                 case BasicMoveActionWhenOptions.auto:
                     // Vitesse ramenée à 0 : l'action Move ne donnerait rien, on ne la dépense pas.
-                    if(hasNoSpeed(tokenCombatant, moveType)){
+                    if(getSpeed(tokenCombatant, moveType) === 0){
                         return combatantNotEnoughMovement(tokenCombatant, moveType);
                     }
                     requeueMoveAfter(tokenCombatant, requeueMoveData, useDefaultMoveAction, tokenCombatant, moveType);
@@ -303,12 +302,6 @@ function reduceMovementForEffect(activeEffect: CosmereActiveEffect){
             }
         }
     }
-}
-
-function hasNoSpeed(combatant: AdvancedCosmereCombatant, moveType: MovementType | "blink"): boolean {
-    const actor = combatant.actor;
-    const rate = (actor.system.movement as any)?.[moveType]?.rate?.value;
-    return typeof rate === "number" && reducedSpeed(penalizedSpeed(rate, standUpPenalty(combatant)), actorMovementConditions(actor)) === 0;
 }
 
 function combatantNotEnoughMovement(combatant: AdvancedCosmereCombatant, moveType: MovementType | "blink"){

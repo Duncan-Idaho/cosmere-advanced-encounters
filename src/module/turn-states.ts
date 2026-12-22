@@ -81,9 +81,18 @@ export function allowedWhileUnconscious(item: any): boolean {
     return typeof id === 'string' && UNCONSCIOUS_ALLOWED.has(sha256Hex(PREFIXE_EMPREINTE + id));
 }
 
+/**
+ * L'état qui interdit cette action à cet acteur ; `null` si aucun, ou si les états ne comptent pas. N'avertit pas, et ne
+ * dépend pas du réglage « check action usability », qui dit seulement ce que l'interdit provoque.
+ */
+export function getForbiddingStatus(actor: any, item: any): string | null {
+    if (!applies() || !actor?.statuses?.has(UNCONSCIOUS)) return null;
+    return allowedWhileUnconscious(item) ? null : UNCONSCIOUS;
+}
+
 /** Avant d'utiliser une action : vrai si elle peut partir ; avertit, et refuse seulement si le réglage le demande. */
 export function checkUnconsciousAction(actor: any, item: any): boolean {
-    if (!applies() || !actor?.statuses?.has(UNCONSCIOUS) || allowedWhileUnconscious(item)) return true;
+    if (getForbiddingStatus(actor, item) === null) return true;
     const setting = usability();
     if (setting === CheckActionUsabilityOptions.none) return true;
     ui.notifications?.warn(
