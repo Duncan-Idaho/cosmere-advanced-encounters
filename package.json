@@ -4,7 +4,7 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "build": "npx rollup -c",
+        "build": "npx rollup -c --forceExit",
         "build:watch": "npx rollup -c -w",
         "build:release": "npm run build && npm run zip",
         "prepare": "husky",

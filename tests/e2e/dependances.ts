@@ -2,8 +2,9 @@
 // téléchargés une fois dans .cache/, somme SHA256 vérifiée, puis liés dans l'instance.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
+import { installDir, installFile } from './cache';
 
 const TAR = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 // Cosmere Advanced Cards, pour l'essai avec les deux modules (`playwright.cards.config.ts`) : sa carte « retirer Unconscious ».
@@ -12,6 +13,11 @@ const CARDS = { version: '0.5.1', tag: '0.5.1', sha256: '12fbaa16709ac8f3ff6471c
 const QUENCH = { version: '0.10.0', sha256: 'd0403332fe9d28e666b2b82c280ad070c71b41cb85744c0ab879857c28d32866' };
 // Version publiée du système, sans version V14 : voir `forceSystem` (instance.ts).
 const SYSTEM = { version: '3.1.2', sha256: '38eefcdfee33c207168eb91bb99dad21dbd026972820059c672559de3faf9fe1' };
+
+function extract(zip: Buffer, folder: string): void {
+    writeFileSync(path.join(folder, 'module.zip'), zip);
+    execFileSync(TAR, ['-xf', path.join(folder, 'module.zip'), '-C', folder]);
+}
 
 /** Télécharge Quench (une fois, somme vérifiée) et rend le dossier du module. */
 export async function fetchQuench(): Promise<string> {
@@ -26,13 +32,7 @@ export async function fetchQuench(): Promise<string> {
     const sha256 = createHash('sha256').update(zip).digest('hex');
     if (sha256 !== QUENCH.sha256) throw new Error(`Quench : somme SHA256 inattendue (${sha256})`);
 
-    const partial = `${folder}.part`;
-    rmSync(partial, { recursive: true, force: true });
-    mkdirSync(partial, { recursive: true });
-    writeFileSync(path.join(partial, 'module.zip'), zip);
-    execFileSync(TAR, ['-xf', path.join(partial, 'module.zip'), '-C', partial]);
-    rmSync(folder, { recursive: true, force: true });
-    renameSync(partial, folder);
+    await installDir(folder, 'dist/module.json', (partial) => extract(zip, partial));
     return moduleDir;
 }
 
@@ -48,14 +48,10 @@ export async function fetchCards(): Promise<string> {
     const sha256 = createHash('sha256').update(zip).digest('hex');
     if (sha256 !== CARDS.sha256) throw new Error(`Cosmere Advanced Cards : somme SHA256 inattendue (${sha256})`);
 
-    const partial = `${folder}.part`;
-    rmSync(partial, { recursive: true, force: true });
-    mkdirSync(partial, { recursive: true });
-    writeFileSync(path.join(partial, 'module.zip'), zip);
-    execFileSync(TAR, ['-xf', path.join(partial, 'module.zip'), '-C', partial]);
-    rmSync(path.join(partial, 'module.zip'));
-    rmSync(folder, { recursive: true, force: true });
-    renameSync(partial, folder);
+    await installDir(folder, 'module.json', (partial) => {
+        extract(zip, partial);
+        rmSync(path.join(partial, 'module.zip'));
+    });
     return folder;
 }
 
@@ -67,9 +63,7 @@ export async function fetchSystem(): Promise<string> {
         const url = `https://github.com/the-metalworks/cosmere-rpg/releases/download/${tag}/cosmere-rpg-${tag}.zip`;
         const response = await fetch(url);
         if (!response.ok) throw new Error(`Système : ${url} répond ${response.status}`);
-        mkdirSync(path.dirname(zipPath), { recursive: true });
-        writeFileSync(`${zipPath}.part`, Buffer.from(await response.arrayBuffer()));
-        renameSync(`${zipPath}.part`, zipPath);
+        installFile(zipPath, Buffer.from(await response.arrayBuffer()));
     }
     const sha256 = createHash('sha256').update(readFileSync(zipPath)).digest('hex');
     if (sha256 !== SYSTEM.sha256) throw new Error(`Système : somme SHA256 inattendue (${sha256})`);
