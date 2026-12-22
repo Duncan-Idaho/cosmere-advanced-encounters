@@ -1,8 +1,9 @@
 // Disoriented : la vision des jetons de l'acteur est réduite au rayon de ses sens (« sens obscurcis »).
 //  - le MJ actif écrit la vision des jetons (documents) à l'arrivée de l'état, garde les valeurs d'origine dans un
 //    drapeau du jeton et les remet au retrait ;
-//  - sur le seul client d'un joueur propriétaire d'un jeton réduit, dans une scène sans vision des jetons, la vision
-//    des jetons est activée en mémoire seulement (la scène n'est pas modifiée).
+//  - sur le seul client d'un joueur propriétaire d'un jeton réduit, seuls ses jetons réduits donnent la vue (pas ceux
+//    des alliés qu'il observe), sauf quand il en sélectionne un autre à lui ; dans une scène sans vision des jetons,
+//    celle-ci est activée en mémoire seulement (la scène n'est pas modifiée).
 import { MODULE_ID } from '@module/constants';
 import { getModuleSetting, SETTINGS } from '@module/settings';
 
@@ -23,6 +24,8 @@ export interface VisionOriginal {
     sightEnabled: boolean;
     sightRange: number | null;
     detectionModes: any[];
+    /** La portée de vue suivait le rayon des sens (automatisation du système) : elle le suit encore au retour. */
+    followsSenses?: boolean;
 }
 
 /** Rayon des sens à imposer à l'acteur, ou null s'il n'est pas limité (état absent, réglage coupé, sens non affectés). */
@@ -38,40 +41,46 @@ export function sensesLimit(actor: any, enabled: boolean = applies()): number | 
 const bound = (value: number | null | undefined, limit: number) =>
     value === null || value === undefined ? limit : Math.min(value, limit);
 
-/** Valeurs d'origine à garder, lues dans la source du jeton. */
-export function snapshot(source: VisionSource): VisionOriginal {
+/**
+ * Valeurs d'origine à garder, lues dans la source du jeton. `systemRange` : portée que le système donne au jeton quand
+ * il la règle lui-même ; une autre portée a été choisie à la main et se garde telle quelle.
+ */
+export function snapshot(source: VisionSource, systemRange?: number | null): VisionOriginal {
     return {
+        ...(systemRange !== undefined && (source.sight?.range ?? null) === systemRange ? { followsSenses: true } : {}),
         sightEnabled: !!source.sight?.enabled,
         sightRange: source.sight?.range ?? null,
         detectionModes: foundry.utils.deepClone(source.detectionModes ?? []),
     };
 }
 
-/**
- * Mise à jour du jeton pour un rayon donné, à partir de ses valeurs d'origine. `manageSight` : le système ne règle pas
- * lui-même `sight.range` (automatisation de vision coupée).
- */
-export function limitedVision(original: VisionOriginal, limit: number, manageSight: boolean): Record<string, any> {
+/** Mise à jour du jeton pour un rayon donné, à partir de ses valeurs d'origine. */
+export function limitedVision(original: VisionOriginal, limit: number): Record<string, any> {
     const modes: any[] = original.detectionModes.map((m) => ({ ...m, range: bound(m.range, limit) }));
-    // Ces deux modes sont ajoutés par Foundry à l'exécution quand ils manquent : le rayon se pose sur eux explicitement.
+    // Ce mode est ajouté par Foundry à l'exécution quand il manque : le rayon se pose sur lui explicitement.
     if (!modes.some((m) => m.id === 'lightPerception')) modes.push({ id: 'lightPerception', enabled: true, range: limit });
-    const update: Record<string, any> = { 'sight.enabled': true, detectionModes: modes };
-    if (manageSight) update['sight.range'] = bound(original.sightRange, limit);
-    return update;
+    return {
+        'sight.enabled': true,
+        'sight.range': original.followsSenses ? limit : bound(original.sightRange, limit),
+        detectionModes: modes,
+    };
 }
 
 /** Mise à jour qui remet les valeurs d'origine. */
-export function restoredVision(original: VisionOriginal): Record<string, any> {
+export function restoredVision(original: VisionOriginal, systemRange?: number | null): Record<string, any> {
     return {
         'sight.enabled': original.sightEnabled,
-        'sight.range': original.sightRange,
+        'sight.range': original.followsSenses && systemRange !== undefined ? systemRange : original.sightRange,
         detectionModes: original.detectionModes,
     };
 }
 
-const systemManagesSight = (actor: any) => !!actor?.getFlag?.('cosmere-rpg', 'automation.token.vision');
-
-const flagOf = (tokenDoc: any): VisionOriginal | undefined => tokenDoc.getFlag(MODULE_ID, FLAG)?.original;
+/** Portée de vue que le système donne aux jetons de l'acteur ; undefined s'il ne la règle pas. */
+function systemSightRange(actor: any): number | null | undefined {
+    if (!actor?.getFlag?.('cosmere-rpg', 'automation.token.vision')) return undefined;
+    const senses = actor.system?.senses;
+    return senses?.obscuredAffected === false ? null : senses?.range?.value;
+}
 
 /** Écrit (ou remet) la vision d'un jeton selon le rayon voulu. Le MJ actif seulement. */
 export async function syncToken(tokenDoc: any, limit: number | null): Promise<void> {
@@ -79,13 +88,13 @@ export async function syncToken(tokenDoc: any, limit: number | null): Promise<vo
     if (limit === null) {
         if (!flagged) return;
         await tokenDoc.update({
-            ...restoredVision(flagged.original),
+            ...restoredVision(flagged.original, systemSightRange(tokenDoc.actor)),
             [`flags.${MODULE_ID}.-=${FLAG}`]: null,
         });
         return;
     }
-    const original = flagged?.original ?? snapshot(tokenDoc._source);
-    const update = limitedVision(original, limit, !systemManagesSight(tokenDoc.actor));
+    const original = flagged?.original ?? snapshot(tokenDoc._source, systemSightRange(tokenDoc.actor));
+    const update = limitedVision(original, limit);
     if (flagged && flagged.limit === limit && sameVision(tokenDoc._source, update)) return;
     update[`flags.${MODULE_ID}.${FLAG}`] = { original, limit };
     await tokenDoc.update(update);
@@ -94,7 +103,7 @@ export async function syncToken(tokenDoc: any, limit: number | null): Promise<vo
 function sameVision(source: any, update: Record<string, any>): boolean {
     return (
         JSON.stringify(source.detectionModes) === JSON.stringify(update.detectionModes) &&
-        (!('sight.range' in update) || source.sight?.range === update['sight.range']) &&
+        source.sight?.range === update['sight.range'] &&
         source.sight?.enabled === true
     );
 }
@@ -130,19 +139,39 @@ function actorOfEffect(effect: any): any {
 
 const touchesStatus = (effect: any) => effect?.statuses?.has?.(STATUS);
 
-/* ---- Client du joueur : scène sans vision des jetons ---- */
+/* ---- Client du joueur ---- */
 
+/** Seuls les jetons réduits du joueur donnent la vue. */
+let restricted = false;
+/** `tokenVision` de la scène affichée est remplacée en mémoire. */
 let forced = false;
 let sceneTokenVision: boolean | undefined;
 let forcedScene: any;
 
-/** Le jeton d'un joueur propriétaire est réduit sur la scène affichée. */
-function needsForcedVision(): boolean {
+/** Jeton réduit d'un acteur que ce joueur possède. */
+const isReduced = (tokenDoc: any): boolean => !!tokenDoc?.isOwner && !!tokenDoc.getFlag(MODULE_ID, FLAG);
+
+/** Le joueur possède un jeton réduit sur la scène affichée, et n'a pas sélectionné un autre de ses jetons. */
+function needsRestriction(): boolean {
     const scene = canvas?.scene as any;
     if (!scene || game.user?.isGM || !applies()) return false;
-    const real = realTokenVision(scene);
-    if (real) return false;
-    return scene.tokens.some((t: any) => t.isOwner && t.getFlag(MODULE_ID, FLAG));
+    if (!scene.tokens.some(isReduced)) return false;
+    return !(canvas as any).tokens.controlled.some((t: any) => t.document.isOwner && !isReduced(t.document));
+}
+
+/** Tant que la vue est réduite, un jeton allié observé ou non réduit n'est pas une source de vision. */
+function wrapVisionSource(): void {
+    const prototype = (CONFIG as any).Token.objectClass.prototype;
+    const original = prototype._isVisionSource;
+    prototype._isVisionSource = function (this: any): boolean {
+        const result = original.call(this);
+        if (!restricted) return result;
+        if (!isReduced(this.document)) return false;
+        if (result) return true;
+        // Foundry l'écarte quand un allié observé est sélectionné : le jeton réduit garde alors la vue.
+        if (!this.hasSight || this.document.hidden) return false;
+        return !this.layer.controlled.some((t: any) => isReduced(t.document));
+    };
 }
 
 function realTokenVision(scene: any): boolean {
@@ -197,17 +226,28 @@ function applyDimming(on: boolean): void {
     dimming = sprite;
 }
 
-/** Met à jour la vision forcée du canevas (client du joueur). */
-export function refreshForcedVision(): void {
+/** Met à jour la vue réduite du canevas (client du joueur). */
+export function refreshPlayerVision(): void {
     const scene = canvas?.scene as any;
     if (!scene || !(canvas as any).ready) return;
-    const want = needsForcedVision();
-    if (want === forced) return;
-    forceVision(scene, want);
-    applyDimming(want);
-    // Les sources de vision se recalculent pour la nouvelle valeur de `tokenVision`.
+    const restrict = needsRestriction();
+    const force = restrict && !realTokenVision(scene);
+    if (restrict === restricted && force === forced) return;
+    restricted = restrict;
+    if (force !== forced) {
+        forceVision(scene, force);
+        applyDimming(force);
+    }
+    // Les sources de vision se recalculent pour les nouvelles valeurs.
     for (const token of (canvas as any).tokens.placeables) token.initializeSources();
     (canvas as any).perception.update({ refreshVision: true, refreshLighting: true, refreshOcclusion: true });
+}
+
+/** Le canevas se vide (autre scène, ou la même redessinée) : la scène reprend sa propre valeur. */
+function releasePlayerVision(): void {
+    if (forced) forceVision(forcedScene, false);
+    applyDimming(false);
+    restricted = false;
 }
 
 /** Branche les hooks (appelée au prêt). */
@@ -230,35 +270,30 @@ export function activateDisorientedVision(): void {
     Hooks.on('createToken', (tokenDoc: any) => {
         if (game.user?.isActiveGM && tokenDoc.actor) void syncToken(tokenDoc, sensesLimit(tokenDoc.actor));
     });
-    // Le réglage change : tous les jetons suivent.
-    Hooks.on('closeSettingsConfig', () => void syncAll());
-    Hooks.on('updateSetting', (setting: any) => {
-        if (setting.key === `${MODULE_ID}.${SETTINGS.DISORIENTED_VISION}`) {
-            void syncAll();
-            refreshForcedVision();
-        }
-    });
+    // Le réglage change : tous les jetons suivent. La première fois, Foundry crée le réglage au lieu de le modifier.
+    const onSetting = (setting: any) => {
+        if (setting.key !== `${MODULE_ID}.${SETTINGS.DISORIENTED_VISION}`) return;
+        void syncAll();
+        refreshPlayerVision();
+    };
+    Hooks.on('createSetting', onSetting);
+    Hooks.on('updateSetting', onSetting);
 
     // Client du joueur.
-    Hooks.on('canvasReady', () => {
-        // Une scène quittée récupère sa propre valeur.
-        if (forced && forcedScene && forcedScene !== canvas?.scene) forceVision(forcedScene, false);
-        forced = false;
-        sceneTokenVision = undefined;
-        forcedScene = undefined;
-        dimming = undefined;
-        refreshForcedVision();
-    });
-    Hooks.on('createToken', () => refreshForcedVision());
-    Hooks.on('deleteToken', () => refreshForcedVision());
+    wrapVisionSource();
+    Hooks.on('canvasTearDown', () => releasePlayerVision());
+    Hooks.on('canvasReady', () => refreshPlayerVision());
+    Hooks.on('controlToken', () => refreshPlayerVision());
+    Hooks.on('createToken', () => refreshPlayerVision());
+    Hooks.on('deleteToken', () => refreshPlayerVision());
     Hooks.on('updateToken', (_t: any, change: any) => {
-        if (change?.flags?.[MODULE_ID]) refreshForcedVision();
+        if (change?.flags?.[MODULE_ID]) refreshPlayerVision();
     });
     Hooks.on('updateScene', (scene: any, change: any) => {
         if (scene.id !== canvas?.scene?.id || !('tokenVision' in change)) return;
-        refreshForcedVision();
+        refreshPlayerVision();
     });
 
     void syncAll();
-    if (canvas?.ready) refreshForcedVision();
+    if (canvas?.ready) refreshPlayerVision();
 }

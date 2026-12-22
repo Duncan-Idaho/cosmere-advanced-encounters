@@ -25,7 +25,7 @@ describe('vision limitée', () => {
     const source = { sight: { enabled: false, range: null }, detectionModes: [{ id: 'seeInvisibility', enabled: true, range: 60 }] };
 
     it('borne tous les modes et ajoute la perception de la lumière', () => {
-        const update = limitedVision(snapshot(source), 10, true);
+        const update = limitedVision(snapshot(source), 10);
         expect(update['sight.enabled']).toBe(true);
         expect(update['sight.range']).toBe(10);
         expect(update.detectionModes).toEqual([
@@ -34,12 +34,21 @@ describe('vision limitée', () => {
         ]);
     });
 
-    it('ne touche pas à la portée de vue quand le système la règle', () => {
-        expect('sight.range' in limitedVision(snapshot(source), 10, false)).toBe(false);
+    it('borne la portée choisie à la main, même quand le système règle la vue', () => {
+        const far = snapshot({ sight: { enabled: true, range: null } }, 10);
+        expect(limitedVision(far, 10)['sight.range']).toBe(10);
+        expect(restoredVision(far, 10)['sight.range']).toBeNull();
+    });
+
+    it('une portée réglée par le système suit le rayon des sens, aussi au retour', () => {
+        const original = snapshot({ sight: { enabled: true, range: 10 } }, 10);
+        expect(limitedVision(original, 20)['sight.range']).toBe(20);
+        expect(restoredVision(original, 20)['sight.range']).toBe(20);
+        expect(restoredVision(original, null)['sight.range']).toBeNull();
     });
 
     it('ne rallonge jamais une portée plus courte', () => {
-        const update = limitedVision(snapshot({ detectionModes: [{ id: 'x', range: 5 }], sight: { range: 5 } }), 20, true);
+        const update = limitedVision(snapshot({ detectionModes: [{ id: 'x', range: 5 }], sight: { range: 5 } }), 20);
         expect(update['sight.range']).toBe(5);
         expect(update.detectionModes[0].range).toBe(5);
     });
