@@ -155,8 +155,12 @@ for (const tokenVision of [false, true]) {
                     const p = c.clientCoordinatesFromCanvas(token.center);
                     return { x: p.x, y: p.y };
                 }, CHARACTER);
-                await gm.mouse.move(at.x, at.y);
-                await gm.mouse.click(at.x, at.y, { button: 'right' });
+                // Un clic droit trop proche du précédent compte pour un double-clic, qui n'ouvre pas le HUD : refait jusque-là.
+                await expect(async () => {
+                    await gm.mouse.move(at.x, at.y);
+                    await gm.mouse.click(at.x, at.y, { button: 'right' });
+                    await expect(gm.locator('#token-hud')).toBeVisible({ timeout: 1_000 });
+                }).toPass({ timeout: 20_000 });
                 await gm.locator('#token-hud [data-palette="effects"]').first().click();
                 await gm.locator('#token-hud [data-status-id="disoriented"]').click();
                 await gm.evaluate(() => (canvas as any).tokens.hud.close());
@@ -204,6 +208,9 @@ for (const tokenVision of [false, true]) {
         test('deuxième jeton du joueur : sa vue revient quand il le sélectionne', async () => {
             await addAlly(gm, 'OWNER');
             await expect.poll(() => player.evaluate(() => (canvas as any).tokens.placeables.length)).toBe(4);
+            // Foundry sélectionne d'office, chez son propriétaire, un jeton qui vient d'être posé.
+            await expect.poll(() => player.evaluate(() => (canvas as any).tokens.controlled.length)).toBe(1);
+            await player.evaluate(() => (canvas as any).tokens.releaseAll());
             await setSetting(gm, true);
             await setStatus(gm, true);
             await reduced();
