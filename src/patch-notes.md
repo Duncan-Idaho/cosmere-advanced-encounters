@@ -1,3 +1,17 @@
+### Patch 1.3.1.17
+<sup>2026-12-22</sup>
+
+Disoriented reduces vision in more cases (setting “Disoriented: vision reduced to the senses range”, still off by default), whether or not the scene uses token vision:
+
+- A token whose sight range was set by hand to see far is now reduced too; its own range comes back when the condition ends
+- What allies see (Observer permission) no longer adds to what the Disoriented character's player sees; selecting another token of theirs gives the normal view
+- The view stays right when the scene is redrawn during the condition
+- The setting now applies at once the first time it is saved, even to characters already Disoriented
+- The description of the setting says what it does with and without token vision
+
+<br>
+
+----
 ### Patch 1.3.1.16
 <sup>2026-12-22</sup>
 
