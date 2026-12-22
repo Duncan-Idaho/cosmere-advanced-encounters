@@ -146,29 +146,31 @@ for (const tokenVision of [false, true]) {
             await gm.locator('#settings-config button[type="submit"]').click();
             await expect(gm.locator('#settings-config')).toHaveCount(0);
 
+            const at = await gm.evaluate(async (name) => {
+                const c = canvas as any;
+                c.tokens.activate();
+                const token = c.tokens.placeables.find((t: any) => t.document.name === name);
+                await c.animatePan({ x: token.center.x, y: token.center.y, scale: 1, duration: 0 });
+                const p = c.clientCoordinatesFromCanvas(token.center);
+                return { x: p.x, y: p.y };
+            }, CHARACTER);
+            await gm.mouse.move(at.x, at.y);
+            await gm.mouse.click(at.x, at.y, { button: 'right' });
+            // Un seul HUD pour les deux gestes : un second clic droit trop proche serait un double-clic, qui ouvre la
+            // configuration du jeton. Le HUD se redessine après l'état : la palette est rouverte si elle s'est fermée.
+            const icon = gm.locator('#token-hud [data-status-id="disoriented"]');
             const toggle = async () => {
-                const at = await gm.evaluate(async (name) => {
-                    const c = canvas as any;
-                    c.tokens.activate();
-                    const token = c.tokens.placeables.find((t: any) => t.document.name === name);
-                    await c.animatePan({ x: token.center.x, y: token.center.y, scale: 1, duration: 0 });
-                    const p = c.clientCoordinatesFromCanvas(token.center);
-                    return { x: p.x, y: p.y };
-                }, CHARACTER);
-                // Un clic droit trop proche du précédent compte pour un double-clic, qui n'ouvre pas le HUD : refait jusque-là.
                 await expect(async () => {
-                    await gm.mouse.move(at.x, at.y);
-                    await gm.mouse.click(at.x, at.y, { button: 'right' });
-                    await expect(gm.locator('#token-hud')).toBeVisible({ timeout: 1_000 });
+                    if (!(await icon.isVisible())) await gm.locator('#token-hud button[data-palette="effects"]').click({ timeout: 1_000 });
+                    await expect(icon).toBeVisible({ timeout: 1_000 });
                 }).toPass({ timeout: 20_000 });
-                await gm.locator('#token-hud [data-palette="effects"]').first().click();
-                await gm.locator('#token-hud [data-status-id="disoriented"]').click();
-                await gm.evaluate(() => (canvas as any).tokens.hud.close());
+                await icon.click();
             };
             await toggle();
             await reduced();
             await toggle();
             await full();
+            await gm.evaluate(() => (canvas as any).tokens.hud.close());
         });
 
         test('réglage mis pour la première fois alors que l’état est déjà là', async () => {
