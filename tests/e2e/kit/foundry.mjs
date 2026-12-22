@@ -90,6 +90,24 @@ export async function poserReglage(page, cle, valeur) {
   }, { cle, valeur });
 }
 
+/**
+ * Attend le repos de la page (le module d'essai a chargé repos.mjs) : ni gestionnaire de hook ni demande au serveur en
+ * attente pendant deux allers-retours de suite. Rend false si le repos n'est pas venu dans la limite (ms) : par exemple
+ * un gestionnaire qui attend la réponse à un dialogue. À appeler après avoir vu l'effet du geste, quand il en a un.
+ */
+export async function attendreRepos(page, { limite = 10_000 } = {}) {
+  return page.evaluate(async (limite) => {
+    const repos = globalThis[Symbol.for('banc.repos')];
+    if (!repos) throw new Error('attente de repos absente : le module d\'essai doit charger repos.mjs (suivreHooks)');
+    return repos.attendre(limite);
+  }, limite);
+}
+
+/** Oublie ce qui reste en attente dans la page ; sans effet si repos.mjs n'est pas chargé. */
+export async function oublierAttentes(page) {
+  await page.evaluate(() => globalThis[Symbol.for('banc.repos')]?.oublier());
+}
+
 /** Ferme les fenêtres ouvertes (fiches, dialogues) d'une session, sans toucher à l'interface fixe. */
 export async function fermerFenetres(page) {
   await page.evaluate(async () => {
@@ -100,6 +118,57 @@ export async function fermerFenetres(page) {
     }
     await Promise.allSettled(fermer);
   });
+}
+
+/** Retire les notifications affichées ou en file d'une session : un essai qui les compte ne voit que les siennes. */
+export async function viderNotifications(page) {
+  await page.evaluate(() => { ui.notifications?.clear?.(); });
+}
+
+/**
+ * Remise propre au module d'essai (api.remiseAZero, si elle existe) dans la page d'un joueur : seul l'état gardé en
+ * mémoire y compte. Un module d'essai qui y écrit des documents sans regarder `game.user.isGM` est refusé par Foundry :
+ * l'échec n'arrête rien, son message est rendu (null si tout va bien).
+ */
+export async function remettreModuleEssai(page, moduleEssai, { limite = 5000 } = {}) {
+  return page.evaluate(async ({ moduleEssai, limite }) => {
+    const api = game.modules.get(moduleEssai)?.api;
+    if (!api?.remiseAZero) return null;
+    let minuterie;
+    try {
+      return await Promise.race([
+        (async () => { await api.remiseAZero(); return null; })(),
+        new Promise((r) => { minuterie = setTimeout(() => r(`pas finie après ${limite} ms`), limite); }),
+      ]);
+    } catch (e) {
+      return String(e?.message ?? e);
+    } finally {
+      clearTimeout(minuterie);
+    }
+  }, { moduleEssai, limite });
+}
+
+/**
+ * Remise à zéro de toutes les sessions ouvertes, sans reconnexion : fenêtres fermées partout, monde remis par le MJ
+ * (remettreAZero), état du module d'essai remis chez les autres, puis notifications et attentes de repos oubliées.
+ * @param {{ page }} mj session MJ
+ * @param {Iterable<{ page, utilisateur?: string }>} sessions sessions ouvertes (celle du MJ comprise ou non)
+ * @param {object} [o] options de remettreAZero, et `avertir(ligne)` : reçoit l'échec d'une remise chez un joueur
+ */
+export async function remettreSessionsAZero(mj, sessions, { moduleEssai = null, toutSupprimer, avertir = console.warn } = {}) {
+  const toutes = new Set([mj, ...sessions]);
+  for (const s of toutes) await fermerFenetres(s.page);
+  const bilan = await remettreAZero(mj.page, { moduleEssai, toutSupprimer });
+  for (const s of toutes) {
+    if (s !== mj && moduleEssai) {
+      const echec = await remettreModuleEssai(s.page, moduleEssai);
+      if (echec) avertir(`[banc] ${moduleEssai} : remiseAZero en échec chez ${s.utilisateur} (écrire seulement si game.user.isGM) : ${echec}`);
+    }
+    await viderNotifications(s.page);
+    // Un gestionnaire resté en attente (dialogue fermé sans réponse) ne bloque pas l'essai suivant.
+    await oublierAttentes(s.page);
+  }
+  return bilan;
 }
 
 /**

@@ -3,15 +3,16 @@
 // - `mj` et `joueur` : sessions connectées une fois par worker (le MJ d'abord), jamais par essai.
 // - `marque` : la marque de l'essai, à poser sur chaque document qu'il crée (marquer(donnees, marque)).
 // - `reglages.poser('module.cle', valeur)` : réglage remis à sa valeur d'avant à la fin de l'essai.
-// - remise à zéro automatique après chaque essai, par l'API : remise du module d'essai, documents marqués supprimés,
-//   combats fermés, fenêtres fermées. Ni reconnexion ni rechargement.
+// - remise à zéro automatique après chaque essai, par l'API : remise du module d'essai (dans chaque session), documents
+//   marqués supprimés, combats fermés, fenêtres fermées, notifications vidées, attentes de repos oubliées (repos.mjs).
+//   Ni reconnexion ni rechargement.
 //
 //   import { creerFixtures } from './<dossier du kit>/fixtures.mjs';
 //   export const test = creerFixtures({ moduleEssai: 'mon-module-essais' });
 //   export { expect } from '@playwright/test';
 
 import { test as base } from '@playwright/test';
-import { connecter, fermerFenetres, poserReglage, quitter, remettreAZero } from './foundry.mjs';
+import { connecter, poserReglage, quitter, remettreSessionsAZero } from './foundry.mjs';
 
 function adresseInstance() {
   const url = process.env.FOUNDRY_BANCS_INSTANCE;
@@ -24,12 +25,19 @@ function adresseInstance() {
  * @param {string} [o.mj] utilisateur MJ
  * @param {string} [o.joueur] utilisateur joueur (créé par la mise en place)
  * @param {boolean} [o.canvas] sessions avec le canvas (plus lent ; seulement si les essais le demandent)
- * @param {string} [o.moduleEssai] module d'essai qui expose api.remiseAZero()
+ * @param {string} [o.moduleEssai] module d'essai qui expose api.remiseAZero(), appelée dans chaque session
  * @param {string[]} [o.toutSupprimer] collections vidées entièrement après chaque essai (par défaut les combats)
  */
 export function creerFixtures({ mj = 'Gamemaster', joueur = 'Joueur', canvas = false, moduleEssai = null, toutSupprimer = ['combats'] } = {}) {
-  // Sessions ouvertes dans ce worker : leurs fenêtres sont fermées après chaque essai.
+  // Sessions ouvertes dans ce worker : toutes sont remises à zéro après chaque essai.
   const sessions = new Set();
+  // Le même échec revient à chaque essai : dit une fois.
+  const dits = new Set();
+  const avertir = (ligne) => {
+    if (dits.has(ligne)) return;
+    dits.add(ligne);
+    console.warn(ligne);
+  };
   const ouvrir = async (navigateur, utilisateur) => {
     const session = await connecter(navigateur, adresseInstance(), utilisateur, { canvas });
     sessions.add(session);
@@ -73,8 +81,7 @@ export function creerFixtures({ mj = 'Gamemaster', joueur = 'Joueur', canvas = f
 
     remiseAZero: [async ({ mj: session }, use) => {
       await use();
-      for (const s of sessions) await fermerFenetres(s.page);
-      await remettreAZero(session.page, { moduleEssai, toutSupprimer });
+      await remettreSessionsAZero(session, sessions, { moduleEssai, toutSupprimer, avertir });
     }, { auto: true }],
   });
 }
