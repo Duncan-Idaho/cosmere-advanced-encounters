@@ -83,6 +83,25 @@ const mask = (page: Page) =>
 
 const sceneData = (gm: Page) => gm.evaluate(() => JSON.stringify((game as any).scenes.getName('Scène démo')._source.tokenVision));
 
+/**
+ * Enregistre la fenêtre des réglages. Selon la version du système (Cosmere 3.2.0, la première fois), Foundry propose
+ * alors de recharger la page : accepter, et attendre la page du MJ rechargée. La fenêtre n'est pas exigée.
+ */
+async function saveSettings(gm: Page) {
+    const settings = gm.locator('#settings-config');
+    const reload = gm.locator('#reload-world-confirm');
+    await settings.locator('button[type="submit"]').click();
+    // La fenêtre des réglages reste ouverte tant que la question attend sa réponse.
+    await expect.poll(async () => (await reload.isVisible()) || (await settings.count()) === 0).toBe(true);
+    if (await reload.isVisible()) {
+        const loaded = gm.waitForEvent('load');
+        await reload.locator('button[data-action="yes"]').click();
+        await loaded;
+        await waitForReady(gm);
+    }
+    await expect(settings).toHaveCount(0);
+}
+
 for (const tokenVision of [false, true]) {
     test.describe(`vue Disoriented, scène ${tokenVision ? 'avec' : 'sans'} vision des jetons`, () => {
         let gm: Page;
@@ -143,8 +162,7 @@ for (const tokenVision of [false, true]) {
             }, MODULE_ID);
             const box = gm.locator(`#settings-config [name="${MODULE_ID}.disorientedVision"]`);
             await box.click();
-            await gm.locator('#settings-config button[type="submit"]').click();
-            await expect(gm.locator('#settings-config')).toHaveCount(0);
+            await saveSettings(gm);
 
             const at = await gm.evaluate(async (name) => {
                 const c = canvas as any;
