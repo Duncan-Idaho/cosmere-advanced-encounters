@@ -1,10 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { limitedVision, restoredVision, sensesLimit, snapshot } from '@module/disoriented-vision';
+import { asRecordModes, limitedVision, restoredVision, sensesLimit, snapshot } from '@module/disoriented-vision';
 
 beforeEach(() => {
     const g = globalThis as any;
     g.game = { settings: { get: () => true } };
-    g.foundry = { utils: { deepClone: (v: any) => JSON.parse(JSON.stringify(v)) } };
+    g.foundry = {
+        utils: { deepClone: (v: any) => JSON.parse(JSON.stringify(v)) },
+        data: { operators: { ForcedReplacement: { create: (value: any) => ({ remplace: value }) } } },
+    };
 });
 
 const acteur = (range: number, { status = true, affected = true }: { status?: boolean; affected?: boolean } = {}) => ({
@@ -58,6 +61,35 @@ describe('vision limitée', () => {
             'sight.enabled': false,
             'sight.range': null,
             detectionModes: source.detectionModes,
+        });
+    });
+});
+
+// Foundry 14 : les modes de détection du jeton sont un objet indexé par identifiant (portée illimitée : null).
+describe('vision limitée, modes de détection de Foundry 14', () => {
+    const source = { sight: { enabled: false, range: null }, detectionModes: { seeInvisibility: { enabled: true, range: null } } };
+
+    it('borne tous les modes et ajoute la perception de la lumière', () => {
+        expect(limitedVision(snapshot(source), 10).detectionModes).toEqual({
+            seeInvisibility: { enabled: true, range: 10 },
+            lightPerception: { enabled: true, range: 10 },
+        });
+    });
+
+    it('ne rallonge jamais une portée plus courte', () => {
+        const short = snapshot({ detectionModes: { lightPerception: { enabled: false, range: 5 } } });
+        expect(limitedVision(short, 20).detectionModes).toEqual({ lightPerception: { enabled: false, range: 5 } });
+    });
+
+    it('la remise remplace les modes : le mode ajouté ne reste pas', () => {
+        expect(restoredVision(snapshot(source)).detectionModes).toEqual({ remplace: source.detectionModes });
+    });
+
+    it('valeurs d’origine gardées en liste (monde passé de Foundry 13 à 14) : lues comme un objet', () => {
+        const kept = snapshot({ detectionModes: [{ id: 'seeInvisibility', enabled: true, range: 60 }] });
+        expect(limitedVision(asRecordModes(kept), 10).detectionModes).toEqual({
+            seeInvisibility: { enabled: true, range: 10 },
+            lightPerception: { enabled: true, range: 10 },
         });
     });
 });

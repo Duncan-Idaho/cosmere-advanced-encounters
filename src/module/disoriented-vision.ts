@@ -15,15 +15,23 @@ const UNLIMITED = 1_000_000;
 
 const applies = () => !!getModuleSetting(SETTINGS.DISORIENTED_VISION);
 
+/** Un mode de détection d'un jeton (`range` null : sans limite). */
+interface DetectionMode {
+    enabled?: boolean;
+    range?: number | null;
+}
+/** Foundry 13 : une liste ; Foundry 14 : un objet indexé par identifiant. */
+type DetectionModes = (DetectionMode & { id: string })[] | Record<string, DetectionMode>;
+
 export interface VisionSource {
     sight?: { enabled?: boolean; range?: number | null };
-    detectionModes?: { id: string; enabled?: boolean; range?: number | null }[];
+    detectionModes?: DetectionModes;
 }
 
 export interface VisionOriginal {
     sightEnabled: boolean;
     sightRange: number | null;
-    detectionModes: any[];
+    detectionModes: any;
     /** La portée de vue suivait le rayon des sens (automatisation du système) : elle le suit encore au retour. */
     followsSenses?: boolean;
 }
@@ -54,15 +62,32 @@ export function snapshot(source: VisionSource, systemRange?: number | null): Vis
     };
 }
 
+/** Valeurs d'origine gardées en liste (Foundry 13), mises sous la forme de Foundry 14. */
+export function asRecordModes(original: VisionOriginal): VisionOriginal {
+    if (!Array.isArray(original.detectionModes)) return original;
+    const modes = Object.fromEntries(original.detectionModes.map(({ id, ...mode }: any) => [id, mode]));
+    return { ...original, detectionModes: modes };
+}
+
+/** Tous les modes bornés au rayon, perception de la lumière comprise. */
+function limitedModes(modes: DetectionModes, limit: number): DetectionModes {
+    // Ce mode est ajouté par Foundry à l'exécution quand il manque : le rayon se pose sur lui explicitement.
+    const light = { enabled: true, range: limit };
+    const limited = (mode: DetectionMode) => ({ ...mode, range: bound(mode.range, limit) });
+    if (Array.isArray(modes)) {
+        const list = modes.map((m) => ({ ...m, ...limited(m) }));
+        return list.some((m) => m.id === 'lightPerception') ? list : [...list, { id: 'lightPerception', ...light }];
+    }
+    const record = Object.fromEntries(Object.entries(modes).map(([id, mode]) => [id, limited(mode)]));
+    return { ...record, lightPerception: record.lightPerception ?? light };
+}
+
 /** Mise à jour du jeton pour un rayon donné, à partir de ses valeurs d'origine. */
 export function limitedVision(original: VisionOriginal, limit: number): Record<string, any> {
-    const modes: any[] = original.detectionModes.map((m) => ({ ...m, range: bound(m.range, limit) }));
-    // Ce mode est ajouté par Foundry à l'exécution quand il manque : le rayon se pose sur lui explicitement.
-    if (!modes.some((m) => m.id === 'lightPerception')) modes.push({ id: 'lightPerception', enabled: true, range: limit });
     return {
         'sight.enabled': true,
         'sight.range': original.followsSenses ? limit : bound(original.sightRange, limit),
-        detectionModes: modes,
+        detectionModes: limitedModes(original.detectionModes, limit),
     };
 }
 
@@ -71,7 +96,10 @@ export function restoredVision(original: VisionOriginal, systemRange?: number | 
     return {
         'sight.enabled': original.sightEnabled,
         'sight.range': original.followsSenses && systemRange !== undefined ? systemRange : original.sightRange,
-        detectionModes: original.detectionModes,
+        // Un objet se fusionne avec celui du jeton : on le remplace, sinon le mode ajouté resterait.
+        detectionModes: Array.isArray(original.detectionModes)
+            ? original.detectionModes
+            : (foundry as any).data.operators.ForcedReplacement.create(original.detectionModes),
     };
 }
 
@@ -85,24 +113,32 @@ function systemSightRange(actor: any): number | null | undefined {
 /** Écrit (ou remet) la vision d'un jeton selon le rayon voulu. Le MJ actif seulement. */
 export async function syncToken(tokenDoc: any, limit: number | null): Promise<void> {
     const flagged = tokenDoc.getFlag(MODULE_ID, FLAG) as { original: VisionOriginal; limit: number } | undefined;
+    // Monde passé en Foundry 14 pendant une réduction : le drapeau garde l'ancienne forme.
+    const kept = flagged && !Array.isArray(tokenDoc._source.detectionModes) ? asRecordModes(flagged.original) : flagged?.original;
     if (limit === null) {
-        if (!flagged) return;
+        if (!kept) return;
         await tokenDoc.update({
-            ...restoredVision(flagged.original, systemSightRange(tokenDoc.actor)),
+            ...restoredVision(kept, systemSightRange(tokenDoc.actor)),
             [`flags.${MODULE_ID}.-=${FLAG}`]: null,
         });
         return;
     }
-    const original = flagged?.original ?? snapshot(tokenDoc._source, systemSightRange(tokenDoc.actor));
+    const original = kept ?? snapshot(tokenDoc._source, systemSightRange(tokenDoc.actor));
     const update = limitedVision(original, limit);
     if (flagged && flagged.limit === limit && sameVision(tokenDoc._source, update)) return;
     update[`flags.${MODULE_ID}.${FLAG}`] = { original, limit };
     await tokenDoc.update(update);
 }
 
+/** Mêmes modes, quel que soit l'ordre des clés d'un objet. */
+function sameModes(a: any, b: any): boolean {
+    const sorted = (modes: any) => JSON.stringify(Object.entries(modes ?? {}).sort(([x], [y]) => x.localeCompare(y)));
+    return sorted(a) === sorted(b);
+}
+
 function sameVision(source: any, update: Record<string, any>): boolean {
     return (
-        JSON.stringify(source.detectionModes) === JSON.stringify(update.detectionModes) &&
+        sameModes(source.detectionModes, update.detectionModes) &&
         source.sight?.range === update['sight.range'] &&
         source.sight?.enabled === true
     );
