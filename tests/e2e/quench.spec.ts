@@ -1,11 +1,9 @@
 // Lots Quench du fork, lancés dans la page du MJ (les lots de l'amont échouent déjà sur l'amont non modifié).
-import { GENERATION, MODULE_ID } from './constants';
+import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors } from './foundry';
 
 for (const [batch, count] of [['action-movement', 8], ['action-rules', 8], ['triggered', 6], ['afflicted', 5], ['turn-states', 5]] as const) test(`lot Quench ${batch} : ${count} sur ${count}`, async ({ gmSession: gm }) => {
-    // Le système non porté refuse en V14 les actions d'essai de ce lot (comme `triggered.spec.ts`).
-    test.skip(GENERATION !== 13 && batch === 'triggered', 'actions d’essai refusées par le système en Foundry 14');
     // La session MJ du worker (avec canvas : le lot crée ses jetons sur la scène affichée).
     const errorsBefore = moduleErrors(gm).length;
     const report = await gm.page.evaluate(async (id) => {

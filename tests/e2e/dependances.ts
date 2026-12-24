@@ -1,18 +1,16 @@
-// Modules du banc qui ne viennent pas du service (Quench, Cosmere Advanced Cards) et système pour Foundry 14 :
+// Modules du banc qui ne viennent pas du service (Quench, Cosmere Advanced Cards) :
 // téléchargés une fois dans .cache/, somme SHA256 vérifiée, puis liés dans l'instance.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { installDir, installFile } from './cache';
+import { installDir } from './cache';
 
 const TAR = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 // Cosmere Advanced Cards, pour l'essai avec les deux modules (`playwright.cards.config.ts`) : sa carte « retirer Unconscious ».
 /** Dernière release de Cosmere Advanced Cards ; le tag n'a pas toujours le préfixe « v » (0.4.0 : v0.4.0, 0.5.x : 0.5.x). */
 const CARDS = { version: '0.5.1', tag: '0.5.1', sha256: '12fbaa16709ac8f3ff6471ca9db40db40c42b495a315f7e46b1d8e143c70db12' };
 const QUENCH = { version: '0.10.0', sha256: 'd0403332fe9d28e666b2b82c280ad070c71b41cb85744c0ab879857c28d32866' };
-// Version publiée du système, sans version V14 : voir `forceSystem` (instance.ts).
-const SYSTEM = { version: '3.1.2', sha256: '38eefcdfee33c207168eb91bb99dad21dbd026972820059c672559de3faf9fe1' };
 
 function extract(zip: Buffer, folder: string): void {
     writeFileSync(path.join(folder, 'module.zip'), zip);
@@ -53,19 +51,4 @@ export async function fetchCards(): Promise<string> {
         rmSync(path.join(partial, 'module.zip'));
     });
     return folder;
-}
-
-/** Télécharge le système (une fois, somme vérifiée) et rend son zip. */
-export async function fetchSystem(): Promise<string> {
-    const zipPath = path.resolve('.cache', `cosmere-rpg-${SYSTEM.version}.zip`);
-    if (!existsSync(zipPath)) {
-        const tag = `release-${SYSTEM.version}`;
-        const url = `https://github.com/the-metalworks/cosmere-rpg/releases/download/${tag}/cosmere-rpg-${tag}.zip`;
-        const response = await fetch(url);
-        if (!response.ok) throw new Error(`Système : ${url} répond ${response.status}`);
-        installFile(zipPath, Buffer.from(await response.arrayBuffer()));
-    }
-    const sha256 = createHash('sha256').update(readFileSync(zipPath)).digest('hex');
-    if (sha256 !== SYSTEM.sha256) throw new Error(`Système : somme SHA256 inattendue (${sha256})`);
-    return zipPath;
 }

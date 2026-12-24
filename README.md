@@ -10,6 +10,8 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > to a combatant.
 >
 > - Requires the **Cosmere RPG system 3** (verified on 3.1.2). Worlds still on system 2.x should keep the original.
+> - Runs on Foundry 13 and 14. On Foundry 14 it was tested with a Cosmere system ported to that version (3.2.0.1, not an
+>   upstream release), without the rules modules.
 > - Install: uninstall the original module, then install with the manifest
 >   `https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/latest/download/module.json`.
 >   Going back: uninstall the fork and install the original from Foundry's package browser.
@@ -226,13 +228,13 @@ the in-game tests stop with "banc en jeu non disponible". The bench kit is in `t
 ```
 npm run test:e2e                         # build, then Playwright + Quench through the bench service
 npm run test:e2e:cards                   # with Cosmere Advanced Cards
-npm run test:e2e:v14                     # Foundry 14, own test instance, without the content modules
+npm run test:e2e:v14                     # Foundry 14, through the bench service, without the content modules
 MANIFEST_URL=<…/module.json> npm run test:release   # installs a published release by its manifest URL (own instance)
 ```
 
-The Cosmere system has no Foundry 14 release yet: `test:e2e:v14` installs system 3.1.2 in its own test instance and removes
-`compatibility.maximum` from its manifest. Parts of that system break on Foundry 14; the module's manifest accepts Foundry 14
-but stays `verified` for Foundry 13. `test:e2e:v14` and `test:release` start their own instance with the launcher in
+The Cosmere system has no upstream Foundry 14 release: `test:e2e:v14` uses the ported system that the bench service provides
+for that version. The rules modules are not available there, so tests on their content run on Foundry 13 only.
+`test:release` starts its own instance with the launcher in
 `tests/e2e/lanceur/`: `E2E_KEEP=1` leaves it running after the tests, `E2E_INSTANCE` names it; it is separate from your
 own Foundry data and is stopped by its pid.
 
