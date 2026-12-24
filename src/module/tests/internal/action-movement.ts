@@ -37,9 +37,7 @@ export function registerActionMovementTestBatch(quench: Quench){
 
                 /** Action d'essai : coût d'une action, dépense de focus et test de compétence (deux dialogues du système). */
                 async function testAction(systemId: string): Promise<any> {
-                    // En V14, le système (non porté) refuse des données partielles : on part d'une action complète.
-                    const base = game.release!.generation >= 14 ? (await findSystemAction(SYSTEM_ACTION_FULL_SPEED)).toObject() : {};
-                    const [item] = await actor().createEmbeddedDocuments("Item", [foundry.utils.mergeObject(base, {
+                    const [item] = await actor().createEmbeddedDocuments("Item", [{
                         name: `Automated ${systemId}`,
                         type: "action",
                         system: {
@@ -59,7 +57,7 @@ export function registerActionMovementTestBatch(quench: Quench){
                             },
                             skillTest: { skill: "ath" },
                         },
-                    })]);
+                    }]);
                     return item;
                 }
 

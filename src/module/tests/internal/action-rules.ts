@@ -5,14 +5,11 @@ import { ActorType, TurnSpeed } from "@src/declarations/cosmere-rpg/types/cosmer
 import { CheckActionUsabilityOptions, getAllModuleSettings, RefreshCombatantActionsWhenOptions, setAllModuleSettings, setModuleSetting, SETTINGS } from "@src/module/settings";
 import { createTestCombat, endTurn, getRemainingBaseActions, helperCombatant, setHelperCombat, setHelperCombatant, startTurn, teardownTestCombat, TestCombat } from "../helpers";
 import { clickUseOnSheet, waitFor } from "../helpers/sheet";
-import { builtinKey } from "@src/module/movement/engine";
 
 const FILTER = 'cae-quench.reserved';
 const TEST_RESERVED = 'cae-quench-reserved';
 const TEST_OTHER = 'cae-quench-other';
 const TEST_FREE = 'cae-quench-free';
-/** Action du système servant de modèle en V14 (empreinte de son identifiant). */
-const SYSTEM_ACTION = 'a192d6c73cbae6e076a32e0bb33114a66ff8cdf346d9b36fe87316f5a5bba04c';
 
 export function registerActionRulesTestBatch(quench: Quench){
     quench.registerBatch(
@@ -33,17 +30,11 @@ export function registerActionRulesTestBatch(quench: Quench){
                 /** Action d'essai : une action, sans dialogue du système. */
                 async function use(systemId: string): Promise<void> {
                     const actor = helperCombatant.actor as any;
-                    let base = {};
-                    // En V14, le système (non porté) refuse des données partielles : on part d'une action complète.
-                    if(game.release!.generation >= 14){
-                        const documents = await (game.packs!.get("cosmere-rpg.actions") as any).getDocuments();
-                        base = documents.find((i: any) => builtinKey(i.system.id) === SYSTEM_ACTION).toObject();
-                    }
-                    const [item] = await actor.createEmbeddedDocuments("Item", [foundry.utils.mergeObject(base, {
+                    const [item] = await actor.createEmbeddedDocuments("Item", [{
                         name: `Automated ${systemId}`,
                         type: "action",
                         system: { id: systemId, type: "basic", activation: { type: "utility", cost: { type: "act", value: 1 } } },
-                    })]);
+                    }]);
                     const avant = usedCount();
                     await clickUseOnSheet(actor, item);
                     await waitFor(() => usedCount() > avant, "action counted");
