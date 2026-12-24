@@ -1,3 +1,15 @@
+### Patch 1.3.1.20
+<sup>2026-12-24</sup>
+
+Foundry 14:
+
+- Fixed: the Disoriented vision limit did not apply on Foundry 14
+- Verified on Foundry 14, with a Cosmere system ported to that version (3.2.0.1, not an upstream release). The rules
+  modules were **not** tested on Foundry 14
+
+<br>
+
+----
 ### Patch 1.3.1.19
 <sup>2026-12-22</sup>
 
