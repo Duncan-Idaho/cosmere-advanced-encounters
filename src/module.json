@@ -2,7 +2,7 @@
     "id": "cosmere-advanced-encounters",
     "title": "Cosmere Advanced Encounters (fork)",
     "description": "",
-    "version": "1.9.0.1",
+    "version": "1.9.0.2",
     "library": "false",
     "compatibility": {
         "minimum": 13,
@@ -36,8 +36,7 @@
                 "type": "module",
                 "manifest": "https://github.com/Duncan-Idaho/cosmere-enhanced-system/releases/latest/download/module.json",
                 "compatibility": {
-                    "minimum": "1.0.0",
-                    "verified": "1.0.0"
+                    "minimum": "1.0.0"
                 }
             }
         ]
@@ -62,7 +61,7 @@
     ],
     "url": "https://github.com/Duncan-Idaho/cosmere-advanced-encounters",
     "manifest": "https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/latest/download/module.json",
-    "download": "https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/download/release-1.9.0.1/cosmere-advanced-encounters-release-1.9.0.1.zip",
+    "download": "https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/download/release-1.9.0.2/cosmere-advanced-encounters-release-1.9.0.2.zip",
     "license": "LICENSE",
     "readme": "README.md"
 }

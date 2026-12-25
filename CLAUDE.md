@@ -13,7 +13,7 @@ Le suivi du travail est dans les issues de ce dépôt.
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 (vérifiée, sans contenu des modules de règles) | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
-| Socle `cosmere-enhanced-system` | 1.0.0 (minimum exigé par `module.json`, sans repli) | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.0.0` |
+| Socle `cosmere-enhanced-system` | 1.0.0 (minimum exigé par `module.json`, sans repli ; pas de `verified` : Foundry 13 avertit alors à tort quand la version convient) | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.0.0` |
 | Cosmere Advanced Cards (banc `cards`) | 0.5.1 (tag `0.5.1` ; avant, `v0.4.0`) ; à remplacer par sa première version faite pour le socle, que les 0.5.x n'acceptent pas : banc injouable d'ici là | `Duncan-Idaho/cosmere-advanced-cards`, release |
 | Amont | 1.3.1 | `posadist-revolution/cosmere-advanced-encounters`, tag `release-1.3.1` (lecture seule) |
 

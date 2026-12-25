@@ -1,4 +1,4 @@
-# Cosmere Advanced Encounters (fork): Release 1.9.0.1, pre-release of 2.0
+# Cosmere Advanced Encounters (fork): Release 1.9.0.2, pre-release of 2.0
 <sup>2026-12-25</sup>
 
 **Back up your world, and install everything before you launch it.** From this version on, the module requires
@@ -25,6 +25,7 @@ This is a pre-release: try it on a copy of your world.
   penalized nor freed
 - Update between two fights: in a fight already under way, a reaction taken by a condition before the update comes back
   only at the next refresh
+- 1.9.0.2 only removes a false “Compatibility Risk” shown on Cosmere Enhanced System in Foundry's module list
 
 ## For other modules
 
@@ -37,6 +38,6 @@ This is a pre-release: try it on a copy of your world.
 
 ## Install
 This pre-release, in Foundry's “Manifest URL” field:
-`https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/download/release-1.9.0.1/module.json`
+`https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/download/release-1.9.0.2/module.json`
 
 The usual address keeps giving the last stable version, and Foundry's “Update” button goes back to it.
