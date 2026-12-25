@@ -1,3 +1,11 @@
+### Release 2.0.0
+<sup>2026-12-25</sup>
+
+Requires Cosmere Enhanced System 1.1.0 or later. See the notes of the release for what to do before relaunching your world.
+
+<br>
+
+----
 ### Patch 1.9.0.2 (pre-release of 2.0)
 <sup>2026-12-25</sup>
 

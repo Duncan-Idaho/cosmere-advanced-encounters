@@ -41,6 +41,7 @@ describe('un état change en cours de rencontre', () => {
         id,
         actor,
         isBoss: true,
+        isOwner: true,
         loseReactions: vi.fn(async () => undefined),
         returnConditionReactions: vi.fn(async () => undefined),
         recountConditions: vi.fn(async () => undefined),
@@ -54,6 +55,7 @@ describe('un état change en cours de rencontre', () => {
         before: { active: true, duration: { expiry: null }, start: { combatant: null } },
         after: { active: true },
         reason: { rule: 'manual' },
+        user: 'moi',
         ...extra,
     });
     /** Un boss (deux combattants) et un autre personnage ; le tour du second combattant du boss est en cours. */
@@ -119,6 +121,18 @@ describe('un état change en cours de rencontre', () => {
         const { lent } = rencontre();
         await onStateChange(change('surprised', 'removed', { after: null, reason: { rule: 'surprised.turnEnd' } }));
         expect(lent.recountConditions).not.toHaveBeenCalled();
+    });
+
+    it.each([
+        ['auteur du changement', 'moi', true, 1],
+        ['autre joueur propriétaire', 'autre', true, 0],
+        ['auteur sans droit sur le combattant', 'moi', false, 0],
+    ])('sans MJ, %s : %s, droits %s, %i écriture', async (_cas, user, isOwner, count) => {
+        world.activeGM = world.gmOnline = false;
+        const { lent } = rencontre('stunned');
+        lent.isOwner = isOwner;
+        await onStateChange(change('stunned', 'applied', { user }));
+        expect(lent.loseReactions).toHaveBeenCalledTimes(count);
     });
 
     it.each(['autre client', 'réglage désactivé'])('%s : rien', async (cas) => {

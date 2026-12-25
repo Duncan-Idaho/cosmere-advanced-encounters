@@ -3,7 +3,7 @@
 // même en échec. Le contenu premium (modules de règles) vient du cache du service. Sans service : « banc en jeu non
 // disponible », sans repli.
 import { miseEnPlace } from './kit/mise-en-place.mjs';
-import { BASELINE, CONTENT_MODULES, ENHANCED_SYSTEM, FIXTURES_ID, GENERATION, GM, MODULE_ID, PLAYER } from './constants';
+import { BASELINE, CONTENT_MODULES, ENHANCED_SYSTEM, FIXTURES_ID, GENERATION, GM, MODULE_ID, PLAYER, SECOND_PLAYER } from './constants';
 import { enhancedSystemCopy, fetchBaseline, fetchCards, fetchQuench } from './dependances';
 import { seedWorld } from './seed';
 
@@ -28,7 +28,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
         modules: [...(BASELINE ? [] : [ENHANCED_SYSTEM]), 'quench', FIXTURES_ID, ...content, ...(withCards ? ['cosmere-advanced-cards'] : [])],
         generation: String(GENERATION),
         mj: GM,
-        joueurs: [PLAYER],
+        joueurs: [PLAYER, SECOND_PLAYER],
         preparer: seedWorld,
     });
     try {

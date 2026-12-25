@@ -3,7 +3,7 @@
 // (`parity.json`) est écrit en jouant la 1.3.1.20 publiée : `npm run test:e2e:baseline`.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { BASELINE, MARK, MODULE_ID } from './constants';
+import { BASELINE, MARK, MODULE_ID, PLAYER } from './constants';
 import { expect, test } from './fixtures';
 import { settled } from './foundry';
 
@@ -11,9 +11,11 @@ const REFERENCE = 'tests/e2e/parity.json';
 
 type Who = 'pj' | 'pnj' | 'boss';
 type Step =
-    | { do: 'start' | 'end' | 'round' }
+    | { do: 'start' | 'round' }
+    /** Finit le tour en cours. `click` : le joueur, à la souris. */
+    | { do: 'end'; click?: boolean }
     /** Prend le tour ; pour un boss, la ligne de cette vitesse. */
-    | { do: 'turn'; who: Who; line?: 'fast' | 'slow' }
+    | { do: 'turn'; who: Who; line?: 'fast' | 'slow'; click?: boolean }
     | { do: 'state'; who: Who; status: string; active?: boolean };
 
 interface Scenario {
@@ -90,18 +92,30 @@ const SCENARIOS: Scenario[] = [
     },
 ];
 
+/** Le joueur prend et finit lui-même le tour de son personnage, à la souris, à chacun des deux rounds. */
+const PLAYER_ROUND: Step[] = [{ do: 'turn', who: 'pj', click: true }, { do: 'end', click: true }];
+const PLAYED: Step[] = [START, turn('boss', 'fast'), END, ...PLAYER_ROUND, turn('boss', 'slow'), ROUND, ...PLAYER_ROUND, turn('pnj'), ROUND, ...PLAYER_ROUND];
+SCENARIOS.push(
+    ...['afflicted', 'empowered', 'surprised'].map((status) => ({ name: `${status}, tour du joueur à la souris`, before: everyone(status), steps: PLAYED })),
+    {
+        name: 'Afflicted et Empowered reçus pendant le tour du joueur à la souris',
+        steps: [START, PLAYER_ROUND[0]!, state('pj', 'afflicted'), state('pj', 'empowered'), PLAYER_ROUND[1]!, ROUND, ...PLAYER_ROUND],
+    },
+);
+
 /** Trois personnages neufs, une rencontre pas encore lancée. */
 const prepare = (gm: Page, { before = {}, fast = [] }: Scenario) =>
     gm.evaluate(
-        async ({ before, fast, mark }) => {
+        async ({ before, fast, mark, playerName }) => {
             const g = game as any;
+            const ownership = { default: 0, [g.users.getName(playerName).id]: 3 };
             const win = globalThis as any;
             const scene = g.scenes.active;
             const seats: Record<string, any> = {};
             const kinds: Record<string, any> = { pj: { type: 'character' }, pnj: { type: 'adversary' }, boss: { type: 'adversary', system: { role: 'boss' } } };
             const combat = await win.Combat.create({ scene: scene.id, active: true, flags: mark });
             for (const [index, [who, data]] of Object.entries(kinds).entries()) {
-                const actor = await win.Actor.create({ name: `Parité ${who}`, ...data, flags: mark });
+                const actor = await win.Actor.create({ name: `Parité ${who}`, ...data, ...(who === 'pj' ? { ownership } : {}), flags: mark });
                 await actor.update({
                     'system.resources.hea.max': { override: 30, useOverride: true },
                     'system.resources.inv.max': { override: 5, useOverride: true },
@@ -120,7 +134,7 @@ const prepare = (gm: Page, { before = {}, fast = [] }: Scenario) =>
             for (const [who, statuses] of Object.entries(before)) await win.caeStates(seats[who], statuses);
             for (const who of fast) await [...combat.combatants].find((c: any) => c.actor === seats[who]).setTurnSpeed('fast');
         },
-        { before: before as Record<string, string[]>, fast: fast as string[], mark: MARK },
+        { before: before as Record<string, string[]>, fast: fast as string[], mark: MARK, playerName: PLAYER },
     );
 
 /** Un état posé comme à la main ; Afflicted porte un montant fixe dans son nom. */
@@ -183,7 +197,18 @@ const look = (gm: Page) =>
         return [`round ${combat.round}, tour : ${now}`, ...lines];
     }, MODULE_ID);
 
-const nameOf = (step: any) => [step.do, step.who, step.line, step.status, step.active === false ? 'retiré' : ''].filter(Boolean).join(' ');
+/** Le geste du joueur dans son suivi de combat. */
+async function click(gm: Page, player: Page, step: Step): Promise<void> {
+    const id = await gm.evaluate(() => [...(game as any).combat.combatants].find((c: any) => c.actor.name === 'Parité pj').id as string);
+    const row = player.locator(`#combat li.combatant[data-combatant-id="${id}"]`);
+    if (!(await row.isVisible())) await player.locator('#sidebar [data-tab="combat"]').first().click();
+    const current = () => gm.evaluate(() => ((game as any).combat.combatant?.id ?? null) as string | null);
+    if (step.do === 'turn') await row.locator('[data-action="activateCombatant"]').click();
+    else await player.locator('#combat button[data-action="nextTurn"]').click();
+    await expect.poll(current).toBe(step.do === 'turn' ? id : null);
+}
+
+const nameOf = (step: any) => [step.click ? 'joueur :' : '', step.do, step.who, step.line, step.status, step.active === false ? 'retiré' : ''].filter(Boolean).join(' ');
 
 test.describe('mêmes tours qu’en 1.3.1.20', () => {
     const reference: Record<string, Record<string, string[]>> = existsSync(REFERENCE) ? JSON.parse(readFileSync(REFERENCE, 'utf8')) : {};
@@ -204,7 +229,7 @@ test.describe('mêmes tours qu’en 1.3.1.20', () => {
 
     for (const scenario of SCENARIOS) {
         test(scenario.name, async ({ gmSession, playerSession }) => {
-            void playerSession;
+            const player = playerSession.page;
             const gm = gmSession.page;
             await apply(gm, { ...defaults, ...scenario.settings });
             try {
@@ -212,7 +237,9 @@ test.describe('mêmes tours qu’en 1.3.1.20', () => {
                 await prepare(gm, scenario);
                 const seen: Record<string, string[]> = {};
                 for (const [index, step] of scenario.steps.entries()) {
-                    await play(gm, step);
+                    if ('click' in step && step.click) await click(gm, player, step);
+                    else await play(gm, step);
+                    await settled(gm, player);
                     await settled(gm);
                     const lines = await look(gm);
                     // Au lancement, la 1.3.1.20 perdait parfois une écriture sur les lignes du boss (deux en même temps) : ce qu'un

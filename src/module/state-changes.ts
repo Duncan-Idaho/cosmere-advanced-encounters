@@ -21,12 +21,16 @@ export function endsWithTurn({ reason, change, before }: StateChange, ownCombata
 }
 
 /**
- * Un état arrive ou s'en va en cours de rencontre (annonce du socle, chez tous) : le MJ actif seul écrit, une fois, quelle
- * que soit la voie du changement.
+ * Un seul client écrit ce qu'un changement d'état fait au décompte, bien que l'annonce du socle arrive chez tous : le MJ
+ * actif ; sans lui, l'auteur du changement, sur les combattants qu'il possède.
  */
+const writes = (user: string, combatant: AdvancedCosmereCombatant): boolean =>
+    game.users!.activeGM ? game.user!.isActiveGM : user === game.user!.id && combatant.isOwner;
+
+/** Un état arrive ou s'en va en cours de rencontre, quelle que soit la voie du changement. */
 export async function onStateChange(change: StateChange): Promise<void> {
-    if (!game.user!.isActiveGM || !conditionsApply()) return;
-    const combatants = combatantsOf(change.actor);
+    if (!conditionsApply()) return;
+    const combatants = combatantsOf(change.actor).filter((combatant) => writes(change.user, combatant));
     if (!combatants.length) return;
     // L'effet d'un objet est annoncé avant que Foundry ne prépare de nouveau le personnage : sa donnée suit aussitôt.
     await Promise.resolve();
