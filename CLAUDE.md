@@ -13,7 +13,8 @@ Le suivi du travail est dans les issues de ce dépôt.
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 (vérifiée, sans contenu des modules de règles) | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
-| Cosmere Advanced Cards (banc `cards`) | 0.5.1 (tag `0.5.1` ; avant, `v0.4.0`) | `Duncan-Idaho/cosmere-advanced-cards`, release |
+| Socle `cosmere-enhanced-system` | 1.0.0 (minimum exigé par `module.json`, sans repli) | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.0.0` |
+| Cosmere Advanced Cards (banc `cards`) | 0.5.1 (tag `0.5.1` ; avant, `v0.4.0`) ; à remplacer par sa première version faite pour le socle, que les 0.5.x n'acceptent pas : banc injouable d'ici là | `Duncan-Idaho/cosmere-advanced-cards`, release |
 | Amont | 1.3.1 | `posadist-revolution/cosmere-advanced-encounters`, tag `release-1.3.1` (lecture seule) |
 
 Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (aujourd'hui Cosmere
@@ -53,7 +54,9 @@ Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS
 `127.0.0.1:47300`, sauf `FOUNDRY_BANCS_URL` ou `FOUNDRY_BANCS_PORT`.
 
 - `playwright.config.ts` : `workers: 1`, reporter du kit (`tests/e2e/kit/reporter.mjs`), traces gardées en échec.
-- `tests/e2e/global-setup.ts` : `miseEnPlace` du kit. Liens : `build/` (le module construit), Quench 0.10.0 et, pour
+- `tests/e2e/global-setup.ts` : `miseEnPlace` du kit. Liens : `build/` (le module construit), une copie du
+  socle par banc (Foundry écrit dans son compendium : partagée entre deux bancs, ou entre la 13 et la 14, elle perd des
+  effets), Quench 0.10.0 et, pour
   la variante cards, Cosmere Advanced Cards (téléchargés une fois dans `.cache/`, somme SHA256 vérifiée :
   `tests/e2e/dependances.ts`), et le module d'essai `tests/e2e/test-module` (`cae-e2e-fixtures`). Modules activés :
   ceux-là et les quatre modules de règles (`CONTENT_MODULES`), copiés par le service depuis son cache. Joueur
@@ -64,6 +67,8 @@ Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS
 - Marque : les aides et les essais posent `MARK` (`tests/e2e/constants.ts`, `flags.world.banc`) sur chaque acteur,
   jeton et objet qu'ils créent ; la remise à zéro du kit les supprime après chaque essai, ferme les combats et appelle
   `api.remiseAZero()` du module d'essai.
+- `parity.spec.ts` compare chaque tour au relevé de la 1.3.1.20 (`parity.json`) ; `alone.spec.ts` démarre le module sans le
+  module d'essai, qui peut masquer une panne au démarrage.
 - **Canevas sur la carte graphique** (`launchOptions` de `playwright.config.ts`, ANGLE/Direct3D 11) : sans elle,
   Chromium sans écran dessine le canevas en logiciel (7 images/s) et la page saturée ralentit chaque geste (un
   `evaluate` 142 ms au lieu de 1 ms, un clic 1,7 s au lieu de 0,34 s). C'est ce qui faisait durer le banc plus d'une
@@ -177,6 +182,8 @@ Pendant qu'il tourne, le banc envoie son avancement (le reporter du kit). Avec l
   - `gh repo set-default Duncan-Idaho/cosmere-advanced-encounters`, et vérifier `gh repo set-default --view` ;
   - passer `--repo Duncan-Idaho/cosmere-advanced-encounters` à toute commande `gh` qui écrit.
 - Une release amont se reporte par une issue de ce dépôt (fusion de `upstream-readonly/main`, essai, release).
+- Les règles des états sont au socle (`src/module/enhanced-system.ts` y donne accès) : ce module n'a ni liste d'états, ni
+  règle de fin, ni message d'état. Son travail de tour s'inscrit dans la file du socle (`src/module/turns.ts`).
 - Garder l'écart avec l'amont **petit** et **séparé** : le mécanisme (registre, recherche, popup) dans ses propres
   fichiers, la liste intégrée dans un autre ; les fichiers propres au fork (`CLAUDE.md`, `.claude/`, sections du
   README, URL du manifeste) restent à part du texte repris de l'amont.
@@ -192,9 +199,9 @@ Pendant qu'il tourne, le banc envoie son avancement (le reporter du kit). Avec l
 ## Contenu sous licence
 
 - Aucun nom, texte ou description d'action du contenu Stormlight, Mistborn ou du système dans le dépôt, une issue ou
-  un message. La liste intégrée des déplacements est indexée par l'empreinte
-  `sha256("cosmere-advanced-encounters/movement:" + item.system.id)` (décision du 2026-12-10) :
-  ni identifiant en clair, ni texte. Le registre ouvert aux autres modules prend l'identifiant en clair (leur contenu).
+  un message. Les listes intégrées restantes (actions déclenchées qui gardent leur coût, frappe payée par la réaction)
+  sont indexées par une empreinte SHA-256 de l'identifiant : ni identifiant en clair, ni texte. La liste des
+  déplacements est passée au socle en 2.0 ; son outil d'audit, retiré avec elle, reste au tag `release-1.3.1.20`.
 - Relevés, rapports d'audit et correspondances empreinte → nom : hors dépôt
   (dossier de travail de la machine).
 
@@ -205,9 +212,9 @@ npm ci             # lance aussi le build (postinstall)
 npm run build      # le module, dans build/
 npm run lint
 npm test           # essais unitaires (Vitest, tests/unit/), sans Foundry
-npm run audit:movement -- <données>…   # actions à relire (voir README) ; à la main, quand le contenu change
 npm run test:e2e   # banc en jeu par le service de bancs (tests/e2e/ : Playwright et lot Quench), sur le poste, hors CI
 npm run test:e2e:cards   # avec Cosmere Advanced Cards (cards.spec.ts), par le service
+npm run test:e2e:baseline   # rejoue la 1.3.1.20 et réécrit tests/e2e/parity.json, quand les scénarios changent
 npm run test:e2e:parallele   # le banc en deux moitiés, sur les deux places du service (environ deux fois plus vite)
 npm run test:e2e:v14   # Foundry 14 par le service : système porté, sans les modules de règles
 MANIFEST_URL=… npm run test:release   # installation d'une release par l'URL de son manifeste

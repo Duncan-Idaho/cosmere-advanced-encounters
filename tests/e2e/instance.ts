@@ -13,7 +13,8 @@ const LAUNCHER = path.resolve('tests/e2e/lanceur/instance.ps1');
 
 /** Un nom par dossier de travail : deux worktrees peuvent jouer leurs essais en même temps. */
 export const INSTANCE_NAME =
-    (process.env.E2E_INSTANCE ?? `cae-e2e-${createHash('sha256').update(process.cwd().toLowerCase()).digest('hex').slice(0, 8)}`);
+    (process.env.E2E_INSTANCE ?? `cae-e2e-${createHash('sha256').update(process.cwd().toLowerCase()).digest('hex').slice(0, 8)}`) +
+    (process.env.E2E_CARDS ? '-cards' : '');
 
 let root: string | undefined;
 /** Racine des instances, telle que le lanceur la retient. */

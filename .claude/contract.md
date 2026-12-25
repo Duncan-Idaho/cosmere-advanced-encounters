@@ -21,6 +21,12 @@ Pas de pré-release : `prerelease.yml` reste dans le dépôt comme chez l'amont,
 manuel seulement). Rien n'est publié sur foundryvtt.com. Un travail sans effet sur le module construit ne donne pas
 de release.
 
+**Exception pour la 2.0** (décision de l'humain du 2026-12-24 : « Pré-versions d'abord ») : le passage à Cosmere Enhanced
+System sort d'abord en pré-versions `1.9.0.1`, `1.9.0.2`…, par la même méthode de branche `release-<version>`, puis
+`gh release edit release-<version> --repo Duncan-Idaho/cosmere-advanced-encounters --draft=false --prerelease --latest=false`.
+Jamais `latest`, et sans `prerelease.yml`. La `2.0.0` stable ne se publie qu'avec l'accord de l'humain, le même jour que
+les majeures des autres modules. Conséquence : d'ici là, `main` ne donne pas d'autre release stable.
+
 ## Validation
 
 `npm run build` et `npm run lint` verts en local, les essais unitaires quand ils existent, puis la CI verte quand il y

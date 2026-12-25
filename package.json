@@ -16,6 +16,7 @@
         "version": "node ./scripts/version-change",
         "test": "vitest run",
         "test:e2e": "npm run build && playwright test",
+        "test:e2e:cards": "npm run build && playwright test --config playwright.cards.config.ts",
         "test:e2e:baseline": "playwright test --config playwright.baseline.config.ts",
         "test:e2e:parallele": "npm run build && node scripts/banc-parallele.mjs",
         "test:e2e:v14": "npm run build && playwright test --config playwright.v14.config.ts",

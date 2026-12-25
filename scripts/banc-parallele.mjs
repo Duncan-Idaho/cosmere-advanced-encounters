@@ -1,6 +1,6 @@
 // Banc e2e en deux moitiés jouées en même temps, chacune sur sa place du service de bancs (`--shard`) : deux fois plus
 // vite, mais les deux places du poste sont prises pendant ce temps. Arguments en plus : passés à Playwright.
-//   node scripts/banc-parallele.mjs [--config playwright.v14.config.ts] [--grep …]
+//   node scripts/banc-parallele.mjs [--config playwright.cards.config.ts] [--grep …]
 import { spawn } from 'node:child_process';
 
 const PARTS = 2;

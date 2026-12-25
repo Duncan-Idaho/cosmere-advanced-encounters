@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 import { existsSync, lstatSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { SYSTEM_FULL_SPEED, systemAction, walkSpeed } from '../actions';
-import { CHARACTER, GM, MODULE_ID, WORLD } from '../constants';
+import { CHARACTER, ENHANCED_SYSTEM, GM, MODULE_ID, WORLD } from '../constants';
 import { join, leave, moduleErrors, VIEWPORT } from '../foundry';
 import { instanceFolder, startInstance } from '../instance';
 import { newFight, state, useAction } from '../play';
@@ -16,7 +16,10 @@ const manifestUrl = process.env.MANIFEST_URL;
 
 test('le module s’installe par l’URL de son manifeste, sans avertissement, et ajoute le déplacement', async ({ browser }) => {
     expect(manifestUrl, 'MANIFEST_URL : l’adresse du module.json à installer').toBeTruthy();
-    const published = (await (await fetch(manifestUrl!)).json()) as { version: string };
+    const published = (await (await fetch(manifestUrl!)).json()) as {
+        version: string;
+        relationships: { requires: { id: string; manifest: string }[] };
+    };
 
     const instance = startInstance([]);
     try {
@@ -41,11 +44,18 @@ test('le module s’installe par l’URL de son manifeste, sans avertissement, e
         await setup.getByRole('heading', { name: 'Add-on Modules' }).click();
         await setup.getByRole('button', { name: 'Install Module' }).click();
         const installer = setup.locator('#install-package');
-        await installer.locator('input[name="manifestURL"]').fill(manifestUrl!);
-        await installer.locator('button[data-action="installUrl"]').click();
+        const install = async (id: string, url: string) => {
+            await installer.locator('input[name="manifestURL"]').fill(url);
+            await installer.locator('button[data-action="installUrl"]').click();
+            await expect.poll(() => existsSync(path.join(folder, '..', id, 'module.json')), { timeout: 120_000 }).toBe(true);
+        };
+        // Ce que le module exige d'abord, à l'adresse que donne son manifeste.
+        const required = published.relationships.requires;
+        expect(required.map(({ id }) => id)).toContain(ENHANCED_SYSTEM);
+        for (const { id, manifest } of required) await install(id, manifest);
+        await install(MODULE_ID, manifestUrl!);
 
         const installed = path.join(folder, 'module.json');
-        await expect.poll(() => existsSync(installed), { timeout: 120_000 }).toBe(true);
         expect(lstatSync(folder).isSymbolicLink()).toBe(false);
         expect(JSON.parse(readFileSync(installed, 'utf8'))).toMatchObject({ id: MODULE_ID, version: published.version });
 
@@ -72,7 +82,7 @@ test('le module s’installe par l’URL de son manifeste, sans avertissement, e
         console.log(row.html.replace(/\s+/g, ' '));
         expect(row).toMatchObject({ found: true, disabled: false, warnings: 0 });
 
-        await activerModules(gm.page, [MODULE_ID]);
+        await activerModules(gm.page, [ENHANCED_SYSTEM, MODULE_ID]);
         await seedWorld(gm.page);
         const warnings = await gm.page.evaluate(() => (ui as any).notifications.queue?.map((n: any) => n.message) ?? []);
         expect(warnings.filter((w: string) => w.includes(MODULE_ID))).toEqual([]);
