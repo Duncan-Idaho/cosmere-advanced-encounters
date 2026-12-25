@@ -2,7 +2,7 @@
 // Vraie souris, depuis le suivi et la fiche, en MJ et en joueur.
 import type { Page } from '@playwright/test';
 import { refill, testAction } from './actions';
-import { GENERATION, MODULE_ID } from './constants';
+import { MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
 import { moduleErrors, settled } from './foundry';
@@ -236,8 +236,6 @@ test.describe('Surprised et Unconscious', () => {
     });
 
     test.describe('Unconscious et les actions', () => {
-        test.skip(GENERATION !== 13, 'contenu des modules de règles : Foundry 13 seulement');
-
         let allowedId: string;
         let otherId: string;
 

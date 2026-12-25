@@ -11,7 +11,7 @@ Le suivi du travail est dans les issues de ce dépôt.
 
 | Dépendance | Version | Source |
 | --- | --- | --- |
-| Foundry VTT | 13.351 (travail) ; 14.371 (vérifiée, sans contenu des modules de règles) | code non public : pas de lien |
+| Foundry VTT | 13.351 (travail) ; 14.371 (vérifiée) | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
 | Socle `cosmere-enhanced-system` | 1.1.0 (minimum exigé par `module.json`, sans repli ; pas de `verified` : Foundry 13 avertit alors à tort quand la version convient) | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
 | Cosmere Advanced Cards (banc `cards`) | 0.9.1 (tag `v0.9.1`, pré-version de sa 1.0 ; les 0.5.x sont en conflit avec le socle) | `Duncan-Idaho/cosmere-advanced-cards`, release |
@@ -85,8 +85,8 @@ Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS
   sa place, les deux places du poste sont prises pendant ce temps. Pour le banc complet avant une PR, quand le poste
   est libre ; `npm run test:e2e` reste le banc d'une seule place.
 - Configurations : `playwright.config.ts` (banc complet), `playwright.cards.config.ts` (avec Cosmere Advanced Cards,
-  banc à part) et `playwright.v14.config.ts` (Foundry 14, système porté fourni par le service, sans les modules de
-  règles : pas encore de contenu premium en V14) passent par le service. Seul `playwright.release.config.ts` garde son
+  banc à part) et `playwright.v14.config.ts` (Foundry 14, système porté et modules de règles fournis par le
+  service) passent par le service. Seul `playwright.release.config.ts` garde son
   instance, par le lanceur de `tests/e2e/lanceur/` (copie, à ne pas modifier ici) : installation depuis l'écran de
   configuration d'une instance neuve, dossier de l'instance lu sur le disque. Le lanceur demande `FOUNDRY_TEST_ROOT`
   (racine des instances, copie de Foundry et licence) et `FOUNDRY_TEST_PROTECTED` (dossiers où rien ne s'écrit).
@@ -219,7 +219,7 @@ npm run test:e2e   # banc en jeu par le service de bancs (tests/e2e/ : Playwrigh
 npm run test:e2e:cards   # avec Cosmere Advanced Cards (cards.spec.ts), par le service
 npm run test:e2e:baseline   # rejoue la 1.3.1.20 et réécrit tests/e2e/parity.json, quand les scénarios changent
 npm run test:e2e:parallele   # le banc en deux moitiés, sur les deux places du service (environ deux fois plus vite)
-npm run test:e2e:v14   # Foundry 14 par le service : système porté, sans les modules de règles
+npm run test:e2e:v14   # Foundry 14 par le service : système porté et modules de règles
 MANIFEST_URL=… npm run test:release   # installation d'une release par l'URL de son manifeste
 ```
 
