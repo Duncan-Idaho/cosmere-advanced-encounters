@@ -1,3 +1,11 @@
+### Patch 1.9.0.1 (pre-release of 2.0)
+<sup>2026-12-25</sup>
+
+Requires Cosmere Enhanced System 1.0.0 or later. See the notes of the release for what to do before relaunching your world.
+
+<br>
+
+----
 ### Patch 1.3.1.20
 <sup>2026-12-24</sup>
 

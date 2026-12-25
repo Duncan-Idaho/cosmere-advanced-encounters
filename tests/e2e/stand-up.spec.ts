@@ -35,7 +35,8 @@ test.describe('se relever', () => {
                 return {
                     prone: c.actor.statuses.has('prone') as boolean,
                     free: (flags.freeActionsUsed?.length ?? 0) as number,
-                    penalty: (flags.standUpSpeedPenalty ?? 0) as number,
+                    // L'effet du socle porte sur le bonus de vitesse
+                    penalty: (0 - c.actor.system.movement.walk.rate.bonus) as number,
                 };
             },
             { id: seat.combatantIds[index], moduleId: MODULE_ID },
@@ -43,7 +44,7 @@ test.describe('se relever', () => {
 
     const speed = (seat: Seat) =>
         gm.evaluate(
-            (id) => (game as any).combat.combatants.get(id).actor.system.movement.walk.rate.value as number,
+            (id) => (game as any).modules.get('cosmere-enhanced-system').api.data((game as any).combat.combatants.get(id).actor).speed.walk.system as number,
             seat.combatantIds[0],
         );
 
@@ -70,6 +71,26 @@ test.describe('se relever', () => {
 
     const tokenX = (seat: Seat) => gm.evaluate((id) => (game as any).scenes.active.tokens.get(id).x as number, seat.tokenId);
 
+    /** L'action du socle, donnée par le MJ à tous les combattants, ou retirée. */
+    const giveStandUp = (give: boolean) =>
+        gm.evaluate(async (give) => {
+            const actions = await (game as any).packs.get('cosmere-enhanced-system.actions').getDocuments();
+            const action = actions.find((a: any) => a.system.id === 'ces-stand-up');
+            for (const actor of new Set<any>([...(game as any).combat.combatants].map((c: any) => c.actor))) {
+                const own = actor.items.filter((i: any) => i.system.id === 'ces-stand-up').map((i: any) => i.id);
+                if (give && !own.length) await actor.createEmbeddedDocuments('Item', [action.toObject()]);
+                if (!give && own.length) await actor.deleteEmbeddedDocuments('Item', own);
+            }
+        }, give);
+
+    /** Le mode de la règle du socle qui joue ce que dit une action. */
+    const rule = (mode: 'auto' | 'manual') =>
+        gm.evaluate(async (mode) => {
+            const settings = (game as any).settings;
+            const { rules, ...rest } = settings.get('cosmere-enhanced-system', 'automation');
+            await settings.set('cosmere-enhanced-system', 'automation', { ...rest, rules: { ...rules, 'action.use': mode } });
+        }, mode);
+
     const clearStatuses = () =>
         gm.evaluate(async () => {
             for (const combatant of (game as any).combat?.combatants ?? []) {
@@ -87,12 +108,23 @@ test.describe('se relever', () => {
         await clearStatuses();
         table = await seatCombat(gm, [player]);
         await clearStatuses();
+        await giveStandUp(true);
+        await rule('auto');
+        for (const page of [gm, player]) await page.evaluate(() => (globalThis as any).ui.notifications.clear());
     });
 
     test.afterEach(async ({ gmSession, playerSession }) => {
         await closeWindows(gm);
         await closeWindows(player);
         await clearStatuses();
+        await gm.evaluate(async () => {
+            for (const combatant of (game as any).combat?.combatants ?? []) {
+                const ids = combatant.actor.effects.filter((e: any) => e.name === 'Stood up').map((e: any) => e.id);
+                if (ids.length) await combatant.actor.deleteEmbeddedDocuments('ActiveEffect', ids);
+            }
+        });
+        await giveStandUp(false);
+        await rule('manual');
         await setting('conditionsApplyToActions', true);
         await setting('refreshCombatantActionsWhen', 'turnStart');
         expect(moduleErrors(gmSession).length + moduleErrors(playerSession).length).toBe(errorsBefore);
@@ -144,41 +176,22 @@ test.describe('se relever', () => {
         await expect.poll(() => look(table.boss, 1)).toMatchObject({ penalty: 0 });
     });
 
-    for (const role of ['MJ', 'joueur'] as const) {
-        test(`${role} : un autre module relève le combattant et lit sa vitesse par l’API, le suivi suit`, async () => {
-            const page = role === 'MJ' ? gm : player;
-            const full = await speed(table.hero);
-            await activate(page, table.hero);
-            await setStatus(table.hero, 'prone');
-            await expect(button(page, table.hero)).toBeVisible();
+    test('sans l’action du socle : le bouton le dit, et rien ne change', async () => {
+        await giveStandUp(false);
+        await setStatus(table.hero, 'prone');
+        await expect(button(player, table.hero)).toHaveAttribute('aria-label', /does not have the "Stand Up" action/);
+        await button(player, table.hero).click();
+        await expect(player.locator('.notification.warning', { hasText: 'Stand Up' })).toHaveCount(1);
+        await settled(gm, player);
+        expect(await look(table.hero)).toEqual({ prone: true, free: 0, penalty: 0 });
+    });
 
-            const seen = await page.evaluate(
-                async ({ id, moduleId }) => {
-                    const api = (game as any).modules.get(moduleId).api;
-                    const c = (game as any).combat.combatants.get(id);
-                    const read = () => [api.canStandUp(c), api.getSpeed(c, 'walk')];
-                    const before = read();
-                    const done = [await api.standUp(c), await api.standUp(c)];
-                    // Lu aussitôt : la promesse est résolue une fois tout écrit.
-                    const flags = c.flags[moduleId];
-                    return { before, done, after: read(), free: flags.freeActionsUsed.length, penalty: flags.standUpSpeedPenalty };
-                },
-                { id: table.hero.combatantIds[0], moduleId: MODULE_ID },
-            );
-            expect(seen).toEqual({
-                before: [true, Math.ceil(full / 2)],
-                done: [true, false],
-                after: [false, full - 5],
-                free: 1,
-                penalty: 5,
-            });
-            await expect(button(page, table.hero)).toHaveCount(0);
-
-            // La vitesse lue est celle que l'action donne.
-            await useAction(page, fight(table.hero), await systemAction(gm, SYSTEM_FULL_SPEED));
-            await expect.poll(() => state(gm, fight(table.hero))).toMatchObject({ walk: full - 5 });
-        });
-    }
+    test('règle du socle en manuel, sans module de cartes : le clic relève quand même', async () => {
+        await rule('manual');
+        await setStatus(table.hero, 'prone');
+        await button(player, table.hero).click();
+        await expect.poll(() => look(table.hero)).toEqual({ prone: false, free: 1, penalty: 5 });
+    });
 
     test('visible pour le propriétaire et le MJ seulement ; caché ou sans effet sinon', async () => {
         await setStatus(table.npc, 'prone');

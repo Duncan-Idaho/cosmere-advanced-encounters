@@ -1,6 +1,6 @@
 // Contenu réel des modules de règles, choisi par type et par empreinte de `system.id` : aucun nom ici.
 import type { Page } from '@playwright/test';
-import { builtinKey } from '../../src/module/movement/engine';
+import { actionKey } from './keys';
 import { CHARACTER, CONTENT_MODULES, MARK } from './constants';
 
 export interface Found {
@@ -41,7 +41,7 @@ export async function findContent(
     key: string,
     kind: Found['kind'],
     pack: RegExp,
-    keyOf: (systemId: string) => string = builtinKey,
+    keyOf: (systemId: string) => string = actionKey,
 ): Promise<Found> {
     const matches = (await actionsOfContent(gm))
         .filter((c) => c.kind === kind && pack.test(c.pack) && keyOf(c.systemId) === key)
@@ -62,7 +62,7 @@ export async function importContent(
     gm: Page,
     found: Found,
     key: string,
-    keyOf: (systemId: string) => string = builtinKey,
+    keyOf: (systemId: string) => string = actionKey,
 ): Promise<Imported> {
     const { actorName, actions } = await gm.evaluate(
         async ({ pack, documentId, kind, character, mark }) => {

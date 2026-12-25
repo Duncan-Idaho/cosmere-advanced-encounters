@@ -10,6 +10,8 @@ export async function seedWorld(page: Page): Promise<void> {
             const win = globalThis as any;
             // Les notes de version recouvriraient la fiche.
             await g.settings.set(moduleId, 'latestVersion', g.modules.get(moduleId).version);
+            // La proposition du socle d'ajouter ses actions aussi, à un rechargement.
+            if (g.modules.get('cosmere-enhanced-system')?.active) await g.settings.set('cosmere-enhanced-system', 'actionsOffered', 'yes');
             // Quench parcourt les fichiers (instantanés) avant chaque lancement.
             const permissions = win.foundry.utils.deepClone(g.permissions);
             permissions.FILES_BROWSE = [...new Set([...permissions.FILES_BROWSE, win.CONST.USER_ROLES.PLAYER])];

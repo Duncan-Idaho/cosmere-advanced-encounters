@@ -2,6 +2,10 @@
 /** Génération de Foundry du banc : 13, ou 14 (`playwright.v14.config.ts`). */
 export const GENERATION = Number(process.env.E2E_FOUNDRY ?? 13);
 export const MODULE_ID = 'cosmere-advanced-encounters';
+/** Le socle, que le module exige. */
+export const ENHANCED_SYSTEM = 'cosmere-enhanced-system';
+/** Le banc joue la dernière version d'avant le socle (`playwright.baseline.config.ts`). */
+export const BASELINE = !!process.env.E2E_BASELINE;
 export const FIXTURES_ID = 'cae-e2e-fixtures';
 export const WORLD = 'demo';
 export const GM = 'Gamemaster';

@@ -1,0 +1,1682 @@
+{
+ "Surprised avant la rencontre (turnStart)": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "5. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "6. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "7. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "8. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 1a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 1a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "10. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "11. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "12. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "13. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "14. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "15. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ]
+ },
+ "Surprised avant la rencontre (roundStart)": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "5. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "6. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "7. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "8. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "10. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "11. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "12. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "13. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "14. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "15. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ]
+ },
+ "Surprised avant la rencontre (onlyManual)": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "5. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "6. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, surprised"
+  ],
+  "7. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "8. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "10. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "11. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "12. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "13. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "14. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, rien"
+  ],
+  "15. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, rien"
+  ]
+ },
+ "stunned avant la rencontre": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj fast",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, joué, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, joué, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj fast",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, joué, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ]
+ },
+ "disoriented avant la rencontre": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj fast",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, joué, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, joué, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj fast",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, joué, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ]
+ },
+ "unconscious avant la rencontre": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, unconscious"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, unconscious",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, unconscious"
+  ]
+ },
+ "Stunned et Surprised ensemble": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned+surprised",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned+surprised",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned+surprised",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned+surprised",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised"
+  ],
+  "5. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned+surprised"
+  ],
+  "6. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, joué, 1a 0r, santé 30, inv 1, stunned+surprised"
+  ],
+  "7. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, joué, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "8. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, joué, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "10. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "11. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "12. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "13. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "14. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, joué, 1a 0r, santé 30, inv 1, stunned"
+  ],
+  "15. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 0a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 1a 0r, santé 30, inv 1, stunned"
+  ]
+ },
+ "Disoriented et Surprised ensemble": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, disoriented+surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, disoriented+surprised",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, disoriented+surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, disoriented+surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised"
+  ],
+  "5. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented+surprised"
+  ],
+  "6. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, disoriented+surprised"
+  ],
+  "7. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, disoriented"
+  ],
+  "8. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, joué, 2a 0r, santé 30, inv 1, disoriented"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented"
+  ],
+  "10. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented"
+  ],
+  "11. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented"
+  ],
+  "12. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented"
+  ],
+  "13. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 2a 0r, santé 30, inv 1, disoriented"
+  ],
+  "14. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, joué, 3a 0r, santé 30, inv 1, disoriented"
+  ],
+  "15. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, disoriented",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 0r, santé 30, inv 1, disoriented"
+  ]
+ },
+ "Surprised reçu pendant son tour": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "3. state pj surprised": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "4. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "5. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "6. state boss surprised": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, surprised",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "7. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, surprised",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, surprised",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "8. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 2a 0r, santé 30, inv 1, rien",
+   "boss, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "12. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "13. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "14. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "15. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "16. turn pj": [
+   "round 3, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ]
+ },
+ "états posés et retirés à la main, entre les tours et pendant": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "2. state pj surprised": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 0r, santé 30, inv 1, surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "3. state pj surprised retiré": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "4. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "5. state pj stunned": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "6. state pj disoriented": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "7. state pj stunned retiré": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 0r, santé 30, inv 1, disoriented",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "8. state pj disoriented retiré": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "9. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "10. state boss stunned": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, stunned",
+   "boss, slow, à jouer, 3a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "11. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, à jouer, 2a 0r, santé 30, inv 1, stunned",
+   "boss, slow, joué, 1a 0r, santé 30, inv 1, stunned",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "12. state boss stunned retiré": [
+   "round 1, tour : boss slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 1a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "13. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, joué, 1a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "14. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 1a 1r, santé 30, inv 1, rien",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "15. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 1a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ]
+ },
+ "réglage des états désactivé": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj fast",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, joué, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned",
+   "pj, fast, à jouer, 2a 1r, santé 30, inv 1, disoriented+stunned",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, disoriented+stunned"
+  ]
+ },
+ "Afflicted, tours d'un boss : fast": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted"
+  ]
+ },
+ "Afflicted, tours d'un boss : slow": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted"
+  ]
+ },
+ "Afflicted, tours d'un boss : both": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, afflicted"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 18, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 18, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 14, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 14, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 14, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 14, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 14, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 14, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 26, inv 1, afflicted"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 14, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 14, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted"
+  ]
+ },
+ "Afflicted jusqu’à la fin de la santé, avec Surprised": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 2a 0r, santé 30, inv 1, afflicted+surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, afflicted+surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, afflicted+surprised",
+   "pj, slow, joué, 2a 0r, santé 30, inv 1, afflicted+surprised",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 1a 0r, santé 30, inv 1, afflicted+surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, afflicted+surprised",
+   "pj, slow, joué, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, afflicted+surprised",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, afflicted+surprised",
+   "pj, slow, joué, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "5. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "6. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "7. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 1a 0r, santé 30, inv 1, afflicted",
+   "boss, slow, à jouer, 2a 0r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "8. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 1a 1r, santé 30, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 30, inv 1, afflicted",
+   "pj, slow, joué, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 1a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "10. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "11. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 26, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pj, slow, à jouer, 2a 0r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "12. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 26, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "13. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "14. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "15. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "16. turn pj": [
+   "round 3, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "17. end": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, à jouer, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 18, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "18. turn boss slow": [
+   "round 3, tour : boss slow",
+   "boss, fast, à jouer, 2a 1r, santé 22, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 22, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 18, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "19. end": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 18, inv 1, afflicted",
+   "boss, slow, joué, 3a 1r, santé 18, inv 1, afflicted",
+   "pj, slow, joué, 3a 1r, santé 18, inv 1, afflicted",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ]
+ },
+ "Empowered avant la rencontre": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "3. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "4. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "5. turn pnj": [
+   "round 1, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "6. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "7. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "8. turn boss fast": [
+   "round 2, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "9. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "11. end": [
+   "round 2, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "12. turn pnj": [
+   "round 2, tour : pnj slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, joué, 3a 1r, santé 30, inv 5, empowered"
+  ],
+  "13. round": [
+   "round 3, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 5, empowered"
+  ]
+ },
+ "Empowered reçu pendant la rencontre": {
+  "1. start": [
+   "round 1, tour : personne",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "2. turn pj": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, rien",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "3. state pj empowered": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, rien",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, rien",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "4. state boss empowered": [
+   "round 1, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "5. end": [
+   "round 1, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 1, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 1, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "6. turn boss fast": [
+   "round 1, tour : boss fast",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "7. end": [
+   "round 1, tour : personne",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "8. turn boss slow": [
+   "round 1, tour : boss slow",
+   "boss, fast, joué, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 1, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "9. round": [
+   "round 2, tour : personne",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, à jouer, 3a 1r, santé 30, inv 1, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "10. turn pj": [
+   "round 2, tour : pj slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, à jouer, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ],
+  "11. turn boss slow": [
+   "round 2, tour : boss slow",
+   "boss, fast, à jouer, 2a 1r, santé 30, inv 5, empowered",
+   "boss, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pj, slow, joué, 3a 1r, santé 30, inv 5, empowered",
+   "pnj, slow, à jouer, 3a 1r, santé 30, inv 1, rien"
+  ]
+ }
+}

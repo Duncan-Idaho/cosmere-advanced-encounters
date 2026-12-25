@@ -1,5 +1,5 @@
-// Reprendre conscience avec Cosmere Advanced Cards actif : sa carte « retirer Unconscious » ne doit pas doubler le
-// bouton de ce module. Joué par `npm run test:e2e:cards` seulement (le module est absent de l'instance ordinaire).
+// Reprendre conscience avec Cosmere Advanced Cards actif : la carte est à lui, ce module n'écrit rien. À jouer avec sa
+// première version faite pour le socle (1.0) : le socle refuse les versions 0.5.8 et plus anciennes (`CARDS`). Joué par `npm run test:e2e:cards` seulement (le module est absent de l'instance ordinaire).
 import type { Page } from '@playwright/test';
 import { CHARACTER } from './constants';
 import { expect, test } from './fixtures';
@@ -43,16 +43,6 @@ test.describe('reprendre conscience avec Cosmere Advanced Cards', () => {
             };
         }, CARDS);
 
-    const look = () =>
-        gm.evaluate((name) => {
-            const actor = (game as any).actors.getName(name);
-            return {
-                unconscious: actor.statuses.has('unconscious') as boolean,
-                prone: actor.statuses.has('prone') as boolean,
-                health: actor.system.resources.hea.value as number,
-            };
-        }, CHARACTER);
-
     /** Le personnage joue son tour et le finit, à la souris. */
     const playTurn = async () => {
         await row(player, table.hero).locator('[data-action="activateCombatant"]').click();
@@ -90,22 +80,12 @@ test.describe('reprendre conscience avec Cosmere Advanced Cards', () => {
         await expect.poll(counts).toEqual({ card: 1, wakeUp: 0 });
     });
 
-    test('santé à 0 : le bouton remet à 1 et réveille, sans la carte du module', async () => {
-        await prepare(0);
-        await playTurn();
-        await player.locator('#sidebar-tabs [data-tab="chat"]').click();
-        await expect(player.locator('#chat .cae-wake-up')).toHaveCount(1);
-        await player.locator('#chat .cae-wake-up').click();
-        await expect.poll(look).toEqual({ unconscious: false, prone: true, health: 1 });
-        // La carte, si elle venait, serait venue
-        await settled(gm, player);
-        expect(await counts()).toEqual({ card: 0, wakeUp: 1 });
-    });
-
-    test('santé au-dessus de 0 : pas de message de ce module, la carte de Cosmere Advanced Cards suffit', async () => {
-        await prepare(4);
-        await playTurn();
-        await settled(gm, player);
-        expect((await counts()).wakeUp).toBe(0);
-    });
+    for (const health of [0, 4]) {
+        test(`fin du tour, santé à ${health} : aucun message de ce module, la reprise de conscience est au socle`, async () => {
+            await prepare(health);
+            await playTurn();
+            await settled(gm, player);
+            expect((await counts()).wakeUp).toBe(0);
+        });
+    }
 });

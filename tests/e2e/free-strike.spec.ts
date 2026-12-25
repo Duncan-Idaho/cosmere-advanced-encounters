@@ -1,7 +1,7 @@
 // La réaction d'attaque d'opportunité puis la frappe, depuis la fiche, à la souris, en MJ puis en joueur, hors du tour
 // du personnage : la frappe est payée par la réaction. Actions désignées par l'empreinte de leur identifiant.
 import type { Page } from '@playwright/test';
-import { builtinKey } from '../../src/module/movement/engine';
+import { actionKey } from './keys';
 import { refill, systemAction } from './actions';
 import { CHARACTER, GENERATION, MARK, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
@@ -10,9 +10,9 @@ import { moduleErrors, type Session } from './foundry';
 import { answerDialogs, closeWindows, type Fight, newFight, state, useFromSheet } from './play';
 
 // Identifiants assemblés : aucun en clair.
-const REACTION = builtinKey(['reactive', 'strike'].join('_'));
-const UNARMED_HANDBOOK = builtinKey('unarmed');
-const UNARMED = builtinKey(['unarmed', 'attack'].join('-'));
+const REACTION = actionKey(['reactive', 'strike'].join('_'));
+const UNARMED_HANDBOOK = actionKey('unarmed');
+const UNARMED = actionKey(['unarmed', 'attack'].join('-'));
 
 const setting = (gm: Page, value: string) =>
     gm.evaluate(({ moduleId, v }) => (game.settings as any).set(moduleId, 'checkActionUsability', v), { moduleId: MODULE_ID, v: value });

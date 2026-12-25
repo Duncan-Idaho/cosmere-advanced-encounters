@@ -14,6 +14,8 @@ export class UsedAction{
     declare triggered?: boolean
     /** Comprise dans l'action qui l'a déclenchée : rien n'a été payé. Enregistré, pour le tracker. */
     declare included?: boolean
+    /** Prise par un état, et non par le combattant : rendue quand l'état s'en va. Enregistré. */
+    declare fromState?: boolean
     constructor(cost: number, name?: string, actionGroupName?: string, item?: CosmereItem){
         this.cost = cost;
         if(item) this.item = item;
@@ -21,11 +23,19 @@ export class UsedAction{
         this.name = name ?? game.i18n!.localize(`cosmere-advanced-encounters.cost_manual`);
     }
 
+    /** `name` : l'état en cause. */
+    static fromState(cost: number, name: string): UsedAction{
+        const action = new UsedAction(cost, name);
+        action.fromState = true;
+        return action;
+    }
+
     static DeserializeArray(inputArray: any): UsedAction[]{
         var outputArray: UsedAction[] = [];
         for(const item of inputArray){
             const action = new UsedAction(item.cost, item.name, item.actionGroupUsedFromName);
             if(item.included) action.included = true;
+            if(item.fromState) action.fromState = true;
             outputArray.push(action);
         }
         return outputArray;
@@ -45,6 +55,7 @@ export class UsedAction{
             name: this.name,
             actionGroupUsedFromName: this.actionGroupUsedFromName,
             ...(this.included && { included: true }),
+            ...(this.fromState && { fromState: true }),
         }
     }
 }

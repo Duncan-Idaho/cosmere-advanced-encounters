@@ -1,8 +1,7 @@
-// Échantillon de la liste intégrée sur le contenu réel des modules de règles : une entrée par forme
+// Échantillon du catalogue du socle sur le contenu réel des modules de règles : une entrée par forme
 // (`feet`, `rate`, `ask`), l'entrée trouvée par l'audit, et une ancienne fausse détection de l'amont.
 import type { Page } from '@playwright/test';
-import { BUILTIN_MOVEMENTS } from '../../src/module/movement/builtin-list';
-import { builtinKey } from '../../src/module/movement/engine';
+import { actionKey } from './keys';
 import { refill, walkSpeed } from './actions';
 import { CHARACTER } from './constants';
 import { findContent, importContent, upstreamDetects, type Found } from './content';
@@ -77,8 +76,6 @@ test.describe('contenu réel', () => {
                 const session: Session = role === 'MJ' ? gmSession : playerSession;
                 const page = session.page;
                 const errorsBefore = moduleErrors(session).length;
-                expect(Object.keys(BUILTIN_MOVEMENTS)).toContain(sample.key);
-
                 const found = await findContent(gm, sample.key, sample.kind, sample.pack);
                 const { actorName, actionId } = await importContent(gm, found, sample.key);
                 if (actorName === CHARACTER) await refill(gm);
@@ -184,8 +181,7 @@ async function findContentByPrefix(gm: Page): Promise<{ found: Found; key: strin
         }
         return ids;
     }, HANDBOOK.source);
-    const key = keys.map(builtinKey).find((k) => k.startsWith(OLD_FALSE_DETECTION));
+    const key = keys.map(actionKey).find((k) => k.startsWith(OLD_FALSE_DETECTION));
     if (!key) throw new Error('ancienne fausse détection absente du contenu');
-    expect(Object.keys(BUILTIN_MOVEMENTS)).not.toContain(key);
     return { found: await findContent(gm, key, 'Item', HANDBOOK), key };
 }

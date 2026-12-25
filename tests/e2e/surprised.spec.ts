@@ -1,4 +1,5 @@
-// Surprised : retiré à la fin du tour, avertissement au choix d'un tour rapide. Vraie souris, en MJ et en joueur.
+// Surprised : retiré à la fin du tour (par le socle), ce que cela change au décompte, sans message de chat ; avertissement
+// au choix d'un tour rapide. Vraie souris, en MJ et en joueur.
 import type { Page } from '@playwright/test';
 import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
@@ -37,10 +38,7 @@ test.describe('Surprised', () => {
             { id: seat.combatantIds[index], moduleId: MODULE_ID },
         );
 
-    const messages = () =>
-        gm.evaluate(
-            () => (game as any).messages.filter((m: any) => m.content.includes('no longer Surprised')).length as number,
-        );
+    const messages = () => gm.evaluate(() => (game as any).messages.size as number);
 
     const current = () => gm.evaluate(() => ((game as any).combat.combatant?.id ?? null) as string | null);
 
@@ -95,7 +93,7 @@ test.describe('Surprised', () => {
         await expect.poll(() => look(table.hero)).toEqual({ surprised: true, actions: 2, reactions: 0 });
         await endTurnButton(player).click();
         await expect.poll(() => look(table.hero)).toEqual({ surprised: false, actions: 2, reactions: 0 });
-        await expect.poll(messages).toBe(1);
+        expect(await messages()).toBe(0);
         await nextRound();
         await activate(player, table.hero);
         await expect.poll(() => look(table.hero)).toEqual({ surprised: false, actions: 3, reactions: 1 });
@@ -106,7 +104,7 @@ test.describe('Surprised', () => {
         await activate(gm, table.npc);
         await activate(gm, table.hero);
         await expect.poll(() => look(table.npc)).toMatchObject({ surprised: false, reactions: 0 });
-        await expect.poll(messages).toBe(1);
+        expect(await messages()).toBe(0);
     });
 
     for (const when of ['turnStart', 'roundStart', 'onlyManual']) {
@@ -119,7 +117,7 @@ test.describe('Surprised', () => {
             await settled(gm, player);
             // Au début du round, la réaction revient avec le round ; sinon elle reste prise.
             expect((await look(table.npc)).reactions).toBe(when === 'roundStart' ? 1 : 0);
-            expect(await messages()).toBe(1);
+            expect(await messages()).toBe(0);
         });
     }
 
@@ -143,25 +141,68 @@ test.describe('Surprised', () => {
         await expect.poll(() => look(table.npc)).toMatchObject({ reactions: 1 });
     });
 
-    test('boss : retiré à la fin du premier de ses deux tours, un seul message', async () => {
-        await surprise(table.boss);
-        await activate(gm, table.boss, 0);
-        await activate(gm, table.boss, 1);
-        await expect.poll(() => look(table.boss)).toMatchObject({ surprised: false });
+    test('deux Surprised qui se suivent sans « End Turn » : chacun est pénalisé à son tour, puis libéré', async () => {
+        await surprise(table.npc);
+        await surprise(table.ward);
+        await activate(gm, table.npc);
+        await activate(gm, table.ward);
+        await expect.poll(() => look(table.npc)).toMatchObject({ surprised: false });
+        await expect.poll(() => look(table.ward)).toEqual({ surprised: true, actions: 2, reactions: 0 });
         await nextRound();
-        await settled(gm, player);
-        expect(await messages()).toBe(1);
+        await expect.poll(() => look(table.ward)).toMatchObject({ surprised: false });
     });
 
-    test('réglage désactivé : ni retrait, ni avertissement', async () => {
+    test('boss : retiré à la fin du premier de ses deux tours, le second n’est pas pénalisé', async () => {
+        await surprise(table.boss);
+        await activate(gm, table.boss, 0);
+        await expect.poll(() => look(table.boss)).toMatchObject({ surprised: true, reactions: 0 });
+        await activate(gm, table.boss, 1);
+        const full = await gm.evaluate((id) => ((game as any).combat.combatants.get(id).turnSpeed === 'fast' ? 2 : 3), table.boss.combatantIds[1]);
+        await expect.poll(() => look(table.boss, 1)).toEqual({ surprised: false, actions: full, reactions: 1 });
+        await nextRound();
+        await settled(gm, player);
+        expect(await messages()).toBe(0);
+    });
+
+    test('règle du socle en manuel : l’état reste ; appliquée pendant l’autre tour d’un boss, il n’en garde pas la pénalité', async () => {
+        const automation = await gm.evaluate(async () => {
+            const settings = (game as any).settings;
+            const before = settings.get('cosmere-enhanced-system', 'automation');
+            await settings.set('cosmere-enhanced-system', 'automation', { ...before, rules: { ...before.rules, 'surprised.turnEnd': 'manual' } });
+            (globalThis as any).caeDue = [];
+            (globalThis as any).caeDueHook = (globalThis as any).Hooks.on('cosmere-enhanced-system.rule', (event: any) => (globalThis as any).caeDue.push(event));
+            return before;
+        });
+        try {
+            await surprise(table.boss);
+            await activate(gm, table.boss, 0);
+            await activate(gm, table.boss, 1);
+            const full = await gm.evaluate((id) => ((game as any).combat.combatants.get(id).turnSpeed === 'fast' ? 2 : 3), table.boss.combatantIds[1]);
+            expect(await look(table.boss, 1)).toEqual({ surprised: true, actions: full - 1, reactions: 0 });
+            // Le bouton du module de cartes
+            await gm.evaluate(async () => {
+                const g = globalThis as any;
+                await g.game.modules.get('cosmere-enhanced-system').api.rules.run(g.caeDue.find((e: any) => e.phase === 'due').request);
+            });
+            await expect.poll(() => look(table.boss, 1)).toEqual({ surprised: false, actions: full, reactions: 1 });
+        } finally {
+            await gm.evaluate(async (before) => {
+                (globalThis as any).Hooks.off('cosmere-enhanced-system.rule', (globalThis as any).caeDueHook);
+                await (game as any).settings.set('cosmere-enhanced-system', 'automation', before);
+            }, automation);
+        }
+    });
+
+    test('réglage du module désactivé : rien au décompte ni d’avertissement ; la fin de l’état est au socle', async () => {
         await setting('conditionsApplyToActions', false);
         await surprise(table.hero);
         await row(player, table.hero).locator('[data-action="toggleSpeed"]').click();
         await activate(player, table.hero);
+        expect(await look(table.hero)).toEqual({ surprised: true, actions: 2, reactions: 1 });
         await endTurnButton(player).click();
         await expect.poll(current).toBeNull();
         await settled(gm, player);
-        expect((await look(table.hero)).surprised).toBe(true);
+        expect((await look(table.hero)).surprised).toBe(false);
         expect(await speedWarnings(player).count()).toBe(0);
     });
 

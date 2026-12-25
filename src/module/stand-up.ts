@@ -1,66 +1,70 @@
-// Se relever de Prone depuis le suivi : état retiré, action gratuite notée, vitesse réduite de 5 jusqu'au début du
-// prochain tour du combattant (pour un boss : de l'un de ses deux tours).
+// Se relever depuis le suivi : le bouton utilise l'action « Se relever » du socle, que le personnage porte. Ce qu'elle fait
+// (état retiré, vitesse réduite jusqu'au prochain tour) est au socle ; elle est décomptée comme toute action gratuite.
+import { conditionsApply } from '@module/conditions';
 import { MODULE_ID } from '@module/constants';
-import { UsedAction } from '@module/documents/used-action';
-import { movementConditions } from '@module/movement/conditions';
-import { getModuleSetting, SETTINGS } from '@module/settings';
+import { ces } from '@module/enhanced-system';
 
-const STATUS = 'prone';
-export const STAND_UP_SPEED_PENALTY = 5;
-/**
- * Drapeau du combattant : pieds retirés à sa vitesse. Il n'est pas dans `noPropagateKeys` : les combattants liés d'un
- * boss le reçoivent et le perdent ensemble.
- */
-export const STAND_UP_PENALTY = 'standUpSpeedPenalty';
+const ACTION = 'ces-stand-up';
+const RULE = 'action.use';
+const USE_ITEM = 'cosmere-rpg.useItem';
+const CARDS_MODULE = 'cosmere-advanced-cards';
 
-const applies = () => !!getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS);
+/** `ready` : l'action est là et permise ; `missing` : le personnage est à terre, sans l'action. */
+export type StandUpButton = 'ready' | 'missing';
 
-/** Caché quand un autre état interdit tout déplacement (Restrained, Immobilized, Unconscious). */
-export function standUpAllowed(statuses: ReadonlySet<string> | undefined, { enabled, started }: { enabled: boolean; started: boolean }): boolean {
-    const { noSpeed, immobile } = movementConditions(statuses);
-    return enabled && started && !!statuses?.has(STATUS) && !noSpeed && !immobile;
+const standUpAction = (actor: any): any => [...actor.items].find((item: any) => item.system.id === ACTION);
+
+/** Le bouton de ce combattant, pour l'utilisateur de ce client ; `undefined` : pas de bouton. */
+export function standUpButton(combatant: any): StandUpButton | undefined {
+    const { actor } = combatant;
+    if (!actor || !combatant.isOwner || !combatant.parent?.started || !conditionsApply()) return undefined;
+    const action = standUpAction(actor);
+    if (action) return ces().usable(actor, action).allowed ? 'ready' : undefined;
+    return ces().states.has(actor, 'prone') && ces().data(actor).speed.walk.movement === 'normal' ? 'missing' : undefined;
 }
 
-/** Vrai si l'utilisateur de ce client peut relever ce combattant. */
-export function canStandUp(combatant: any): boolean {
-    return !!combatant.isOwner && standUpAllowed(combatant.actor?.statuses, { enabled: applies(), started: !!combatant.parent?.started });
-}
-
-/** Pieds à retirer à la vitesse de ce combattant. */
-export function standUpPenalty(combatant: any): number {
-    return applies() ? (combatant.getFlag(MODULE_ID, STAND_UP_PENALTY) ?? 0) : 0;
+/** Utilise l'action ; vrai si l'usage est allé au bout (un module a pu le refuser). */
+async function use(actor: any, action: any): Promise<boolean> {
+    let used = false;
+    const hook = (Hooks.on as any)(USE_ITEM, (item: any) => {
+        if (item.uuid === action.uuid) used = true;
+    });
+    try {
+        await actor.useItem(action);
+    } finally {
+        (Hooks.off as any)(USE_ITEM, hook);
+    }
+    return used;
 }
 
 const pending = new Set<string>();
 
-/** Relève le combattant ; résolue une fois tout écrit : `true`, ou `false` s'il n'a pas été relevé par cet appel. */
+/** Le clic : vrai si l'action a été utilisée par cet appel. */
 export async function standUp(combatant: any): Promise<boolean> {
-    const actor = combatant.actor;
-    // Deux clics avant le retrait de l'état ne notent qu'une action.
-    if (!actor || !canStandUp(combatant) || pending.has(actor.uuid)) return false;
+    const { actor } = combatant;
+    const button = standUpButton(combatant);
+    // Deux clics avant le retrait de l'état n'utilisent l'action qu'une fois.
+    if (!button || pending.has(actor.uuid)) return false;
+    const warn = (key: string) => ui.notifications?.warn((game as any).i18n.format(`${MODULE_ID}.warning.${key}`, { actor: actor.name }));
+    if (button === 'missing') {
+        warn('noStandUpAction');
+        return false;
+    }
+    // Prone porté par un objet : le socle ne le retire pas, l'action serait perdue.
+    if (ces().states.get(actor, 'prone').instances.some(({ active, removable }) => active && !removable)) {
+        warn('cannotStandUp');
+        return false;
+    }
     pending.add(actor.uuid);
     try {
-        await actor.toggleStatusEffect(STATUS, { active: false });
-        if (actor.statuses.has(STATUS)) {
-            // Prone porté par un effet à plusieurs états : le système ne le retire pas ainsi.
-            ui.notifications?.warn(
-                (game as any).i18n.format(`${MODULE_ID}.warning.cannotStandUp`, { actor: actor.name }),
-            );
-            return false;
+        const action = standUpAction(actor);
+        if (!(await use(actor, action))) return false;
+        // Règle en manuel : le module de cartes en fait un bouton ; sans lui, rien ne la jouerait et ce clic est le geste.
+        if (ces().rules.mode(RULE) === 'manual' && !(game as any).modules.get(CARDS_MODULE)?.active) {
+            await ces().rules.run({ rule: RULE, actor: actor.uuid, data: { item: action.uuid, targets: [] } });
         }
-        await combatant.update(
-            { flags: { [MODULE_ID]: { [STAND_UP_PENALTY]: STAND_UP_SPEED_PENALTY } } },
-            { turnEvents: false },
-        );
-        await combatant.useFreeAction(new UsedAction(1, (game as any).i18n.localize(`${MODULE_ID}.stand_up`)));
         return true;
     } finally {
         pending.delete(actor.uuid);
     }
-}
-
-/** Le tour du combattant commence : la réduction finit, quel que soit le réglage de remise à zéro. */
-export async function endStandUpPenalty(combatant: any): Promise<void> {
-    if (!combatant.getFlag(MODULE_ID, STAND_UP_PENALTY)) return;
-    await combatant.update({ flags: { [MODULE_ID]: { [STAND_UP_PENALTY]: 0 } } }, { turnEvents: false });
 }

@@ -2,24 +2,10 @@ import { CosmereActor, CosmereItem } from "@src/declarations/cosmere-rpg/documen
 import { MovementType } from "@src/declarations/cosmere-rpg/types/cosmere";
 import { AdvancedCosmereCombatant } from "../documents/combatant";
 import { MODULE_ID } from "../constants";
-import { BudgetMode, effectiveSpeed, startMovement } from "../movement/engine";
-import { MovementConditions, movementConditions, NO_CONDITIONS } from "../movement/conditions";
-import { getModuleSetting, SETTINGS } from "../settings";
-import { standUpPenalty } from "../stand-up";
-import { getMovementAsker, movementRegistry } from "../movement";
-
-/** États de l'acteur qui pèsent sur le déplacement ; aucun si le réglage est désactivé. */
-export function actorMovementConditions(actor: CosmereActor): MovementConditions {
-    return getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS) ? movementConditions(actor.statuses) : NO_CONDITIONS;
-}
-
-/** Vitesse de ce combattant dans ce mode, en pieds, après les états ; `null` s'il n'a pas de vitesse dans ce mode. */
-export function getSpeed(combatant: AdvancedCosmereCombatant, mode: BudgetMode): number | null {
-    return effectiveSpeed(
-        { actor: combatant.actor, conditions: () => actorMovementConditions(combatant.actor), speedPenalty: () => standUpPenalty(combatant) },
-        mode,
-    );
-}
+import { startMovement } from "../movement/engine";
+import { modeSpeed } from "../movement/speed";
+import { ces } from "../enhanced-system";
+import { getMovementAsker } from "../movement";
 
 export interface QueuedMoveData {
     moveData: Omit<TokenDocument.MovementData, "user" | "state">;
@@ -27,17 +13,15 @@ export interface QueuedMoveData {
 }
 
 /**
- * Ajoute au budget du combattant le déplacement donné par l'action, seulement si elle figure dans le registre des
- * modules ou dans la liste intégrée (voir `../movement`). Une action absente n'ajoute rien.
+ * Ajoute au budget du combattant le déplacement donné par l'action, seulement si le catalogue du socle lui en connaît un.
  * Montant à demander : la popup s'ouvre chez ce client (celui qui a utilisé l'action) et la fonction rend la main sans
  * attendre la réponse, pour que l'action soit décomptée tout de suite.
  */
-export async function applyMovementFromItem(combatant: AdvancedCosmereCombatant, item: CosmereItem, options: CosmereItem.UseOptions = {}){
+export async function applyMovementFromItem(combatant: AdvancedCosmereCombatant, item: CosmereItem){
     //TODO: Reset movement if this item isn't a move item, unless the actor has the mobile feature or equivalent
     const movement = startMovement(
-        movementRegistry,
-        { actor: combatant.actor, item, combatant, options, conditions: () => actorMovementConditions(combatant.actor),
-          speedPenalty: () => standUpPenalty(combatant) },
+        ces().catalog.find(item as never)?.movement,
+        { item, combatant, speed: (mode) => modeSpeed(combatant.actor, mode) },
         MODULE_ID,
         getMovementAsker(),
     );

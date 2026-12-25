@@ -10,15 +10,16 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > to a combatant.
 >
 > - Requires the **Cosmere RPG system 3** (verified on 3.1.2). Worlds still on system 2.x should keep the original.
+> - Requires the module [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.0.0 or later,
+>   which holds the rules of conditions (Foundry offers to install it). There is no fallback without it.
 > - Runs on Foundry 13 and 14. On Foundry 14 it was tested with a Cosmere system ported to that version (3.2.0.1, not an
 >   upstream release), without the rules modules.
 > - Install: uninstall the original module, then install with the manifest
 >   `https://github.com/Duncan-Idaho/cosmere-advanced-encounters/releases/latest/download/module.json`.
 >   Going back: uninstall the fork and install the original from Foundry's package browser.
 > - Written with the help of an AI assistant (Claude), reviewed and tested by a human.
-> - Unofficial, non-commercial fan content. It contains no rules text: the built-in list of actions that move their
->   user is keyed by a SHA-256 hash of each action's id. Anyone who owns the content can recompute those hashes; the
->   hash keeps action names out of this repository, it does not hide them from content owners.
+> - Unofficial, non-commercial fan content. It contains no rules text; its short built-in lists of actions are keyed by
+>   a SHA-256 hash of each action's id.
 > - Issues about this fork go [here](https://github.com/Duncan-Idaho/cosmere-advanced-encounters/issues), not upstream.
 >
 > ### Selecting tokens from the combat tracker
@@ -31,32 +32,26 @@ A personal module, shared publicly in case it helps someone else. It is written 
 >
 > ### Movement added by an action
 >
-> An action adds movement to its combatant's budget only if it is listed: by a module through the API below, or in
-> the fork's built-in list. Action descriptions are no longer parsed; an unlisted action adds nothing (it still counts
-> as a used action).
+> An action adds movement to its combatant's budget only if Cosmere Enhanced System knows it: from data on the item, from
+> another module, or from its built-in list. An unknown action adds nothing (it still counts as a used action).
 >
-> Other modules declare their own actions by `item.system.id` once the hook fires (at `ready`):
+> Other modules declare their own actions by `item.system.id`, in the catalogue of Cosmere Enhanced System (this replaces
+> `registerMovement`, removed in 2.0):
 >
 > ```js
-> Hooks.once('cosmere-advanced-encounters.registerMovement', (api) => {
->     api.registerMovement('my-dash', { distance: { rate: 1 } });            // the mode's full speed
->     api.registerMovement('my-step', { distance: { feet: 5 }, mode: 'walk' });
->     api.registerMovement('my-leap', { distance: { regex: /up to (?<feet>\d+) feet/i, fallback: { feet: 10 } } });
->     api.registerMovement('my-surge', { distance: { compute: ({ actor, item, combatant, options }) => 10 } });
+> Hooks.once('cosmere-enhanced-system.init', (ces) => {
+>     ces.catalog.register('my-module', {
+>         'my-dash': { movement: { distance: { rate: 1 } } },                  // the mode's full speed
+>         'my-step': { movement: { distance: { feet: 5 }, mode: 'walk' } },
+>         'my-surge': { movement: { distance: { feet: 10 }, ask: true } },
+>     });
 > });
-> // Also available any time after `init`: game.modules.get('cosmere-advanced-encounters').api.registerMovement(…)
 > ```
 >
-> - `distance`: `{ feet }`; `{ rate: 1 | 0.5 | 0.25 }` (fraction of the mode's speed); `{ regex, fallback? }` (named
->   group `feet`, read in the item description); `{ compute(ctx) }` returning feet, or `null` to ask the player.
->   `ctx.options.consumeResponse` carries the resource spent, when the system gives one.
+> - `distance`: `{ feet }` or `{ rate: 1 | 0.5 | 0.25 }` (fraction of the mode's speed).
 > - `mode`: `'walk' | 'fly' | 'swim'`; defaults to the token's movement mode.
-> - `ask`: variable amount. The player who used the action gets a prompt, in squares, prefilled by `distance` when it
->   can be computed. The action is counted at once; the movement is added when the player confirms. “None” or closing the
->   prompt adds nothing.
-> - `texts`: SHA-256 hashes (hex, a prefix is enough) of the action's lowercased plain-text description. With several
->   entries for one id, the one whose hash matches is used; otherwise the first. A single entry always applies.
-> - A module's registration replaces the built-in entry for that id.
+> - `ask`: variable amount. The player who used the action gets a prompt, in squares, prefilled by `distance`. The action
+>   is counted at once; the movement is added when the player confirms. “None” or closing the prompt adds nothing.
 >
 > ### Strike paid by the reaction
 >
@@ -73,11 +68,32 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > movement still applies. An object is listed once per chain, and a boss is not asked again which turn to use. A few
 > talents that modify an action you pay for are exceptions (a built-in list): their triggered action keeps its cost.
 >
-> ### Conditions and movement
+> ### Conditions
 
-With the setting “Conditions apply to combatant actions and movement” (on by default):
+What a condition does, when it starts and when it ends are the rules of
+[Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) and are set there: Surprised that ends
+with the turn, Afflicted damage, Empowered, regaining consciousness, Disoriented's vision. This module sends no chat
+message about conditions. Without Cosmere Advanced Cards, those automations only show through Foundry and the system
+(the effect goes away, health changes).
 
-| Condition | Movement computed from speed (`rate`) | Fixed distance (`feet`, `regex`, `compute`) | Movement left when the condition arrives |
+With the setting “Conditions apply to combatant actions and movement” (on by default), this module applies the result to
+the combat tracker:
+
+- **Actions and reactions**: what a condition takes is taken off when the combatant's actions are refreshed. Received in
+  between, it takes the reaction at once; ended, it gives it back at once, except when it ends with the turn (the reaction
+  then returns at the next refresh). Stunned and Surprised do not add up.
+- **Fast turn**: a combatant who gets a condition that forbids the fast turn **before playing** in the round switches to a
+  slow turn. In the tracker, the fast turn control is greyed and crossed out, with a tooltip that says why; for a boss, it
+  is its fast line. Choosing it anyway shows a warning, and is refused only when “Action usability check type” is set to
+  “Warn the player and block the action”.
+- **Forbidden actions**: using an action that a condition forbids gets a warning, or is refused with “block”; “Nothing”
+  lets it through. If Cosmere Enhanced System is set to refuse it, only its own warning shows.
+- **Movement**: see below.
+
+With the setting off, conditions change nothing in this module; they still start and end by the rules of Cosmere Enhanced
+System.
+
+| Condition | Movement computed from speed (`rate`) | Fixed distance (`feet`) | Movement left when the condition arrives |
 |---|---|---|---|
 | Slowed, Prone | halved, once even with both | full | halved |
 | Restrained | 0 | full | the part computed from speed is lost |
@@ -91,37 +107,13 @@ Prone does not halve again. Movement is spent from the speed part first. When th
 ### Standing up
 
 With the same setting, the combat tracker row of a Prone combatant has a “Stand up” button, for its owner and the GM,
-once the combat has started. It removes Prone, records a free action and takes 5 feet off the combatant's speed until
-the start of its next turn, whatever “Refresh combatant actions time” says:
+once the combat has started. It uses the character's “Stand Up” action, which comes from Cosmere Enhanced System: that
+action removes Prone and slows the character until the start of its next turn. It is counted like any free action.
 
-- only movement computed from speed (`rate`) is shortened, before any fraction or halving, never below 0; fixed
-  distances and movement already gained are untouched;
-- a boss stands up once for its two rows, and the reduction ends at the start of either of its turns;
-- removing Prone by hand reduces nothing; restoring the free action in the tracker does not undo standing up;
-- there is no button while the combatant is Restrained, Immobilized or Unconscious.
-
-### Conditions, for other modules
-
-What the module itself uses to apply the conditions, on the same `api` object, any time after `init` (combatants need
-`ready`). With “Conditions apply to combatant actions and movement” off, conditions change nothing here either.
-
-```js
-const api = game.modules.get('cosmere-advanced-encounters').api;
-api.getForbiddingStatus(actor, item);   // 'unconscious', or null
-if (api.canStandUp(combatant)) await api.standUp(combatant);
-api.getSpeed(combatant, 'walk');        // 13 for a speed of 25 while Slowed
-```
-
-- `getForbiddingStatus(actor, item)`: the id of the condition that forbids this action to this actor, or `null`. It
-  shows no warning. It does not depend on “Action usability check type”, which decides what happens on use (nothing, a
-  warning or a refusal), nor on a combat. It does not look at the actions left, nor at what triggers the action.
-- `canStandUp(combatant)`: whether the current user can make this combatant stand up now, as for the tracker's button
-  (see “Standing up”).
-- `standUp(combatant)`: same as the button. Resolves once everything is written: `true`, or `false` when this call did
-  not make the combatant stand up (not allowed, already under way, or Prone held by an effect with several conditions,
-  which shows a warning).
-- `getSpeed(combatant, mode)`: speed in feet for `'walk'`, `'fly'`, `'swim'` or `'blink'`, after standing up and
-  conditions; `null` when the actor has no speed in that mode. It is a speed, not the movement left this turn.
+- A character without that action keeps the button, greyed: it says what is missing. A GM adds the action to every
+  character from the settings of Cosmere Enhanced System.
+- Like any action, it posts the system's card in the chat, and is listed in the tracker only with “Pull actions from chat”.
+- There is no button while a condition forbids standing up.
 
 ### Reserved actions and action cost
 >
@@ -134,7 +126,7 @@ api.getSpeed(combatant, 'walk');        // 13 for a speed of 25 while Slowed
 >     api.registerActionCost('my-module.free-strike', ({ item, actor, combatant, cost, triggered }) =>
 >         item.system.id === 'my-strike' ? { value: 0 } : undefined);
 > });
-> // Also available any time after `init`, on the same api object as registerMovement:
+> // Also available any time after `init`, on the the module's api object:
 > const api = game.modules.get('cosmere-advanced-encounters').api;
 > await api.addActionGroup(combatant, { name: 'Strikes', count: 1, filter: 'my-module.strikes' });
 > // Reserved reactions:
@@ -166,57 +158,12 @@ if (api.getRemainingReactions(combatant) > 0) await api.useReaction(combatant, {
   nothing, when none is left, when there is no count yet, or when the setting "Pull actions from chat" is disabled. The
   caller needs update permission on the combatant (its owner or the GM). A boss has two combatants: the caller picks one
   of them (their reactions are shared, so the count is the same on both).
-- To give a group every turn, call `addActionGroup` on the active GM's client (`game.user.isActiveGM`), from a
->   `combatTurnChange` listener added at `ready` or later, so that it runs after this module's own refresh.
+- To give a group every turn, call `addActionGroup` from a turn handler of Cosmere Enhanced System, registered in the
+>   `registerActions` hook or later, so that it runs after this module's own refresh (a `combatTurnChange` listener now runs
+>   before it, and the group would be removed):
+>   `ces.turns.on('turnStart', 'my-module.reserve', async ({ combat, combatant }) => { … })`. It runs on the active GM's
+>   client only.
 > - Ids are global: registering an id again replaces it. Prefix yours with your module's id.
->
-> ### Surprised
->
-> With the setting "Conditions apply to combatant actions" (on by default):
->
-> - At the end of a combatant's turn, Surprised is removed, with a chat message, if it was already there when the turn
->   started. Received during its own turn, it lasts until the end of the next one. A turn ends with the "End Turn" button,
->   by activating another combatant, or at the next round.
-> - The reaction Surprised took does not come back with this removal: it returns at the next refresh (see "Refresh
->   combatant actions time"). Removing Surprised by hand still gives it back at once.
-> - A boss loses it at the end of the first of its two turns.
-> - Choosing a fast turn for a Surprised combatant shows a warning; nothing is blocked unless the GM chose "block" (see
->   below).
-> - Surprised and Stunned do not add up: when both are there, Stunned alone counts (two actions less, not three).
->
-> ### Surprised and Unconscious: slow turn, fast turn marked
->
-> With the same setting:
->
-> - A combatant who gets Surprised or Unconscious **before playing** in the round switches to a slow turn. One who has
->   already played (or is playing) keeps its speed. At the start of each round, those who still have the state and have
->   not played switch to a slow turn again.
-> - A boss has no turn to switch: its **fast line** is greyed and crossed out in the tracker (it keeps only the slow
->   one), with a tooltip. Activating that line anyway shows the same warning, and is refused with "block".
-> - While the combatant has one of them, the fast turn control in the tracker is greyed and crossed out, with a tooltip
->   that says why. Another module (a HUD, for instance) reads the same two things: the actor's statuses and the setting
->   "Action usability check type".
-> - Choosing a fast turn anyway shows a warning, and is refused only when "Action usability check type" is set to "Warn
->   the player and block the action" (GM and players alike).
-> - An Unconscious character who uses an action other than the two the rules still allow gets a warning, or is refused
->   with "block"; "Nothing" lets it through. A triggered action follows the action that started it.
-> - At the end of an Unconscious player character's turn, a chat message (to the GM and the owners) has a button
->   "Regain consciousness": Unconscious is removed (Prone stays) and health goes from 0 to 1. With the module Cosmere
->   Advanced Cards, which already offers "Remove Unconscious" once health is back above 0, the message comes only when
->   health is 0. An NPC regains consciousness when it regains health: no message.
->
-> ### Conditions from a character or from their items
->
-> Stunned, Surprised and Disoriented count the same whether the effect is on the character or in one of their items (an
-> injury, for instance) and transferred to them:
->
-> - Adding or enabling such an effect (or adding the item) takes the reaction; removing or disabling it gives the
->   reaction back, once no active condition takes it anymore.
-> - An item effect that is not transferred, or a disabled one, does nothing.
-> - Only effects placed directly on the character are removed at the end of the turn. The module never removes or
->   disables an item's effect: the item, or the module that added it, decides when it ends.
-> - Surprised stopped by another module right as a turn ends (within 3 seconds) does not give the reaction back before
->   the next turn, and a boss is not penalized a second time on its other turn.
 >
 > ### In-game tests (maintainers)
 
@@ -228,6 +175,7 @@ the in-game tests stop with "banc en jeu non disponible". The bench kit is in `t
 ```
 npm run test:e2e                         # build, then Playwright + Quench through the bench service
 npm run test:e2e:cards                   # with Cosmere Advanced Cards
+npm run test:e2e:baseline                # plays 1.3.1.20 to record the turns that parity.spec.ts compares with
 npm run test:e2e:v14                     # Foundry 14, through the bench service, without the content modules
 MANIFEST_URL=<…/module.json> npm run test:release   # installs a published release by its manifest URL (own instance)
 ```
@@ -240,22 +188,6 @@ own Foundry data and is stopped by its pid.
 
 `tests/e2e/` plays each case from the actor sheet with a real mouse, as GM and as a player, through the system's
 dialogs. It also clicks the combat tracker's rows.
-
-### Auditing the built-in list (maintainers)
->
-> Run by hand when the system or a content module changes, on a machine that has the up-to-date content:
->
-> ```
-> npm run audit:movement -- <Foundry Data folder, or system/module folders…> [--rapport <file>]
-> ```
->
-> It reads a copy of the compendiums and reports activatable actions that mention movement or distance and have not
-> been reviewed, reviewed actions whose text changed, and listed actions that disappeared. It exits with `1` while
-> anything is left to review. The detailed report quotes licensed text: it is written outside the repository
-> (default `~/.cache/audit-deplacement/rapport.md`). It proposes a verdict and never records one: after reviewing,
-> add the action by hand to `src/module/movement/builtin-list.ts` (it moves its user) or
-> `scripts/movement-reviewed.json` (it does not; hashes only, no effect in game). Pass every content folder at once:
-> an action absent from the folders given is reported as disappeared.
 
 ---
 

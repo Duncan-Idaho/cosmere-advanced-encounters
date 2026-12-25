@@ -9,10 +9,6 @@ export const SETTINGS = {
     CONDITIONS_APPLY_TO_ACTIONS: 'conditionsApplyToActions',
     BLOCK_MOVE_WITHOUT_ACTION: 'blockMoveWithoutAction',
     BASIC_MOVE_ACTION_WHEN: 'basicMoveActionWhen',
-    EMPOWERED_REFILL_INVESTITURE: 'empoweredRefillInvestiture',
-    AFFLICTED_DAMAGE: 'afflictedDamage',
-    AFFLICTED_BOSS_TURNS: 'afflictedBossTurns',
-    DISORIENTED_VISION: 'disorientedVision',
 } as const;
 
 export type ModuleSettingsConfig = {
@@ -31,14 +27,6 @@ export type ModuleSettingsConfig = {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.BLOCK_MOVE_WITHOUT_ACTION}`]: boolean;
 } & {
     [key in `${typeof MODULE_ID}.${typeof SETTINGS.BASIC_MOVE_ACTION_WHEN}`]: string;
-} & {
-    [key in `${typeof MODULE_ID}.${typeof SETTINGS.EMPOWERED_REFILL_INVESTITURE}`]: boolean;
-} & {
-    [key in `${typeof MODULE_ID}.${typeof SETTINGS.AFFLICTED_DAMAGE}`]: boolean;
-} & {
-    [key in `${typeof MODULE_ID}.${typeof SETTINGS.AFFLICTED_BOSS_TURNS}`]: string;
-} & {
-    [key in `${typeof MODULE_ID}.${typeof SETTINGS.DISORIENTED_VISION}`]: boolean;
 };
 
 type ModuleSettingsKey = (typeof SETTINGS)[keyof typeof SETTINGS];
@@ -83,12 +71,6 @@ export const enum CheckActionUsabilityOptions {
     block = `block`,
 }
 
-export const enum AfflictedBossTurnsOptions {
-    fast = `fast`,
-    slow = `slow`,
-    both = `both`,
-}
-
 export const enum BasicMoveActionWhenOptions {
     never = `never`,
     // prompt = `prompt`,
@@ -124,21 +106,6 @@ export function registerModuleSettings() {
         },
         {
             name: SETTINGS.BLOCK_MOVE_WITHOUT_ACTION,
-            default: false,
-            scope: 'world',
-        },
-        {
-            name: SETTINGS.EMPOWERED_REFILL_INVESTITURE,
-            default: true,
-            scope: 'world',
-        },
-        {
-            name: SETTINGS.AFFLICTED_DAMAGE,
-            default: true,
-            scope: 'world',
-        },
-        {
-            name: SETTINGS.DISORIENTED_VISION,
             default: false,
             scope: 'world',
         },
@@ -203,16 +170,6 @@ export function registerModuleSettings() {
                 [BasicMoveActionWhenOptions.auto]: game.i18n?.localize(
                     `${MODULE_ID}.settings.basicMoveActionWhenOptions.${BasicMoveActionWhenOptions.auto}`,
                 ),
-            },
-        },
-        {
-            name: SETTINGS.AFFLICTED_BOSS_TURNS,
-            default: AfflictedBossTurnsOptions.slow,
-            scope: 'world',
-            choices: {
-                [AfflictedBossTurnsOptions.fast]: game.i18n?.localize(`${MODULE_ID}.settings.afflictedBossTurnsOptions.${AfflictedBossTurnsOptions.fast}`),
-                [AfflictedBossTurnsOptions.slow]: game.i18n?.localize(`${MODULE_ID}.settings.afflictedBossTurnsOptions.${AfflictedBossTurnsOptions.slow}`),
-                [AfflictedBossTurnsOptions.both]: game.i18n?.localize(`${MODULE_ID}.settings.afflictedBossTurnsOptions.${AfflictedBossTurnsOptions.both}`),
             },
         },
 	];
