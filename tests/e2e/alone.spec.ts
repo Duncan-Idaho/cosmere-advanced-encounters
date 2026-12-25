@@ -57,8 +57,10 @@ test('sans le module d’essai, le module démarre en entier et règle les tours
         await expect.poll(() => state(page, fight)).toMatchObject({ actions: 1, reactions: 0 });
         await page.evaluate(async (name) => {
             await (game as any).actors.getName(name).toggleStatusEffect('stunned', { active: false });
-            await (game as any).combat.delete();
         }, CHARACTER);
+        // Rendue avant de supprimer la rencontre : sinon le module écrirait sur un combattant disparu
+        await expect.poll(() => state(page, fight)).toMatchObject({ reactions: 1 });
+        await page.evaluate(() => (game as any).combat.delete());
         expect(errors.slice(before).filter((e) => e.includes(MODULE_ID) || e.includes(ENHANCED_SYSTEM))).toEqual([]);
     } finally {
         await setModule(page, FIXTURES_ID, true);
