@@ -1,59 +1,105 @@
-import { describe, expect, it } from 'vitest';
-import { standUpAllowed, STAND_UP_SPEED_PENALTY } from '../../src/module/stand-up';
-import { MovementRegistry, penalizedSpeed, planMovement } from '../../src/module/movement/engine';
-import { movementConditions } from '../../src/module/movement/conditions';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { standUp, standUpButton } from '@module/stand-up';
+import { stubWorld, type World } from './ces';
 
-const on = { enabled: true, started: true };
+let world: World;
+let hooks: Map<number, (item: any) => void>;
+beforeEach(() => {
+    world = stubWorld();
+    hooks = new Map();
+    let next = 0;
+    vi.stubGlobal('Hooks', {
+        on: (_name: string, fn: any) => (hooks.set(++next, fn), next),
+        off: (_name: string, id: number) => hooks.delete(id),
+    });
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const ACTION = { uuid: 'Actor.a.Item.s', system: { id: 'ces-stand-up' } };
+
+function combattant({ statuses = ['prone'], action = true, ...extra }: any = {}) {
+    const actor: any = {
+        uuid: 'Actor.a',
+        name: 'Essai',
+        statuses: new Set(statuses),
+        items: action ? [ACTION] : [],
+        useItem: vi.fn(async (item: any) => hooks.forEach((fn) => fn(item))),
+        ...extra.actor,
+    };
+    return { isOwner: true, parent: { started: true }, ...extra, actor };
+}
+/** Le socle permet « Se relever » à terre, sauf un état qui interdit tout déplacement. */
+const permise = () => {
+    world.ces.usable.mockImplementation((actor: any) => ({ allowed: actor.statuses.has('prone') && !actor.statuses.has('restrained'), by: null }) as any);
+};
 
 describe('bouton « se relever »', () => {
-    it('montré à un combattant Prone, combat commencé, réglage activé', () => {
-        expect(standUpAllowed(new Set(['prone']), on)).toBe(true);
-        expect(standUpAllowed(new Set(['prone', 'slowed']), on)).toBe(true);
+    beforeEach(permise);
+
+    it('à terre, avec l’action permise', () => {
+        expect(standUpButton(combattant())).toBe('ready');
+        expect(standUpButton(combattant({ statuses: [] }))).toBeUndefined();
+        expect(standUpButton(combattant({ statuses: ['prone', 'restrained'] }))).toBeUndefined();
     });
 
-    it('caché sans Prone, hors combat ou réglage désactivé', () => {
-        expect(standUpAllowed(new Set(['slowed']), on)).toBe(false);
-        expect(standUpAllowed(undefined, on)).toBe(false);
-        expect(standUpAllowed(new Set(['prone']), { ...on, enabled: false })).toBe(false);
-        expect(standUpAllowed(new Set(['prone']), { ...on, started: false })).toBe(false);
+    it('sans l’action : dit qu’elle manque, sauf quand se relever est impossible', () => {
+        expect(standUpButton(combattant({ action: false }))).toBe('missing');
+        expect(standUpButton(combattant({ action: false, statuses: [] }))).toBeUndefined();
+        expect(standUpButton(combattant({ action: false, statuses: ['prone', 'restrained'] }))).toBeUndefined();
+        expect(standUpButton(combattant({ action: false, statuses: ['prone', 'unconscious'] }))).toBeUndefined();
     });
 
-    it.each(['restrained', 'immobilized', 'unconscious'])('caché quand %s interdit de se déplacer', (status) => {
-        expect(standUpAllowed(new Set(['prone', status]), on)).toBe(false);
+    it('pas sans droits, hors rencontre lancée ou réglage désactivé', () => {
+        expect(standUpButton(combattant({ isOwner: false }))).toBeUndefined();
+        expect(standUpButton(combattant({ parent: { started: false } }))).toBeUndefined();
+        world.settings.conditionsApplyToActions = false;
+        expect(standUpButton(combattant())).toBeUndefined();
     });
 });
 
-describe('vitesse réduite après s’être relevé', () => {
-    const registry = new MovementRegistry();
-    registry.register('plein', { distance: { rate: 1 } });
-    registry.register('moitie', { distance: { rate: 0.5 } });
-    registry.register('fixe', { distance: { feet: 10 } });
-    registry.register('repli', { distance: { regex: /(?<feet>\d+) feet/, fallback: { rate: 1 } } });
+describe('clic sur « se relever »', () => {
+    beforeEach(permise);
 
-    const feet = (id: string, speed = 25, statuses: string[] = [], penalty = STAND_UP_SPEED_PENALTY) =>
-        planMovement(registry, {
-            actor: { system: { movement: { walk: { rate: { value: speed } } } } },
-            item: { system: { id } },
-            combatant: {},
-            options: {},
-            conditions: () => movementConditions(new Set(statuses)),
-            speedPenalty: () => penalty,
-        })!.feet;
-
-    it('retire 5 à la vitesse avant la fraction et la moitié', () => {
-        expect(feet('plein')).toBe(20);
-        expect(feet('moitie')).toBe(10);
-        expect(feet('plein', 30, ['slowed'])).toBe(13);
-        expect(feet('repli')).toBe(20);
+    it('utilise l’action du personnage ; le socle fait le reste', async () => {
+        const c = combattant();
+        expect(await standUp(c)).toBe(true);
+        expect(c.actor.useItem).toHaveBeenCalledWith(ACTION);
+        expect(world.ces.rules.run).not.toHaveBeenCalled();
+        expect(hooks.size).toBe(0);
     });
 
-    it('ne descend pas sous 0', () => {
-        expect(feet('plein', 3)).toBe(0);
-        expect(penalizedSpeed(0, 5)).toBe(0);
+    it('sans l’action : le dit, n’utilise rien', async () => {
+        const c = combattant({ action: false });
+        expect(await standUp(c)).toBe(false);
+        expect(world.warnings[0]).toContain('noStandUpAction');
+        expect(c.actor.useItem).not.toHaveBeenCalled();
     });
 
-    it('ne touche pas les distances fixes, ni rien sans réduction', () => {
-        expect(feet('fixe')).toBe(10);
-        expect(feet('plein', 25, [], 0)).toBe(25);
+    it('Prone porté par un objet : le dit, l’action n’est pas perdue', async () => {
+        const c = combattant({ actor: { fromItem: true } });
+        expect(await standUp(c)).toBe(false);
+        expect(world.warnings[0]).toContain('cannotStandUp');
+        expect(c.actor.useItem).not.toHaveBeenCalled();
+    });
+
+    it('règle en manuel : jouée par le clic, sauf si le module de cartes en fait un bouton', async () => {
+        world.ces.rules.mode.mockReturnValue('manual');
+        await standUp(combattant());
+        expect(world.ces.rules.run).toHaveBeenCalledWith({ rule: 'action.use', actor: 'Actor.a', data: { item: ACTION.uuid, targets: [] } });
+        world.modules['cosmere-advanced-cards'] = { active: true };
+        await standUp(combattant());
+        expect(world.ces.rules.run).toHaveBeenCalledTimes(1);
+    });
+
+    it('usage refusé par un module : la règle n’est pas jouée', async () => {
+        world.ces.rules.mode.mockReturnValue('manual');
+        expect(await standUp(combattant({ actor: { useItem: vi.fn(async () => null) } }))).toBe(false);
+        expect(world.ces.rules.run).not.toHaveBeenCalled();
+    });
+
+    it('deux clics : une seule utilisation', async () => {
+        const c = combattant();
+        expect(await Promise.all([standUp(c), standUp(c)])).toEqual([true, false]);
+        expect(c.actor.useItem).toHaveBeenCalledTimes(1);
     });
 });

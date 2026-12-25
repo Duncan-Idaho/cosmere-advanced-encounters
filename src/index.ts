@@ -5,17 +5,15 @@ import { COSMERE_ADVANCED_ENCOUNTERS } from '@module/config';
 import { preloadHandlebarsTemplates } from '@module/helpers/templates.mjs';
 import { registerModuleSettings } from '@module/settings.js';
 import { activateCombatantHooks } from '@module/hooks/combatant.js';
-import { activateCombatHooks } from '@module/hooks/combat.js';
 import { registerWelcomeMessage } from '@module/hooks/welcome';
 import { AdvancedCosmereCombat } from '@module/documents/combat';
 import { AdvancedCosmereCombatTracker } from '@module/applications/combat';
 import { AdvancedCosmereCombatant } from '@module/documents/combatant';
 import { initializeTestHooks } from '@module/tests';
 import { QueuedMoveData } from './module/helpers/movement';
-import { callRegisterMovementHook, exposeMovementApi } from '@module/movement';
 import { callRegisterActionsHook, exposeActionsApi } from '@module/action-rules';
-import { exposeStatesApi } from '@module/states-api';
-import { activateDisorientedVision } from '@module/disoriented-vision';
+import { ENHANCED_SYSTEM, warnIfMissing } from '@module/enhanced-system';
+import { registerTurnWork } from '@module/turns';
 import { activateTurnSelection, registerTrackerSelectionSettings } from '@module/tracker-selection';
 
 declare global {
@@ -30,6 +28,9 @@ declare global {
     var queuedMoveData: QueuedMoveData | undefined;
 }
 
+// À l'`init` du socle, qui passe avant ou après le nôtre
+(Hooks.once as any)(`${ENHANCED_SYSTEM}.init`, registerTurnWork);
+
 Hooks.once('init', async function() {
     CONFIG.Combat.documentClass = AdvancedCosmereCombat as any;
     CONFIG.ui.combat = AdvancedCosmereCombatTracker;
@@ -40,24 +41,20 @@ Hooks.once('init', async function() {
     registerTrackerSelectionSettings();
     registerWelcomeMessage();
     initializeTestHooks();
-    exposeMovementApi();
     exposeActionsApi();
-    exposeStatesApi();
 	// Preload Handlebars templates.
 	return preloadHandlebarsTemplates();
 });
 
 Hooks.once('ready', async function() {
+    warnIfMissing();
     if(game.combats){
         for(const combat of game.combats){
             combat.pullAllCombatantActionsFromFlags();
         }
     }
     activateCombatantHooks();
-    activateCombatHooks();
     activateTurnSelection();
-    activateDisorientedVision();
-    callRegisterMovementHook();
     callRegisterActionsHook();
 });
 

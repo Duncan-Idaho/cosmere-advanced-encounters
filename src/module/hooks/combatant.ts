@@ -1,27 +1,23 @@
 // System Imports
-import { CosmereItem, CosmereActiveEffect, CosmereActor} from "@system/documents";
-import { ActionCostType, AdversaryRole, MovementType, TurnSpeed } from "@system/types/cosmere";
+import { CosmereItem } from "@system/documents";
+import { ActionCostType, MovementType } from "@system/types/cosmere";
 import { HOOKS } from "@system/constants/hooks";
 
 // Module Imports
 import { MODULE_ID } from "@module/constants";
-import { BasicMoveActionWhenOptions, CheckActionUsabilityOptions, getModuleSetting, RefreshCombatantActionsWhenOptions, SETTINGS } from "@module/settings";
+import { BasicMoveActionWhenOptions, CheckActionUsabilityOptions, getModuleSetting, SETTINGS } from "@module/settings";
 import { UsedAction } from "@module/documents/used-action";
 import { AdvancedCosmereCombatant } from "@module/documents/combatant";
-import { AdvancedCosmereCombat } from "@module/documents/combat";
-import { applyMovementFromItem, getDefaultMovementItemForType, getSpeed, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
+import { applyMovementFromItem, getDefaultMovementItemForType, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
 import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
 import { actionRules, triggerChains } from "../action-rules";
 import { itemCost, UsageCosts } from "../action-rules/engine";
 import { FREE_STRIKE_FILTER, grantsFreeStrike } from "../action-rules/free-strike";
-import { movementConditions, spendMovement } from "../movement/conditions";
-import { endStandUpPenalty } from "../stand-up";
-import { refillAtTurnStart } from "../empowered";
-import { afflictedAtTurnEnd } from "../afflicted";
-import { endingSurprisedEffects, endSurprisedTurns, inTurnOrder, isActiveEffect, startSurprisedTurn } from "../surprised";
-import { checkUnconsciousAction, slowDownBeforeTurn } from "../turn-states";
-import { bindWakeUpButton, offerWakeUp } from "../wake-up";
-import { affectedActor, effectArrived, effectLeft, effectToggled, itemArrived, itemLeft, noteTurnEnd } from "../reaction-conditions";
+import { spendMovement } from "../movement/conditions";
+import { getSpeed } from "../movement/speed";
+import { onStateChange } from "../conditions";
+import { ENHANCED_SYSTEM } from "../enhanced-system";
+import { checkForbiddenAction } from "../turn-states";
 
 
 export function activateCombatantHooks(){
@@ -37,8 +33,8 @@ export function activateCombatantHooks(){
         }
         // Le coût est calculé ici, une fois ; le décompte (USE_ITEM) reprend le même
         const { eti, keepCost } = triggerOf(options);
-        // Unconscious : aucune action sauf deux ; une action déclenchée suit celle qui l'a lancée
-        if(eti === undefined && game.combat.getCombatantsByActor(options.actor).length > 0 && !checkUnconsciousAction(options.actor, item)){
+        // Interdite par un état ; une action déclenchée suit celle qui l'a lancée
+        if(eti === undefined && game.combat.getCombatantsByActor(options.actor).length > 0 && !checkForbiddenAction(options.actor, item)){
             return false;
         }
         const costFor = costForUsage(actionRules.startUsage(item, eti, keepCost), item, eti !== undefined);
@@ -160,37 +156,8 @@ export function activateCombatantHooks(){
 
     });
 
-    // Les états changent les actions et le déplacement : une seule fois, par le MJ actif, une fois l'effet écrit.
-    Hooks.on("createActiveEffect", (activeEffect: CosmereActiveEffect) => {
-        if(!game.user?.isActiveGM) return;
-        effectArrived(activeEffect);
-        reduceMovementForEffect(activeEffect);
-        slowDownForEffect(activeEffect);
-    });
-    Hooks.on("updateActiveEffect", (activeEffect, change, options) => {
-        if(!game.user?.isActiveGM) return;
-        effectToggled(activeEffect, change, options);
-        if((change as { disabled?: boolean }).disabled === false){
-            reduceMovementForEffect(activeEffect as CosmereActiveEffect);
-            slowDownForEffect(activeEffect as CosmereActiveEffect);
-        }
-    });
-    Hooks.on("deleteActiveEffect", (activeEffect, options) => {
-        if(game.user?.isActiveGM) effectLeft(activeEffect, options);
-    });
-    // Un objet ajouté ou retiré apporte ou emporte ses effets sans qu'aucun effet ne soit créé ni supprimé.
-    Hooks.on("createItem", (item) => {
-        if(!game.user?.isActiveGM) return;
-        itemArrived(item);
-        for(const effect of (item as any).effects) reduceMovementForEffect(effect);
-        if((item as any).parent?.documentName === "Actor") void slowDownBeforeTurn((item as any).parent);
-    });
-
-    // Le bouton « Reprendre conscience » du message de fin de tour
-    Hooks.on("renderChatMessageHTML", (message, html) => bindWakeUpButton(message, html as HTMLElement));
-    Hooks.on("deleteItem", (item, options) => {
-        if(game.user?.isActiveGM) itemLeft(item, options);
-    });
+    // Un état arrive ou s'en va, par n'importe quelle voie (fiche, palette, objet, macro…)
+    (Hooks.on as any)(`${ENHANCED_SYSTEM}.stateChange`, onStateChange);
 
     //TODO: This should probably be done by overriding the token document, not by a hook.
     Hooks.on("preMoveToken", (token: TokenDocument, movementData: TokenDocument.MovementOperation, options: TokenDocument.Database.UpdateOptions) => {
@@ -277,33 +244,6 @@ export function activateCombatantHooks(){
     });
 }
 
-/** Surprised ou Unconscious reçu avant le tour : tour lent. */
-function slowDownForEffect(activeEffect: CosmereActiveEffect){
-    if(!game.user?.isActiveGM || !isActiveEffect(activeEffect)) return;
-    const actor = affectedActor(activeEffect);
-    if(actor) void slowDownBeforeTurn(actor);
-}
-
-function reduceMovementForEffect(activeEffect: CosmereActiveEffect){
-    if(!game.user?.isActiveGM || !getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS) || !isActiveEffect(activeEffect)){
-        return;
-    }
-    const { halved, noSpeed, immobile } = movementConditions(activeEffect.statuses);
-    if(!(halved || noSpeed || immobile)){
-        return;
-    }
-    const actor = affectedActor(activeEffect);
-    if(!actor) return;
-    // Boss : chaque combattant lié a son budget.
-    for(const combat of game.combats!){
-        for(const combatant of combat.combatants){
-            if(combatant.actor === actor){
-                (combatant as AdvancedCosmereCombatant).applyConditionsToMovement();
-            }
-        }
-    }
-}
-
 function combatantNotEnoughMovement(combatant: AdvancedCosmereCombatant, moveType: MovementType | "blink"){
     if(game.i18n){
         ui.notifications?.warn(
@@ -377,19 +317,19 @@ function costForUsage(usage: UsageCosts, item: CosmereItem, triggered: boolean):
 }
 
 async function handleFreeAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
-    await applyMovementFromItem(combatant, cosmereItem, options);
+    await applyMovementFromItem(combatant, cosmereItem);
     let usedAction = new UsedAction(1, cosmereItem.name);
     await combatant.useFreeAction(usedAction);
 }
 
 async function handleSpecialAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions){
-    await applyMovementFromItem(combatant, cosmereItem, options);
+    await applyMovementFromItem(combatant, cosmereItem);
     let usedAction = new UsedAction(1, cosmereItem.name);
     await combatant.useSpecialAction(usedAction);
 }
 
 async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions, cost: number){
-    await applyMovementFromItem(combatant, cosmereItem, options);
+    await applyMovementFromItem(combatant, cosmereItem);
     const reaction = new UsedAction(cost, cosmereItem.name, undefined, cosmereItem);
     reaction.triggered = (options as TriggerOptions)._eti !== undefined;
     if(reaction.triggered && cost === 0) reaction.included = true;
@@ -397,65 +337,9 @@ async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: 
 }
 
 async function handleUseAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions, cost: number){
-    await applyMovementFromItem(combatant, cosmereItem, options);
+    await applyMovementFromItem(combatant, cosmereItem);
     let usedAction = new UsedAction(cost, cosmereItem.name, undefined, cosmereItem);
     usedAction.triggered = (options as TriggerOptions)._eti !== undefined;
     if(usedAction.triggered && cost === 0) usedAction.included = true;
     await combatant.useAction(usedAction);
 }
-
-// If a combatant is updated with a new turnSpeed, update actionsOnTurn accordingly
-// Hooks.on("preUpdateCombatant", (
-//     combatant : AdvancedCosmereCombatant,
-//     change : Combatant.UpdateData
-// ) => {
-//     if(foundry.utils.hasProperty(change, `flags.cosmere-rpg.turnSpeed`)){
-//         combatant.onCombatantTurnSpeedChange();
-//     }
-//     return true;
-// });
-
-Hooks.on("combatTurnChange", async (
-    combat: AdvancedCosmereCombat,
-    prior: Combat.HistoryData,
-    current: Combat.HistoryData
-) => {
-    if(!game.user?.isActiveGM){
-        return;
-    }
-    // Lus tout de suite : le cœur réutilise ces objets au changement suivant
-    const currentId = current.combatantId ?? null;
-    const turnStarts = prior?.combatantId !== currentId || prior?.round !== current.round;
-
-    const endedCombatant = turnStarts && prior?.combatantId ? combat.combatants.get(prior.combatantId) : undefined;
-    const ended = endedCombatant?.actor;
-    if(ended) noteTurnEnd(ended);
-    // Un personnage Unconscious peut reprendre conscience à la fin de son tour
-    const wakeUpOffered = endedCombatant ? offerWakeUp(endedCombatant) : undefined;
-    // Les dégâts d'Afflicted tombent à la fin du tour, avant que le suivant ne commence
-    const afflicted = endedCombatant ? afflictedAtTurnEnd(endedCombatant) : undefined;
-
-    const ending = endingSurprisedEffects(combat, currentId);
-    const removed = inTurnOrder(() => endSurprisedTurns(combat, currentId));
-    const combatant = currentId ? combat.combatants.get(currentId) : undefined;
-    if(!combatant){
-        await Promise.all([removed, afflicted, wakeUpOffered]);
-        return;
-    }
-    const noted = turnStarts ? startSurprisedTurn(combatant, ending) : undefined;
-
-    // La remise à zéro part sans attendre : un module qui écoute ce hook ensuite doit passer après elle
-    const refreshed = getModuleSetting(SETTINGS.REFRESH_COMBATANT_ACTIONS_WHEN) == RefreshCombatantActionsWhenOptions.turnStart
-        ? combatant.onTurnStart(ending)
-        // Les actions réservées ne valent que pour un tour, quel que soit le réglage
-        : combatant.clearReservedActionGroups();
-
-    // Un boss : la frappe réservée à son autre tour se perd aussi
-    const dropped = turnStarts
-        ? Promise.all((combatant.linkedCombatantIds ?? []).map((id) => combat.combatants.get(id)?.dropFreeStrike()))
-        : undefined;
-    const stoodUp = turnStarts ? endStandUpPenalty(combatant) : undefined;
-    const empowered = turnStarts ? refillAtTurnStart(combatant) : undefined;
-
-    await Promise.all([removed, noted, refreshed, dropped, stoodUp, empowered, afflicted, wakeUpOffered]);
-});

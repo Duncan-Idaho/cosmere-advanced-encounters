@@ -1,24 +1,47 @@
-// Effet des états sur le déplacement (Slowed, Prone, Restrained, Immobilized, Unconscious).
+// Effet des états sur le déplacement, lu dans la vitesse que publie le socle.
 // Ce fichier ne dépend pas de Foundry à l'exécution (essais unitaires).
+import type { Modifier, MovementMode, SpeedAnswer } from '@src/declarations/cosmere-enhanced-system/types';
 import type { BudgetMode, MovementBudget } from './engine';
 
 export interface MovementConditions {
-    /** Slowed ou Prone : vitesse divisée par deux, une seule fois. */
+    /** Vitesse divisée par deux, une seule fois. */
     halved: boolean;
-    /** Restrained : aucun déplacement calculé sur la vitesse. */
+    /** Aucun déplacement calculé sur la vitesse ; une distance fixe reste permise. */
     noSpeed: boolean;
-    /** Immobilized ou Unconscious : aucun déplacement. */
+    /** Aucun déplacement. */
     immobile: boolean;
 }
 
 export const NO_CONDITIONS: MovementConditions = { halved: false, noSpeed: false, immobile: false };
 
-export function movementConditions(statuses: ReadonlySet<string> | undefined): MovementConditions {
-    const has = (...ids: string[]) => ids.some((id) => statuses?.has(id));
+const SPEED_MODES: MovementMode[] = ['walk', 'swim', 'fly'];
+
+/**
+ * Ce que les états font à un mode de déplacement. `halves` dit si un modificateur divise la vitesse : la comparaison de
+ * `value` et de `system` ne le montre pas quand la vitesse est nulle (pas de vol, Restrained), alors qu'une distance fixe
+ * se divise encore.
+ */
+function conditionsOf({ value, system, movement, modifiers }: SpeedAnswer, halves: (modifier: Modifier) => boolean): MovementConditions {
     return {
-        halved: has('slowed', 'prone'),
-        noSpeed: has('restrained'),
-        immobile: has('immobilized', 'unconscious'),
+        halved: (movement === 'normal' && value < system) || modifiers.some(halves),
+        noSpeed: movement === 'fixedOnly',
+        immobile: movement === 'none',
+    };
+}
+
+/** Le socle ne connaît pas `blink` : il ne subit que ce qui touche tous les modes. */
+export function movementConditions(
+    speed: Record<MovementMode, SpeedAnswer>,
+    mode: BudgetMode,
+    halves: (modifier: Modifier, mode: MovementMode) => boolean,
+): MovementConditions {
+    const of = (one: MovementMode) => conditionsOf(speed[one], (modifier) => halves(modifier, one));
+    if (mode !== 'blink') return of(mode);
+    const all = SPEED_MODES.map(of);
+    return {
+        halved: all.every(({ halved }) => halved),
+        noSpeed: all.every(({ noSpeed }) => noSpeed),
+        immobile: all.every(({ immobile }) => immobile),
     };
 }
 
@@ -30,7 +53,7 @@ export function reducedSpeed(feet: number, conditions: MovementConditions): numb
 
 /**
  * Composition du budget d'un mode : part calculée sur la vitesse, et part à ne plus diviser (déjà réduite, ou gagnée
- * sous Slowed / Prone). Le reste du budget est une distance fixe entière. Le budget fait foi : des parts qui le
+ * sous une vitesse divisée). Le reste du budget est une distance fixe entière. Le budget fait foi : des parts qui le
  * dépassent (budget remis à zéro ailleurs) sont rognées à la lecture.
  */
 export interface Share {
@@ -75,7 +98,7 @@ function transform(budget: Partial<MovementBudget> | undefined | null, shares: M
     return result;
 }
 
-/** Ajoute un déplacement ; `halved` : gagné sous Slowed ou Prone, à ne plus diviser. */
+/** Ajoute un déplacement ; `halved` : gagné sous une vitesse divisée, à ne plus diviser. */
 export function gainMovement(
     budget: Partial<MovementBudget> | undefined | null,
     shares: MovementShares | undefined | null,
@@ -90,7 +113,7 @@ export function gainMovement(
     });
 }
 
-/** Dépense : la vitesse d'abord, la distance fixe (que Restrained laisse) ensuite. */
+/** Dépense : la vitesse d'abord, la distance fixe (qu'un état peut laisser) ensuite. */
 export function spendMovement(
     budget: Partial<MovementBudget> | undefined | null,
     shares: MovementShares | undefined | null,
@@ -112,9 +135,10 @@ export function spendMovement(
 export function applyConditions(
     budget: Partial<MovementBudget> | undefined | null,
     shares: MovementShares | undefined | null,
-    conditions: MovementConditions,
+    conditionsFor: (mode: BudgetMode) => MovementConditions,
 ): Movement {
-    return transform(budget, shares, (p) => {
+    return transform(budget, shares, (p, mode) => {
+        const conditions = conditionsFor(mode);
         if (conditions.immobile) {
             p.speedFull = p.speedReduced = p.fixedFull = p.fixedReduced = 0;
             return;

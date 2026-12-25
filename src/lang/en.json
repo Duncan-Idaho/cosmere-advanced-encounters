@@ -18,6 +18,8 @@
         "ping_combatant": "Ping Token",
         "pan_to_combatant": "Pan to Combatant",
         "stand_up": "Stand up",
+        "stand_up_missing": "Stand up: this character does not have the \"Stand Up\" action",
+        "fast_turn_forbidden": "No fast turn: {reason}",
         "settings": {
             "audience": {
                 "off": "Disabled",
@@ -56,55 +58,31 @@
                 "name": "Refresh combatant actions time",
                 "hint": "Determines what event should reset combatant action trackers to their turn start values"
             },
-            "refresh_combatant_actions_when_options" : {
+            "refresh_combatant_actions_when_options": {
                 "turnStart": "On combatant turn start",
                 "roundStart": "On combat round start",
                 "onlyManual": "Only allow manual refreshing of actions"
             },
             "checkActionUsability": {
                 "name": "Action usability check type",
-                "hint": "Determines what the behavior should be when a combatant uses actions or reactions that they don't have enough remaining to use. It also applies to an Unconscious character using any action but the two it is still allowed, and to choosing a fast turn while Surprised or Unconscious (a warning is always shown there; only \"block\" refuses)."
+                "hint": "Determines what the behavior should be when a combatant uses actions or reactions that they don't have enough remaining to use. It also applies to an action or a fast turn that a condition forbids (a warning is always shown for a fast turn; only \"block\" refuses it)."
             },
-            "check_action_usability_options":
-            {
+            "check_action_usability_options": {
                 "none": "Nothing",
                 "warn": "Warn the player",
                 "block": "Warn the player and block the action"
             },
-            "conditionsApplyToActions":
-            {
+            "conditionsApplyToActions": {
                 "name": "Conditions apply to combatant actions and movement",
-                "hint": "Determines whether conditions affect the actions on a combatant's turn (disoriented, stunned, surprised) and its movement (slowed, prone, restrained, immobilized, unconscious). Surprised is also removed at the end of the turn. Surprised and Unconscious forbid the fast turn: a combatant who gets one of them before playing switches to a slow turn, and the tracker marks the fast turn control. At the end of an Unconscious character's turn, a message offers to regain consciousness. A Prone combatant gets a button to stand up."
+                "hint": "Determines whether what conditions change, as told by Cosmere Enhanced System, counts in this tracker: actions and reactions lost, fast turn forbidden, actions forbidden, movement reduced. A combatant who gets a condition that forbids the fast turn before playing switches to a slow turn. A Prone combatant gets a button to stand up. How conditions start and end is set in Cosmere Enhanced System, not here."
             },
-            "activateSetsTurn":
-            {
+            "activateSetsTurn": {
                 "name": "Use activate button to set turn",
                 "hint": "Changes the 'Mark as Acted' button to an 'activate' button, which sets the combat turn to be that actor's turn."
             },
             "blockMoveWithoutAction": {
                 "name": "Block movement without action usage",
                 "hint": "Should token movement be cancelled when the associated combatants haven't used an appropriate movement action"
-            },
-            "empoweredRefillInvestiture": {
-                "name": "Empowered refills Investiture",
-                "hint": "A combatant who is Empowered gets their Investiture back to its maximum, without spending spheres, when the encounter begins and at the start of each of their turns."
-            },
-            "afflictedDamage": {
-                "name": "Afflicted deals its damage",
-                "hint": "At the end of each of a combatant's turns, each Afflicted effect rolls the damage written in its brackets (for example [1d4 vital]) in a damage card and applies it, with the usual undo. An effect whose damage cannot be read only posts a reminder."
-            },
-            "afflictedBossTurns": {
-                "name": "Afflicted: boss turns",
-                "hint": "A boss has two turns. Afflicted damage is taken at the end of its fast turn, its slow turn, or both. A combatant with a single turn takes it at the end of that turn whatever this says."
-            },
-            "afflictedBossTurnsOptions": {
-                "fast": "End of the fast turn",
-                "slow": "End of the slow turn",
-                "both": "End of both turns"
-            },
-            "disorientedVision": {
-                "name": "Disoriented: vision reduced to the senses range",
-                "hint": "A Disoriented character's tokens only see within the range of their senses, even in daylight and even if they normally see far. Their player sees only what those tokens see, not what allies see, unless they select another token of theirs. On a scene with token vision, the rest is hidden as usual. On a scene without token vision, the rest of the map is dimmed and its tokens are hidden, on that player's screen only: the other players and the GM still see everything, and the scene is not changed. The original view comes back when the condition ends."
             },
             "basicMoveActionWhen": {
                 "name": "Basic movement action options",
@@ -116,35 +94,16 @@
                 "auto": "Use the 'Move' action automatically"
             }
         },
-        "warning":
-        {
+        "warning": {
             "notEnoughActionType": "{actor} does not have enough {actionCostType}s to use {actionName}!",
             "notEnoughMovementType": "{actor} does not have enough {moveType} movement to move that distance!",
-            "surprisedFastTurn": "{actor} is Surprised and cannot take a fast turn.",
-            "unconsciousFastTurn": "{actor} is Unconscious and cannot take a fast turn.",
-            "unconsciousAction": "{actor} is Unconscious and cannot use {actionName}.",
-            "cannotWakeUp": "Unconscious could not be removed from {actor}: remove the effect by hand.",
-            "cannotStandUp": "Prone could not be removed from {actor}: remove the effect by hand."
+            "cannotStandUp": "Prone could not be removed from {actor}: remove the effect by hand.",
+            "fastTurn": "{actor} cannot take a fast turn: {reason}.",
+            "forbiddenAction": "{actor} cannot use {actionName}: {reason}.",
+            "noStandUpAction": "{actor} does not have the \"Stand Up\" action. A GM can add it from the settings of Cosmere Enhanced System (\"Add the module’s actions\").",
+            "missingEnhancedSystem": "Cosmere Advanced Encounters needs the module Cosmere Enhanced System, which is not enabled: the combat tracker will not work. Install and enable it, then reload the world."
         },
-        "afflicted": {
-            "reminder": "{actor} is Afflicted ({effect}): damage to apply by hand."
-        },
-        "empowered": {
-            "turn": "{actors} is Empowered: Investiture refilled.",
-            "start": "Empowered: Investiture refilled for {actors}."
-        },
-        "surprised": {
-            "removed": "{actor} is no longer Surprised (end of turn)."
-        },
-        "fast_turn_forbidden": {
-            "surprised": "Surprised: no fast turn",
-            "unconscious": "Unconscious: always a slow turn"
-        },
-        "wake_up": {
-            "message": "{actor} is Unconscious. At the end of a turn, a character can regain consciousness (no action): Unconscious is removed and, at 0 health, health becomes 1.",
-            "button": "Regain consciousness"
-        },
-        "actionCostType":{
+        "actionCostType": {
             "act": "action",
             "rea": "reaction",
             "fre": "free action",
@@ -156,15 +115,15 @@
             "fly": "flying",
             "blink": "teleportation"
         },
-        "prompts":{
-            "movement":{
+        "prompts": {
+            "movement": {
                 "title": "{item}: movement",
                 "distance": "Distance ({mode}, in squares)",
                 "hint": "1 square = {feet} feet",
                 "add": "Add movement",
                 "none": "None"
             },
-            "bossTurnSpeedSelect":{
+            "bossTurnSpeedSelect": {
                 "title": "Boss speed",
                 "content": "Which boss turn is this action being taken from?",
                 "fast": "Fast turn",

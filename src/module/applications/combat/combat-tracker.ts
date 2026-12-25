@@ -9,7 +9,7 @@ import { TEMPLATES } from '@module/helpers/templates.mjs';
 import { ActionGroup, UsedAction } from '@src/module/documents/used-action';
 import { listenToRowClicks } from '@module/tracker-selection';
 import { isInitiativeEntry, menuEntry } from './context-menu';
-import { canStandUp, standUp } from '@module/stand-up';
+import { standUp, standUpButton } from '@module/stand-up';
 import { allowFastTurn, fastTurnForbidden, fastTurnLost } from '@module/turn-states';
 import { MODULE_ID } from '@module/constants';
 import { ShownUsedAction, withReservedGroup } from './extra-actions';
@@ -21,11 +21,14 @@ export interface CosmereTurnContext extends CombatTracker.TurnContext {
     isBoss?: boolean;
     isObserver?: boolean;
     canStandUp?: boolean;
-    /** Surprised ou Unconscious : le tour rapide est interdit. */
+    /** Le personnage n'a pas l'action « Se relever » : le bouton le dit. */
+    standUpMissing?: boolean;
+    standUpTooltip?: string;
+    /** Le tour rapide est interdit : nom de l'état. */
     fastTurnForbidden?: string;
     /** Infobulle de la commande de vitesse du tour. */
     turnSpeedTooltip?: string;
-    /** Boss dont la ligne rapide est perdue (Surprised ou Unconscious), et l'infobulle de son bouton d'activation. */
+    /** Boss dont la ligne rapide est perdue (interdite par un état), et l'infobulle de son bouton d'activation. */
     fastTurnLost?: boolean;
     activateTooltip?: string;
     actionsAvailableGroups: ActionGroup[];
@@ -137,6 +140,8 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
     ): Promise<CosmereTurnContext> {
         const forbidden = fastTurnForbidden(combatant.actor);
         const lost = fastTurnLost(combatant);
+        const standUpState = standUpButton(combatant);
+        const noFastTurn = (reason: string) => game.i18n!.format(`${MODULE_ID}.fast_turn_forbidden`, { reason });
         return {
             ...(await super._prepareTurnContext(
                 combat,
@@ -154,14 +159,16 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
             reactionsUsed: withReservedGroup(combatant.reactionsUsed, combatant.reactionsAvailable),
             freeActionsUsed: combatant.freeActionsUsed,
             specialActionsUsed: combatant.specialActionsUsed,
-            canStandUp: canStandUp(combatant),
+            canStandUp: standUpState !== undefined,
+            standUpMissing: standUpState === 'missing',
+            standUpTooltip: game.i18n!.localize(`${MODULE_ID}.${standUpState === 'missing' ? 'stand_up_missing' : 'stand_up'}`),
             fastTurnForbidden: forbidden,
             turnSpeedTooltip: forbidden
-                ? game.i18n!.localize(`${MODULE_ID}.fast_turn_forbidden.${forbidden}`)
+                ? noFastTurn(forbidden)
                 : 'COSMERE.Combat.ToggleTurn',
             fastTurnLost: !!lost,
             activateTooltip: lost
-                ? game.i18n!.localize(`${MODULE_ID}.fast_turn_forbidden.${lost}`)
+                ? noFastTurn(lost)
                 : `${MODULE_ID}.activate_combatant`,
         };
     }
@@ -204,7 +211,7 @@ export class AdvancedCosmereCombatTracker extends foundry.applications.sidebar.t
         // Get the combatant
         const combatant = this.viewed!.combatants.get(li.dataset.combatantId!)!;
 
-        // Un tour rapide interdit (Surprised, Unconscious) : averti, refusé si le MJ l'a réglé ainsi
+        // Un tour rapide interdit par un état : averti, refusé si le MJ l'a réglé ainsi
         if (combatant.turnSpeed === TurnSpeed.Fast && !allowFastTurn(combatant)) return;
 
         // Mark the combatant as activated

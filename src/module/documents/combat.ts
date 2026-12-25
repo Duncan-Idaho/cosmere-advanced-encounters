@@ -4,10 +4,7 @@ import { AdvancedCosmereCombatant } from './combatant';
 
 // Constants
 import { MODULE_ID, SYSTEM_ID } from '@module/constants';
-import { getModuleSetting, RefreshCombatantActionsWhenOptions, SETTINGS } from '../settings';
-import { endSurprisedTurns, inTurnOrder } from '../surprised';
-import { refillAtCombatStart } from '../empowered';
-import { slowDownCombat } from '../turn-states';
+import { ces } from '../enhanced-system';
 
 export class AdvancedCosmereCombat extends Combat {
     /**
@@ -19,7 +16,6 @@ export class AdvancedCosmereCombat extends Combat {
     }
 
     override async startCombat(): Promise<this> {
-        this.resetAllCombatantActions();
         this.resetActivations();
         this._playCombatSound('startEncounter');
         const updateData = { round: 1, turn: null };
@@ -27,16 +23,13 @@ export class AdvancedCosmereCombat extends Combat {
         // with the Cosmere RPG, having a null turn at start of combat makes sense.
         Hooks.callAll('combatStart', this, updateData);
         await this.update(updateData);
-        // Avant le premier tour : une seule écriture, par le MJ actif
-        if (game.user?.isActiveGM) {
-            await slowDownCombat(this);
-            await refillAtCombatStart(this);
-        }
         // Foundry 14 : le `startCombat` du cœur, qu'on n'appelle pas (il donne le tour au premier), prévient le
         // registre des effets actifs, qui démarre et expire ceux à durée de combat. Absent en V13.
         if (game.release!.generation >= 14) {
             await (ActiveEffect as any).registry.refresh('combatStart', { combat: this });
         }
+        // Les actions sont remises à zéro par le MJ actif, après les règles du socle (../turns.ts)
+        await ces().turns.settled(this as never);
         return this;
     }
 
@@ -46,14 +39,9 @@ export class AdvancedCosmereCombat extends Combat {
         // Ensure that at the start of the round, it's no combatant's turn
         await this.update({ round: this.round, turn: null });
 
-        // Le tour en cours finit ici, avant que le round suivant ne recalcule les actions
-        if (game.user?.isActiveGM) {
-            await inTurnOrder(() => endSurprisedTurns(this, null));
-        }
-
         const next = await super.nextRound();
-        // Personne n'a encore joué : Surprised et Unconscious, restés, interdisent le tour rapide
-        if (game.user?.isActiveGM) await slowDownCombat(this);
+        // Fin du tour en cours, puis début du round : réglés par le MJ actif, dans cet ordre (../turns.ts)
+        await ces().turns.settled(this as never);
         return next;
     }
 

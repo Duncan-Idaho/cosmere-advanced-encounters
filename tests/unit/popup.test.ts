@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MovementContext, MovementQuestion, MovementRegistry, startMovement } from '@module/movement/engine';
+import { MovementContext, MovementQuestion, startMovement } from '@module/movement/engine';
+import { NO_CONDITIONS } from '@module/movement/conditions';
 import { popupAsker } from '@module/movement/popup';
 
 const SCOPE = 'cosmere-advanced-encounters';
+const speed = () => ({ feet: 25, conditions: NO_CONDITIONS });
 
 /** Ce que le joueur fait dans la popup. */
 type Geste = { valider: string | 'prerempli' } | 'aucun' | 'fermer';
@@ -25,12 +27,11 @@ function champ() {
 
 function question(feet: number | null, grid = 5): MovementQuestion {
     const ctx: MovementContext = {
-        actor: { name: 'acteur' },
         item: { name: 'action' },
         combatant: { token: { parent: { grid: { distance: grid } } } },
-        options: {},
+        speed,
     };
-    return { ctx, entry: { ask: true }, mode: 'walk', feet };
+    return { ctx, entry: { distance: { feet: 0 }, ask: true }, mode: 'walk', feet };
 }
 
 beforeEach(() => {
@@ -88,16 +89,14 @@ describe('la popup ne retarde pas le décompte', () => {
                 flag = v;
             }),
         };
-        const ctx: MovementContext = { actor: {}, item: { system: { id: 'a' } }, combatant, options: {} };
+        const ctx: MovementContext = { item: { system: { id: 'a' } }, combatant, speed };
         return { ctx, combatant, flag: () => flag };
     }
 
     it('demande : signalée, le budget ne bouge qu\'à la réponse, sur le drapeau relu', async () => {
-        const registre = new MovementRegistry();
-        registre.register('a', { distance: { feet: 10 }, ask: true });
         const { ctx, combatant, flag } = contexte();
         let repondre!: (feet: number | null) => void;
-        const demande = startMovement(registre, ctx, SCOPE, () => new Promise((r) => (repondre = r)));
+        const demande = startMovement({ distance: { feet: 10 }, ask: true }, ctx, SCOPE, () => new Promise((r) => (repondre = r)));
         expect(demande.asked).toBe(true);
         expect(combatant.setFlag).not.toHaveBeenCalled();
         await combatant.setFlag(SCOPE, 'x', { walk: 5, swim: 0, fly: 0, blink: 0 });
@@ -107,11 +106,9 @@ describe('la popup ne retarde pas le décompte', () => {
     });
 
     it('montant connu : pas de demande', async () => {
-        const registre = new MovementRegistry();
-        registre.register('a', { distance: { feet: 10 } });
         const { ctx, flag } = contexte();
         const asker = vi.fn(() => 0);
-        const demande = startMovement(registre, ctx, SCOPE, asker);
+        const demande = startMovement({ distance: { feet: 10 } }, ctx, SCOPE, asker);
         expect(demande.asked).toBe(false);
         await demande.done;
         expect(asker).not.toHaveBeenCalled();
@@ -120,7 +117,7 @@ describe('la popup ne retarde pas le décompte', () => {
 
     it('action inconnue : rien', async () => {
         const { ctx, combatant } = contexte();
-        const demande = startMovement(new MovementRegistry(), ctx, SCOPE, () => 5);
+        const demande = startMovement(undefined, ctx, SCOPE, () => 5);
         expect(demande.asked).toBe(false);
         expect(await demande.done).toBeUndefined();
         expect(combatant.setFlag).not.toHaveBeenCalled();

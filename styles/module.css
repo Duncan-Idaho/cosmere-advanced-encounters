@@ -42,3 +42,8 @@ body.theme-light,
 .combatant.cae-fast-lost .combatant-name {
     text-decoration: line-through;
 }
+
+/* Se relever : le personnage n'a pas l'action, le clic le dit. */
+.combatant-control.cae-missing {
+    opacity: 0.4;
+}

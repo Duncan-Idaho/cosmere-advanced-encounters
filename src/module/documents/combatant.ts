@@ -1,4 +1,4 @@
-import { ActionCostType, AdversaryRole, MovementType, Status, TurnSpeed } from '@system/types/cosmere';
+import { ActionCostType, AdversaryRole, MovementType, TurnSpeed } from '@system/types/cosmere';
 
 // Documents
 import { CosmereActor, CosmereItem } from '@system/documents';
@@ -11,10 +11,10 @@ import { ActionGroup, indexOfUsedAction, UsedAction } from './used-action';
 import { actionRules } from '../action-rules';
 import { FREE_STRIKE_FILTER, isFreeStrike, isPendingFreeStrike } from '../action-rules/free-strike';
 import { ActionCost, chooseGroup } from '../action-rules/engine';
-import { getModuleSetting, SETTINGS } from '../settings';
 import { applyConditions } from '../movement/conditions';
-import { actorMovementConditions } from '../helpers/movement';
-import { isSurpriseEnding, SURPRISED_AT_TURN_START } from '../surprised';
+import { actorMovementConditions } from '../movement/speed';
+import { losses } from '../conditions';
+import { ENHANCED_SYSTEM } from '../enhanced-system';
 import { allowFastTurn } from '../turn-states';
 import { TEST_HOOKS } from '../tests/helpers/test-hooks';
 
@@ -56,7 +56,8 @@ export class AdvancedCosmereCombatant extends Combatant {
             `flags.${MODULE_ID}.specialActionsUsed`,
             `flags.${MODULE_ID}.remainingMovementFromLastAction`,
             `flags.${MODULE_ID}.movementShares`,
-            `flags.${MODULE_ID}.${SURPRISED_AT_TURN_START}`
+            // Ce que le socle note sur un combattant vaut pour ce tour-là, pas pour l'autre tour d'un boss
+            `flags.${ENHANCED_SYSTEM}`,
         ];
         if (operation.noPropagateKeys) {
             // If the operation had instructions to ignore any more keys of the update, add those here
@@ -180,7 +181,7 @@ export class AdvancedCosmereCombatant extends Combatant {
     public async toggleTurnSpeed() {
         const newSpeed =
             this.turnSpeed === TurnSpeed.Slow ? TurnSpeed.Fast : TurnSpeed.Slow;
-        // Surprised, Unconscious : averti, et refusé si le MJ l'a réglé ainsi
+        // Interdit par un état : averti, et refusé si le MJ l'a réglé ainsi
         if (newSpeed === TurnSpeed.Fast && !allowFastTurn(this)) return;
         await this.setTurnSpeed(newSpeed);
     }
@@ -393,8 +394,7 @@ export class AdvancedCosmereCombatant extends Combatant {
 
     /* --- Public action interfaces ---*/
     //#region CombatantTurnActions_PublicActionInterfaces
-    /** `ending` : les effets Surprised que la fin du tour précédent est en train de retirer. */
-    public async onTurnStart(ending: Set<string> = new Set()){
+    public async onTurnStart(){
         let actionsOnTurn = this.getMaxBaseActionsOnTurn();
         this.actionsAvailableGroups = [new ActionGroup(actionsOnTurn, "base")];
         this.reactionsAvailable = [new ActionGroup(1, "base")];
@@ -402,30 +402,16 @@ export class AdvancedCosmereCombatant extends Combatant {
         this.reactionsUsed = [];
         this.freeActionsUsed = [];
         this.specialActionsUsed = [];
-        this.applyConditionsToActions(ending);
+        this.applyConditionsToActions();
         this._localRemainingMovementFromLastAction = this.getDefaultRemainingMovementFromLastAction();
         await this.sendUpdateFromActions();
     }
 
-    protected applyConditionsToActions(ending: Set<string>){
-        // Check the setting, and if we don't apply conditions to actions, return
-        if(!getModuleSetting(SETTINGS.CONDITIONS_APPLY_TO_ACTIONS)){
-            return;
-        }
-        if(this.actor.statuses.has(Status.Stunned)) {
-            this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Stunned")), "base", false);
-            this.useAction(new UsedAction(2, game.i18n?.localize("COSMERE.Status.Stunned")), "base", false);
-            return;
-        }
-        if(this.actor.statuses.has(Status.Surprised) && !isSurpriseEnding(this.actor, ending)) {
-            this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Surprised")), "base", false);
-            this.useAction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Surprised")), "base", false);
-            return;
-        }
-        if(this.actor.statuses.has(Status.Disoriented)) {
-            this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Disoriented")), "base", false);
-            return;
-        }
+    /** Ce que les états prennent au début du tour ; ils ne s'ajoutent pas, le socle donne la plus grande perte. */
+    protected applyConditionsToActions(){
+        const { actions, reactions } = losses(this.actor);
+        if(reactions.count) this.useReaction(UsedAction.fromState(reactions.count, reactions.name), "base", false);
+        if(actions.count) this.useAction(UsedAction.fromState(actions.count, actions.name), "base", false);
     }
 
     protected getDefaultRemainingMovementFromLastAction() {
@@ -437,27 +423,21 @@ export class AdvancedCosmereCombatant extends Combatant {
         }
     }
 
-    public async applyConditionsOffTurn(statuses: Set<string>){
-        for(const reactionAvailable of this.reactionsAvailable){
-            if(reactionAvailable.remaining > 0){
-                if(statuses.has(Status.Stunned)){
-                    this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Stunned")), reactionAvailable.name);
-                }
-                else if(statuses.has(Status.Surprised)){
-                    this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Surprised")), reactionAvailable.name);
-                }
-                else if(statuses.has(Status.Disoriented)){
-                    this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Disoriented")), reactionAvailable.name);
-                }
-            }
-        }
+    /** Un état qui prend la réaction vient d'arriver, pendant un tour ou entre deux. */
+    public async loseReactions(){
+        await this.actionsWritten();
+        const { count, name } = losses(this.actor).reactions;
+        const open = this.reactionsAvailable.filter((group) => count > 0 && group.remaining > 0);
+        if(!open.length) return;
+        for(const group of open) this.useReaction(UsedAction.fromState(Math.min(count, group.remaining), name), group.name, false);
+        await this.sendUpdateFromActions();
     }
 
     /** Réduit le reste du budget selon les états actuels de l'acteur (un état vient d'arriver). */
     public async applyConditionsToMovement(){
         const flag = this.getFlag(MODULE_ID, 'remainingMovementFromLastAction');
         if(!flag) return;
-        const { budget, shares } = applyConditions(flag, this.getFlag(MODULE_ID, 'movementShares'), actorMovementConditions(this.actor));
+        const { budget, shares } = applyConditions(flag, this.getFlag(MODULE_ID, 'movementShares'), (mode) => actorMovementConditions(this.actor, mode));
         if(foundry.utils.isEmpty(foundry.utils.diffObject(flag, budget))) return;
         await this.update(
             { flags: { [MODULE_ID]: { remainingMovementFromLastAction: budget, movementShares: shares } } } as Combatant.UpdateData,
@@ -465,29 +445,26 @@ export class AdvancedCosmereCombatant extends Combatant {
         );
     }
 
-    /** Plus aucun état ne retire la réaction : rend celles que les états ont prises, quel qu'en soit le nom. */
+    /** Plus aucun état ne prend la réaction : rend celles que les états ont prises. */
     public async returnConditionReactions(){
         //TODO: Think about RAW and if this actually makes sense
-        const names = ["Stunned", "Surprised", "Disoriented"].map((s) => game.i18n?.localize(`COSMERE.Status.${s}`));
-        // Copie : le retrait modifie la liste, et une réserve de réactions donne une inscription de plus par état
-        for(const reactionUsed of [...this.reactionsUsed]){
-            if(names.includes(reactionUsed.name)) this.removeReaction(reactionUsed);
-        }
+        await this.actionsWritten();
+        const taken = this.reactionsUsed.filter((used) => used.fromState);
+        if(!taken.length) return;
+        for(const used of taken) await this.removeReaction(used, false);
+        await this.sendUpdateFromActions();
     }
 
-    /** Surprised s'est arrêté avec le tour précédent : le tour en cours, déjà calculé, n'en porte pas la pénalité. */
-    public async endSurprisedPenalty(){
+    /** Un état s'est arrêté avec le tour précédent : le tour en cours, déjà calculé, n'en garde pas la pénalité. */
+    public async recountConditions(){
         // La remise à zéro du début de tour peut encore être en cours d'écriture.
         await this.actionsWritten();
-        const name = game.i18n?.localize("COSMERE.Status.Surprised");
-        const actions = this.actionsUsed.filter((used) => used.name == name);
-        const reactions = this.reactionsUsed.filter((used) => used.name == name);
+        const actions = this.actionsUsed.filter((used) => used.fromState);
+        const reactions = this.reactionsUsed.filter((used) => used.fromState);
         if(!actions.length && !reactions.length) return;
         for(const used of actions) await this.removeAction(used, false);
         for(const used of reactions) await this.removeReaction(used, false);
-        if(this.actor.statuses.has(Status.Disoriented)) {
-            await this.useReaction(new UsedAction(1, game.i18n?.localize("COSMERE.Status.Disoriented")), "base", false);
-        }
+        this.applyConditionsToActions();
         await this.sendUpdateFromActions();
     }
 
@@ -499,7 +476,12 @@ export class AdvancedCosmereCombatant extends Combatant {
 
     /** Attend la fin de l'écriture des actions en cours : l'écart suivant est calculé d'après les données enregistrées. */
     public async actionsWritten(){
-        await this._pendingActionsUpdate?.catch(() => undefined);
+        let seen: Promise<unknown> | undefined;
+        // Une autre écriture a pu partir pendant l'attente
+        while(seen !== this._pendingActionsUpdate){
+            seen = this._pendingActionsUpdate;
+            await seen?.catch(() => undefined);
+        }
     }
 
     /** Réserve des actions jusqu'au début du prochain tour du combattant ; un groupe du même nom est remplacé. */
