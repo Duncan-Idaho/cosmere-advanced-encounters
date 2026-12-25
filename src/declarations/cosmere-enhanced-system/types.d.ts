@@ -1,4 +1,4 @@
-// Copie de src/api/types.ts de Cosmere Enhanced System, tag v1.0.0 (Duncan-Idaho/cosmere-enhanced-system) : types seulement.
+// Copie de src/api/types.ts de Cosmere Enhanced System, tag v1.1.0 (Duncan-Idaho/cosmere-enhanced-system) : types seulement.
 // À recopier quand la version minimale exigée change ; ne pas modifier ici.
 // API publique et format des données du socle, validés par l'humain (issue #3). Le document qui l'explique, avec les
 // exemples d'usage et les résultats des essais : docs/api.md.
@@ -588,7 +588,7 @@ export interface RuleRequest {
 }
 
 /**
- * Annonce `cosmere-enhanced-system.rule`, chez le MJ actif seulement.
+ * Annonce `cosmere-enhanced-system.rule`, chez un seul client : celui qui joue la règle (docs/api.md, § 6).
  * `due` : une règle en manuel attend son déclenchement (`rules.run(request)`). `done` : la règle a agi.
  */
 export interface RuleEvent {

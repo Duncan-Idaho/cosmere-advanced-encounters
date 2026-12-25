@@ -1,4 +1,4 @@
-// Faux socle des essais unitaires : la donnée que Cosmere Enhanced System 1.0.0 publie pour des états donnés. Un acteur
+// Faux socle des essais unitaires : la donnée que Cosmere Enhanced System 1.1.0 publie pour des états donnés. Un acteur
 // d'essai est `{ uuid, name, statuses }` ; `speeds` est sa vitesse avant les états.
 import { vi } from 'vitest';
 
@@ -68,7 +68,10 @@ export interface World {
     warnings: string[];
     combats: any[];
     modules: Record<string, any>;
+    /** Ce client est le MJ actif. */
     activeGM: boolean;
+    /** Un MJ est connecté. */
+    gmOnline: boolean;
 }
 
 /** `game`, `ui` et `CONFIG` réduits à ce que le code lit. Les textes sont rendus « clé {données} ». */
@@ -81,12 +84,14 @@ export function stubWorld(): World {
         combats: [],
         modules: { 'cosmere-enhanced-system': { active: true, api: ces } },
         activeGM: true,
+        gmOnline: true,
     };
     vi.stubGlobal('game', {
         settings: { get: (_scope: string, key: string) => world.settings[key] },
         modules: { get: (id: string) => world.modules[id] },
         i18n: { localize: (key: string) => key, format: (key: string, given: object) => `${key} ${JSON.stringify(given)}` },
-        user: { get isActiveGM() { return world.activeGM; } },
+        users: { get activeGM() { return world.gmOnline ? {} : null; } },
+        user: { id: 'moi', get isActiveGM() { return world.activeGM; } },
         get combats() {
             return Object.assign([...world.combats], { get: (id: string) => world.combats.find((c) => c.id === id) });
         },

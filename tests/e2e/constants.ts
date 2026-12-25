@@ -10,6 +10,8 @@ export const FIXTURES_ID = 'cae-e2e-fixtures';
 export const WORLD = 'demo';
 export const GM = 'Gamemaster';
 export const PLAYER = 'Joueur démo';
+/** Un second joueur, connecté seulement par `no-gm.spec.ts`. */
+export const SECOND_PLAYER = 'Second joueur démo';
 export const CHARACTER = 'Personnage démo';
 
 /**

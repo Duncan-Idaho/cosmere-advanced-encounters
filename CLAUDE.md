@@ -13,12 +13,12 @@ Le suivi du travail est dans les issues de ce dépôt.
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 (vérifiée, sans contenu des modules de règles) | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
-| Socle `cosmere-enhanced-system` | 1.0.0 (minimum exigé par `module.json`, sans repli ; pas de `verified` : Foundry 13 avertit alors à tort quand la version convient) | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.0.0` |
-| Cosmere Advanced Cards (banc `cards`) | 0.5.1 (tag `0.5.1` ; avant, `v0.4.0`) ; à remplacer par sa première version faite pour le socle, que les 0.5.x n'acceptent pas : banc injouable d'ici là | `Duncan-Idaho/cosmere-advanced-cards`, release |
+| Socle `cosmere-enhanced-system` | 1.1.0 (minimum exigé par `module.json`, sans repli ; pas de `verified` : Foundry 13 avertit alors à tort quand la version convient) | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
+| Cosmere Advanced Cards (banc `cards`) | 0.9.1 (tag `v0.9.1`, pré-version de sa 1.0 ; les 0.5.x sont en conflit avec le socle) | `Duncan-Idaho/cosmere-advanced-cards`, release |
 | Amont | 1.3.1 | `posadist-revolution/cosmere-advanced-encounters`, tag `release-1.3.1` (lecture seule) |
 
 Le banc vise la **dernière release** de chaque module de Duncan-Idaho dont ce module dépend (aujourd'hui Cosmere
-Advanced Cards ; constante `CARDS` de `tests/e2e/instance.ts`, tag et somme SHA-256 : le tag n'a pas toujours le
+Advanced Cards ; constante `CARDS` de `tests/e2e/dependances.ts`, tag et somme SHA-256 : le tag n'a pas toujours le
 préfixe `v`). Quand l'un d'eux publie, une issue de ce dépôt aligne le banc, le rejoue et publie si le code a dû
 changer.
 
@@ -69,6 +69,7 @@ Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS
   `api.remiseAZero()` du module d'essai.
 - `parity.spec.ts` compare chaque tour au relevé de la 1.3.1.20 (`parity.json`) ; `alone.spec.ts` démarre le module sans le
   module d'essai, qui peut masquer une panne au démarrage.
+- `no-gm.spec.ts` joue sans MJ : sa page quitte le monde, un second joueur vérifie qu'il n'y a qu'une écriture.
 - **Canevas sur la carte graphique** (`launchOptions` de `playwright.config.ts`, ANGLE/Direct3D 11) : sans elle,
   Chromium sans écran dessine le canevas en logiciel (7 images/s) et la page saturée ralentit chaque geste (un
   `evaluate` 142 ms au lieu de 1 ms, un clic 1,7 s au lieu de 0,34 s). C'est ce qui faisait durer le banc plus d'une
@@ -183,12 +184,14 @@ Pendant qu'il tourne, le banc envoie son avancement (le reporter du kit). Avec l
   - passer `--repo Duncan-Idaho/cosmere-advanced-encounters` à toute commande `gh` qui écrit.
 - Une release amont se reporte par une issue de ce dépôt (fusion de `upstream-readonly/main`, essai, release).
 - Les règles des états sont au socle (`src/module/enhanced-system.ts` y donne accès) : ce module n'a ni liste d'états, ni
-  règle de fin, ni message d'état. Son travail de tour s'inscrit dans la file du socle (`src/module/turns.ts`).
+  règle de fin, ni message d'état. Son travail de tour s'inscrit dans la file du socle (`src/module/turns.ts`), chez le MJ
+  actif. Ce qu'un changement d'état fait au décompte (`src/module/state-changes.ts`) s'écrit chez le MJ actif ; sans lui,
+  chez l'auteur du geste.
 - Garder l'écart avec l'amont **petit** et **séparé** : le mécanisme (registre, recherche, popup) dans ses propres
   fichiers, la liste intégrée dans un autre ; les fichiers propres au fork (`CLAUDE.md`, `.claude/`, sections du
   README, URL du manifeste) restent à part du texte repris de l'amont.
 - Rien ne se publie sur foundryvtt.com : `publish.yml` (amont) ne se lance pas ; l'identifiant y appartient à l'amont.
-- Versions du fork : `1.3.1.1`, `1.3.1.2`… (au-dessus de l'amont installé). Branches de release `release-<version>`,
+- Versions du fork : `1.3.1.1`, `1.3.1.2`… (au-dessus de l'amont installé), puis `2.0.0` et la suite. Branches de release `release-<version>`,
   comme l'amont (`validate-release.yml`, `release.yml`) : version dans `src/module.json`, `package.json`,
   `package-lock.json` et l'URL `download` (`node scripts/version-change.js` les règle depuis le nom de la branche), et
   notes de la version dans `src/patch-notes.md` (`src/release-notes.md` quand `release.yml` juge la release majeure ou

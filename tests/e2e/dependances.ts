@@ -8,8 +8,8 @@ import { installDir } from './cache';
 
 const TAR = path.join(process.env.SystemRoot!, 'System32', 'tar.exe');
 // Cosmere Advanced Cards, pour l'essai avec les deux modules (`playwright.cards.config.ts`) : sa carte « retirer Unconscious ».
-/** Dernière release de Cosmere Advanced Cards ; le tag n'a pas toujours le préfixe « v » (0.4.0 : v0.4.0, 0.5.x : 0.5.x). */
-const CARDS = { version: '0.5.1', tag: '0.5.1', sha256: '12fbaa16709ac8f3ff6471ca9db40db40c42b495a315f7e46b1d8e143c70db12' };
+/** Dernière version de Cosmere Advanced Cards faite pour le socle (pré-version de sa 1.0) ; le tag n'a pas toujours le préfixe « v » (0.4.0 : v0.4.0, 0.5.x : 0.5.x). */
+const CARDS = { version: '0.9.1', tag: 'v0.9.1', sha256: '7be15d9fa88008d49b6d7ab72c493b12f45fcb216e483362eb66cebca6f0b0e8' };
 const QUENCH = { version: '0.10.0', sha256: 'd0403332fe9d28e666b2b82c280ad070c71b41cb85744c0ab879857c28d32866' };
 
 function extract(zip: Buffer, folder: string): void {
@@ -18,7 +18,7 @@ function extract(zip: Buffer, folder: string): void {
 }
 
 /** Le socle, à la version minimale exigée par le manifeste ou plus récente. */
-const ENHANCED_SYSTEM = { version: '1.0.0', sha256: '5ce6d1543844644c939e28d3ccead4b75b3ecc9d96856c9fcb30312e37fadd08' };
+const ENHANCED_SYSTEM = { version: '1.1.0', sha256: '49d847cff695d6d7f8438e856aa6595db0ee2fef1d1b5b52ccc8e50b6ff33a9c' };
 /** La dernière version stable d'avant le socle, jouée côte à côte (`playwright.baseline.config.ts`). */
 const BASELINE = { version: '1.3.1.20', sha256: 'd0b6200caddb6058bab889032f04e294a322b685e8070b68f8a4f3a14eaadd79' };
 

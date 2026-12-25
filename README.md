@@ -10,7 +10,7 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > to a combatant.
 >
 > - Requires the **Cosmere RPG system 3** (verified on 3.1.2). Worlds still on system 2.x should keep the original.
-> - Requires the module [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.0.0 or later,
+> - Requires the module [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.1.0 or later,
 >   which holds the rules of conditions (Foundry offers to install it). There is no fallback without it.
 > - Runs on Foundry 13 and 14. On Foundry 14 it was tested with a Cosmere system ported to that version (3.2.0.1, not an
 >   upstream release), without the rules modules.
@@ -89,6 +89,10 @@ the combat tracker:
 - **Forbidden actions**: using an action that a condition forbids gets a warning, or is refused with “block”; “Nothing”
   lets it through. If Cosmere Enhanced System is set to refuse it, only its own warning shows.
 - **Movement**: see below.
+
+**Without a GM connected**, players keep playing their own characters: actions are used and counted, “Stand up” and
+“Regain Consciousness” work, and a condition still takes or gives back the reaction and shortens the movement left. What
+happens when a turn or a round changes (actions refreshed, Surprised that ends, Afflicted damage) needs a GM.
 
 With the setting off, conditions change nothing in this module; they still start and end by the rules of Cosmere Enhanced
 System.

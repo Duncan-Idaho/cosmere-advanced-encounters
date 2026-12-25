@@ -8,7 +8,7 @@ describe('manifeste', () => {
     it('exige le socle, avec l’adresse de son manifeste', () => {
         const [required] = manifest.relationships.requires;
         expect(required.id).toBe('cosmere-enhanced-system');
-        expect(required.compatibility.minimum).toBe('1.0.0');
+        expect(required.compatibility.minimum).toBe('1.1.0');
         expect(required.manifest).toBe('https://github.com/Duncan-Idaho/cosmere-enhanced-system/releases/latest/download/module.json');
     });
 });
