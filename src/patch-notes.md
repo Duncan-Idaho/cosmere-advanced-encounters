@@ -1,3 +1,11 @@
+### Patch 1.9.0.2 (pre-release of 2.0)
+<sup>2026-12-25</sup>
+
+No more false “Compatibility Risk” on Cosmere Enhanced System in Foundry's module list.
+
+<br>
+
+----
 ### Patch 1.9.0.1 (pre-release of 2.0)
 <sup>2026-12-25</sup>
 
