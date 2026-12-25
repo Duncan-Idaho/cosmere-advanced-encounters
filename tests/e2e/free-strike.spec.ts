@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { actionKey } from './keys';
 import { refill, systemAction } from './actions';
-import { CHARACTER, GENERATION, MARK, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
@@ -93,8 +93,6 @@ const CASES: Case[] = [
 ];
 
 test.describe('frappe payée par la réaction', () => {
-    test.skip(GENERATION !== 13, 'contenu des modules de règles : Foundry 13 seulement');
-
     const scenario = async (session: Session, gm: Page, checkSetting: string, run: () => Promise<void>) => {
         const itemsBefore: string[] = await gm.evaluate((name) => (game as any).actors.getName(name).items.map((i: any) => i.id), CHARACTER);
         const errorsBefore = moduleErrors(session).length;

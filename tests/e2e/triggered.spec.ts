@@ -2,7 +2,7 @@
 // Les actions sont désignées par l'empreinte de leur identifiant (voir content.ts) : aucun nom ici.
 import type { Page } from '@playwright/test';
 import { refill } from './actions';
-import { CHARACTER, GENERATION, MARK, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session, settledWithin } from './foundry';
@@ -92,8 +92,6 @@ const equipWeapon = (gm: Page) =>
 const items = (gm: Page) => gm.evaluate((name) => (game as any).actors.getName(name).items.map((i: any) => i.id) as string[], CHARACTER);
 
 test.describe('action déclenchée', () => {
-    test.skip(GENERATION !== 13, 'contenu des modules de règles : Foundry 13 seulement');
-
     for (const c of CASES) {
         for (const role of ['MJ', 'joueur'] as const) {
             test(`${c.label}, en ${role}`, async ({ gmSession, playerSession }) => {

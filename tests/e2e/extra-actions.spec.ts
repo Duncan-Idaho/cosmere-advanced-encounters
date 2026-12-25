@@ -2,7 +2,7 @@
 // Les captures (test-results/captures/) n'emploient que des actions d'essai : aucun nom sous licence.
 import type { Locator, Page } from '@playwright/test';
 import { refill, testAction } from './actions';
-import { CHARACTER, GENERATION, MODULE_ID } from './constants';
+import { CHARACTER, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
 import { hoverTooltip, moduleErrors, type Session } from './foundry';
@@ -98,7 +98,6 @@ for (const role of ['MJ', 'joueur'] as const) {
         }
 
         test('action comprise dans une autre : en couleur, grisée, nommée', async () => {
-            test.skip(GENERATION !== 13, 'contenu des modules de règles : Foundry 13 seulement');
             const handbook = /^cosmere-rpg-(stormlight|mistborn)-handbook\./;
             const itemsBefore: string[] = await gm.evaluate((n) => (game as any).actors.getName(n).items.map((i: any) => i.id), CHARACTER);
             try {

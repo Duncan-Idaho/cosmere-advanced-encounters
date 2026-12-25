@@ -20,12 +20,10 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
         'tests/e2e/test-module',
         ...(withCards ? [await fetchCards()] : []),
     ];
-    // En Foundry 14 (`playwright.v14.config.ts`), le service n'a pas encore le contenu premium : sans les modules de règles.
-    const content = GENERATION === 13 ? CONTENT_MODULES : [];
     const setup = miseEnPlace({
         module: MODULE_ID,
         liens,
-        modules: [...(BASELINE ? [] : [ENHANCED_SYSTEM]), 'quench', FIXTURES_ID, ...content, ...(withCards ? ['cosmere-advanced-cards'] : [])],
+        modules: [...(BASELINE ? [] : [ENHANCED_SYSTEM]), 'quench', FIXTURES_ID, ...CONTENT_MODULES, ...(withCards ? ['cosmere-advanced-cards'] : [])],
         generation: String(GENERATION),
         mj: GM,
         joueurs: [PLAYER, SECOND_PLAYER],
