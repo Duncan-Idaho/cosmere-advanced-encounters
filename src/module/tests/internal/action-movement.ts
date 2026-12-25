@@ -3,12 +3,13 @@
 import { Quench } from "@ethaks/fvtt-quench";
 import { MODULE_ID, MODULE_NAME } from "@src/module/constants";
 import { ActorType, TurnSpeed } from "@src/declarations/cosmere-rpg/types/cosmere";
-import { builtinKey } from "@src/module/movement/engine";
+import { ces } from "@src/module/enhanced-system";
+import { sha256Hex } from "@src/module/movement/sha256";
 import { CheckActionUsabilityOptions, getAllModuleSettings, RefreshCombatantActionsWhenOptions, setAllModuleSettings, setModuleSetting, SETTINGS } from "@src/module/settings";
 import { createTestCombat, getRemainingBaseActions, helperCombatant, setHelperCombat, setHelperCombatant, startTurn, teardownTestCombat, TestCombat } from "../helpers";
 import { answerSystemDialogs, clickUseOnSheet, DialogKind, movementPopup, waitFor } from "../helpers/sheet";
 
-/** Entrées de la liste intégrée présentes dans le compendium du système : empreinte de leur identifiant. */
+/** Actions du compendium du système, que le catalogue du socle connaît : empreinte de leur identifiant. */
 const SYSTEM_ACTION_FULL_SPEED = 'a192d6c73cbae6e076a32e0bb33114a66ff8cdf346d9b36fe87316f5a5bba04c';
 const SYSTEM_ACTION_FIVE_FEET = 'd27ab51ccd57d03b3a6f21da3f00d6fd335bcd58ad18e77b29e00109427ff1b2';
 
@@ -64,7 +65,7 @@ export function registerActionMovementTestBatch(quench: Quench){
                 /** Action du compendium du système, retrouvée par l'empreinte de son identifiant. */
                 async function findSystemAction(empreinte: string): Promise<any> {
                     const documents = await (game.packs!.get("cosmere-rpg.actions") as any).getDocuments();
-                    const source = documents.find((i: any) => builtinKey(i.system.id) === empreinte);
+                    const source = documents.find((i: any) => sha256Hex(`cosmere-advanced-encounters/movement:${i.system.id}`) === empreinte);
                     if (!source) throw new Error(`System action not found: ${empreinte}`);
                     return source;
                 }
@@ -94,12 +95,13 @@ export function registerActionMovementTestBatch(quench: Quench){
                     await waitFor(() => !movementPopup(), "popup closed");
                 }
 
-                // Les actions d'essai restent au registre jusqu'au rechargement ; aucune action réelle ne les porte.
+                // Les actions d'essai restent au catalogue jusqu'au rechargement ; aucune action réelle ne les porte.
                 before(function() {
                     currentSettings = getAllModuleSettings();
-                    const api = (game.modules!.get(MODULE_ID) as any).api;
-                    api.registerMovement(TEST_FIXED, { distance: { feet: 35 } });
-                    api.registerMovement(TEST_ASK, { distance: { feet: 20 }, ask: true });
+                    ces().catalog.register(MODULE_ID, {
+                        [TEST_FIXED]: { movement: { distance: { feet: 35 } } },
+                        [TEST_ASK]: { movement: { distance: { feet: 20 }, ask: true } },
+                    });
                 });
 
                 beforeEach(async function() {
@@ -150,7 +152,7 @@ export function registerActionMovementTestBatch(quench: Quench){
                     expect(budget('walk')).to.equal(0);
                 });
 
-                it("Action registered through the API: its distance, after the system dialogs", async function() {
+                it("Action registered in the catalogue: its distance, after the system dialogs", async function() {
                     const vus = await use(await testAction(TEST_FIXED));
                     expect(vus).to.deep.equal(['consume', 'roll']);
                     expect(actor().system.resources.foc.value).to.equal(1);

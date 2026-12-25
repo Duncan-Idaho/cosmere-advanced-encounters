@@ -1,8 +1,8 @@
-// Surprised et Unconscious : tour lent, tour rapide marqué, actions et reprise de conscience.
+// Surprised et Unconscious : tour lent, tour rapide marqué, actions interdites.
 // Vraie souris, depuis le suivi et la fiche, en MJ et en joueur.
 import type { Page } from '@playwright/test';
 import { refill, testAction } from './actions';
-import { CHARACTER, GENERATION, MODULE_ID } from './constants';
+import { GENERATION, MODULE_ID } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
 import { moduleErrors, settled } from './foundry';
@@ -11,7 +11,7 @@ import { seatCombat, type Seat, type Table } from './tracker';
 import { sha256Hex } from '../../src/module/movement/sha256';
 
 const HANDBOOK = /^cosmere-rpg-stormlight-handbook\./;
-/** Empreinte d'un `system.id` pour la liste d'Unconscious (voir `src/module/turn-states.ts`). */
+/** Empreinte d'un `system.id` pour la liste d'Unconscious (clé d'essai). */
 const unconsciousKey = (systemId: string) => sha256Hex(`cosmere-advanced-encounters/unconscious:${systemId}`);
 /** Les empreintes des deux actions permises (celle d'une action de 2 actions d'abord, puis l'action gratuite). */
 const ALLOWED = [
@@ -111,8 +111,8 @@ test.describe('Surprised et Unconscious', () => {
     });
 
     for (const [status, label] of [
-        ['surprised', 'Surprised: no fast turn'],
-        ['unconscious', 'Unconscious: always a slow turn'],
+        ['surprised', 'No fast turn: Surprised'],
+        ['unconscious', 'No fast turn: Unconscious'],
     ] as const) {
         test(`${status} avant d’avoir joué : tour lent, icône du tour rapide marquée, retour à la normale ensuite`, async () => {
             await clickSpeed(player, table.hero);
@@ -157,7 +157,7 @@ test.describe('Surprised et Unconscious', () => {
                 await expect(row(page, table.boss, fast)).toHaveClass(/cae-fast-lost/);
                 await expect(row(page, table.boss, fast).locator('.combatant-turn-finish-control')).toHaveAttribute(
                     'data-tooltip',
-                    'Unconscious: always a slow turn',
+                    'No fast turn: Unconscious',
                 );
                 await expect(row(page, table.boss, slow)).not.toHaveClass(/cae-fast-lost/);
             }
@@ -251,23 +251,7 @@ test.describe('Surprised et Unconscious', () => {
             await watchWarnings(player);
         });
 
-        const UNCONSCIOUS_ACTION = /Unconscious and cannot use/;
-
-        test('un autre module lit par l’API quelle action est interdite, sans avertissement', async () => {
-            const read = () =>
-                player.evaluate(
-                    ({ id, moduleId, items }) => {
-                        const { actor } = (game as any).combat.combatants.get(id);
-                        const api = (game as any).modules.get(moduleId).api;
-                        return items.map((item) => api.getForbiddingStatus(actor, actor.items.get(item)) as string | null);
-                    },
-                    { id: table.hero.combatantIds[0], moduleId: MODULE_ID, items: [allowedId, otherId] },
-                );
-            expect(await read()).toEqual([null, 'unconscious']);
-            expect(await warningCount(player, UNCONSCIOUS_ACTION)).toBe(0);
-            await setStatus(table.hero, 'unconscious', false);
-            await expect.poll(read).toEqual([null, null]);
-        });
+        const UNCONSCIOUS_ACTION = /cannot use .*: Unconscious/;
 
         test('l’action permise passe sans avertissement', async () => {
             await setting('checkActionUsability', 'block');
@@ -290,52 +274,25 @@ test.describe('Surprised et Unconscious', () => {
             expect(await state(player, fight(table.hero))).toEqual(before);
         });
 
+        test('refusée par le socle (son réglage) : un seul avertissement, le sien', async () => {
+            await gm.evaluate(() => (game as any).settings.set('cosmere-enhanced-system', 'refuseForbidden', true));
+            try {
+                await setting('checkActionUsability', 'block');
+                const before = await state(player, fight(table.hero));
+                await useFromSheet(player, fight(table.hero), otherId);
+                await expect.poll(() => warningCount(player, /./)).toBe(1);
+                await settled(gm, player);
+                expect(await warningCount(player, /./)).toBe(1);
+                expect(await state(player, fight(table.hero))).toEqual(before);
+            } finally {
+                await gm.evaluate(() => (game as any).settings.set('cosmere-enhanced-system', 'refuseForbidden', false));
+            }
+        });
+
         test('une autre action : libre avec « none »', async () => {
             await setting('checkActionUsability', 'none');
             await useAction(player, fight(table.hero), otherId);
             expect(await warningCount(player, UNCONSCIOUS_ACTION)).toBe(0);
         });
-    });
-
-    for (const role of ['joueur', 'MJ'] as const) {
-        test(`${role} : reprendre conscience à la fin du tour, Prone reste, santé 0 → 1`, async () => {
-            const page = role === 'MJ' ? gm : player;
-            await gm.evaluate(async (name) => {
-                const actor = (game as any).actors.getName(name);
-                await actor.update({ 'system.resources.hea.value': 0 });
-                await actor.toggleStatusEffect('prone', { active: true });
-                await actor.toggleStatusEffect('unconscious', { active: true });
-            }, CHARACTER);
-            await activate(player, table.hero);
-            await player.locator('#combat button[data-action="nextTurn"]').click();
-            await expect.poll(current).toBeNull();
-
-            await page.locator('#sidebar-tabs [data-tab="chat"]').click();
-            const button = page.locator('#chat .cae-wake-up');
-            await expect(button).toHaveCount(1);
-            await expect(page.locator('#chat .chat-message', { hasText: 'regain consciousness' })).toHaveCount(1);
-            await button.click();
-
-            await expect
-                .poll(() =>
-                    gm.evaluate((name) => {
-                        const actor = (game as any).actors.getName(name);
-                        return {
-                            unconscious: actor.statuses.has('unconscious') as boolean,
-                            prone: actor.statuses.has('prone') as boolean,
-                            health: actor.system.resources.hea.value as number,
-                        };
-                    }, CHARACTER),
-                )
-                .toEqual({ unconscious: false, prone: true, health: 1 });
-        });
-    }
-
-    test('un PNJ Unconscious n’a pas de message de reprise de conscience', async () => {
-        await setStatus(table.npc, 'unconscious');
-        await activate(gm, table.npc);
-        await activate(gm, table.ward);
-        await settled(gm, player);
-        expect(await gm.evaluate(() => (game as any).messages.filter((m: any) => m.content.includes('cae-wake-up')).length)).toBe(0);
     });
 });

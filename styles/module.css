@@ -17,7 +17,7 @@ body.theme-light,
     filter: saturate(0.6);
     opacity: 0.65;
 }
-/* Surprised, Unconscious : le tour rapide est interdit, la commande reste là (le MJ peut passer outre). */
+/* Le tour rapide est interdit par un état, la commande reste là (le MJ peut passer outre). */
 .combatant-turn-speed-control.cae-fast-forbidden {
     position: relative;
     filter: grayscale(1);
@@ -35,7 +35,7 @@ body.theme-light,
 .cae-wake-up {
     margin-top: 4px;
 }
-/* Boss Surprised ou Unconscious : sa ligne rapide est perdue (le MJ peut passer outre, avec un avertissement). */
+/* Boss privé de tour rapide par un état : sa ligne rapide est perdue (le MJ peut passer outre, avec un avertissement). */
 .combatant.cae-fast-lost {
     opacity: 0.55;
 }

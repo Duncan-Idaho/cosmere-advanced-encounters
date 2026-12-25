@@ -3,7 +3,7 @@ import { MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors } from './foundry';
 
-for (const [batch, count] of [['action-movement', 8], ['action-rules', 8], ['triggered', 6], ['afflicted', 5], ['turn-states', 5]] as const) test(`lot Quench ${batch} : ${count} sur ${count}`, async ({ gmSession: gm }) => {
+for (const [batch, count] of [['action-movement', 8], ['action-rules', 8], ['triggered', 6], ['turn-states', 5]] as const) test(`lot Quench ${batch} : ${count} sur ${count}`, async ({ gmSession: gm }) => {
     // La session MJ du worker (avec canvas : le lot crée ses jetons sur la scène affichée).
     const errorsBefore = moduleErrors(gm).length;
     const report = await gm.page.evaluate(async (id) => {

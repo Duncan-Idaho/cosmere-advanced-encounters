@@ -1,19 +1,12 @@
 // Un état agit de même, posé sur le personnage ou rangé dans un de ses objets (#58). Vraie souris pour l'effet
 // d'objet, depuis l'onglet des effets de la fiche, en MJ et en joueur.
 import type { Page } from '@playwright/test';
-import { CHARACTER, FIXTURES_ID, MARK, MODULE_ID } from './constants';
+import { CHARACTER, MARK, MODULE_ID } from './constants';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session, settled } from './foundry';
 import { closeWindows, newFight, state, type Fight } from './play';
-import { seatCombat } from './tracker';
 
 const ITEM = 'Banc blessure';
-/**
- * Au-delà, un arrêt n'est plus pris pour celui de la fin du tour : la fenêtre de 3 s du module (TURN_END_WINDOW,
- * src/module/reaction-conditions.ts), mesurée par Date.now() chez le MJ. L'essai avance l'horloge du MJ d'autant.
- */
-const AFTER_TURN_END = 3500;
-
 /** Retire les objets du banc et les états posés. */
 async function clear(gm: Page): Promise<void> {
     await gm.evaluate(
@@ -97,13 +90,12 @@ async function clickRemove(page: Page, fight: Fight, uuid: string): Promise<void
     await page.getByRole('button', { name: label }).click();
 }
 
-/** Personne n'a le tour : hors de son tour, passé le délai de la fin de tour. */
+/** Personne n'a le tour : hors de son tour. */
 async function leaveTurn(gm: Page): Promise<void> {
     await gm.evaluate(async () => {
         await (game as any).combat.nextTurn();
     });
     await settled(gm);
-    await gm.evaluate(({ id, ms }) => (globalThis as any).game.modules.get(id).api.advanceClock(ms), { id: FIXTURES_ID, ms: AFTER_TURN_END });
 }
 
 const reactions = async (page: Page, fight: Fight) => (await state(page, fight))?.reactions;
@@ -220,23 +212,47 @@ test.describe('état et source, cas du MJ', () => {
         expect(await reactions(gm, fight)).toBe(1);
     });
 
-    test('activation sur combatStart', async () => {
-        const fight = await newFight(gm, CHARACTER);
-        const uuid = await giveItem(gm, fight.combatantId, 'surprised', { disabled: true });
-        await gm.evaluate(
-            async (effect) => {
-                const g = game as any;
-                const combat = g.combat;
-                await combat.update({ round: 0, turn: null });
-                (globalThis as any).Hooks.once('combatStart', () => {
-                    void (globalThis as any).fromUuidSync(effect).update({ disabled: false });
+    for (const when of ['turnStart', 'roundStart', 'onlyManual']) {
+        test(`Surprised d’une blessure, activé par le socle au début de la rencontre (remise à zéro : ${when})`, async () => {
+            const set = (module: string, key: string, value: unknown) =>
+                gm.evaluate(({ module, key, value }) => (game as any).settings.set(module, key, value), { module, key, value });
+            const automation = await gm.evaluate(() => (game as any).settings.get('cosmere-enhanced-system', 'automation'));
+            await set('cosmere-enhanced-system', 'injurySurprised', 'combat');
+            await set('cosmere-enhanced-system', 'automation', { ...automation, rules: { ...automation.rules, 'injury.state': 'auto' } });
+            await set(MODULE_ID, 'refreshCombatantActionsWhen', when);
+            try {
+                const first = await newFight(gm, CHARACTER);
+                await giveItem(gm, first.combatantId, 'surprised', { disabled: true });
+                // Une rencontre neuve, avec un tour rapide choisi avant de commencer
+                const fight = await gm.evaluate(async () => {
+                    const g = game as any;
+                    const { tokenId, sceneId, actorId } = g.combat.combatants.contents[0];
+                    await g.combat.delete();
+                    const combat = await (globalThis as any).Combat.create({ scene: sceneId, active: true });
+                    const [combatant] = await combat.createEmbeddedDocuments('Combatant', [{ tokenId, sceneId, actorId }]);
+                    await combatant.setTurnSpeed('fast');
+                    await combat.startCombat();
+                    return { combatantId: combatant.id as string, actorId: actorId as string };
                 });
-                await combat.startCombat();
-            },
-            uuid,
-        );
-        await expect.poll(() => reactions(gm, fight)).toBe(0);
-    });
+                const look = async () => ({
+                    ...(await state(gm, fight)),
+                    speed: await gm.evaluate((id) => (game as any).combat.combatants.get(id).turnSpeed as string, fight.combatantId),
+                });
+                // Tour rapide perdu, et l'action et la réaction prises avant même son premier tour
+                await expect.poll(look).toMatchObject({ speed: 'slow', actions: 2, reactions: 0 });
+                await gm.evaluate((id) => (game as any).combat.setCurrentTurnFromCombatant((game as any).combat.combatants.get(id)), fight.combatantId);
+                await settled(gm);
+                expect(await look()).toMatchObject({ speed: 'slow', actions: 2, reactions: 0 });
+                // Fin du tour : la blessure se rendort, la réaction ne revient qu'avec la remise à zéro
+                await leaveTurn(gm);
+                expect(await look()).toMatchObject({ reactions: 0 });
+            } finally {
+                await set('cosmere-enhanced-system', 'injurySurprised', 'injury');
+                await set('cosmere-enhanced-system', 'automation', automation);
+                await set(MODULE_ID, 'refreshCombatantActionsWhen', 'turnStart');
+            }
+        });
+    }
 
     test('acteur sans jeton sur la scène', async () => {
         const combatantId = await gm.evaluate(async (name) => {
@@ -256,51 +272,4 @@ test.describe('état et source, cas du MJ', () => {
         await setStatus(gm, combatantId, 'surprised', false);
         await expect.poll(() => reactions(gm, fight)).toBe(1);
     });
-
-    for (const source of ['direct', 'objet']) {
-        test(`boss : un autre module désactive Surprised (${source}) à la fin du premier tour`, async () => {
-            const table = await seatCombat(gm, []);
-            const [first, second] = table.boss.combatantIds;
-            if (source === 'direct') await setStatus(gm, first, 'surprised', true);
-            else await giveItem(gm, first);
-            await gm.evaluate(
-                (id) => {
-                    const hooks = (globalThis as any).Hooks;
-                    const hook = hooks.on('combatTurnChange', (combat: any, prior: any) => {
-                        if (prior?.combatantId !== id) return;
-                        hooks.off('combatTurnChange', hook);
-                        for (const effect of combat.combatants.get(id).actor.allApplicableEffects()) {
-                            if (effect.statuses.has('surprised')) void effect.update({ disabled: true });
-                        }
-                    });
-                },
-                first,
-            );
-            const activate = (id: string) =>
-                gm.evaluate(async (id) => {
-                    const combat = (game as any).combat;
-                    await combat.setCurrentTurnFromCombatant(combat.combatants.get(id));
-                }, id);
-            const look = async () =>
-                gm.evaluate(
-                    ({ id, moduleId }) => {
-                        const c = (game as any).combat.combatants.get(id);
-                        return {
-                            missing:
-                                (c.turnSpeed === 'fast' ? 2 : 3) - c.getFlag(moduleId, 'actionsAvailableGroups')[0].remaining,
-                            reactions: c.getFlag(moduleId, 'reactionsAvailable')[0].remaining as number,
-                        };
-                    },
-                    { id: (await current()) as string, moduleId: MODULE_ID },
-                );
-            const current = () => gm.evaluate(() => ((game as any).combat.combatant?.id ?? null) as string | null);
-
-            await activate(first);
-            await expect.poll(look).toEqual({ missing: 1, reactions: 0 });
-            await activate(second);
-            await expect.poll(current).toBe(second);
-            await settled(gm);
-            expect(await look()).toEqual({ missing: 0, reactions: 1 });
-        });
-    }
 });

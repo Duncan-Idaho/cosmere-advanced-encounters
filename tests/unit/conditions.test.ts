@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { causeName, endsWithTurn, losses, onStateChange } from '@module/conditions';
+import { causeName, losses } from '@module/conditions';
+import { endsWithTurn, onStateChange } from '@module/state-changes';
 import { stubWorld, type World } from './ces';
 
 let world: World;

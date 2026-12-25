@@ -1,9 +1,9 @@
 // Actions posées sur le personnage : celles du système (retrouvées par empreinte) et des actions d'essai.
 import type { Page } from '@playwright/test';
-import { builtinKey } from '../../src/module/movement/engine';
+import { actionKey } from './keys';
 import { CHARACTER, MARK } from './constants';
 
-/** Entrées de la liste intégrée présentes dans le compendium du système : empreinte de leur identifiant. */
+/** Une action du compendium du système, que le catalogue du socle connaît : empreinte de son identifiant. */
 export const SYSTEM_FULL_SPEED = 'a192d6c73cbae6e076a32e0bb33114a66ff8cdf346d9b36fe87316f5a5bba04c';
 
 /** Copie sur le personnage l'action du système de cette empreinte ; rend son identifiant d'objet. */
@@ -12,7 +12,7 @@ export async function systemAction(gm: Page, key: string): Promise<string> {
         const documents = await game.packs.get('cosmere-rpg.actions').getDocuments();
         return documents.map((d: any) => ({ id: d.id as string, systemId: d.system.id as string }));
     });
-    const source = found.find((a) => builtinKey(a.systemId) === key);
+    const source = found.find((a) => actionKey(a.systemId) === key);
     if (!source) throw new Error(`action du système absente : ${key}`);
     return gm.evaluate(
         async ({ id, name, mark }) => {

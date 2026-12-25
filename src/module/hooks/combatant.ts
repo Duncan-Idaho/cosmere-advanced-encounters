@@ -15,7 +15,7 @@ import { itemCost, UsageCosts } from "../action-rules/engine";
 import { FREE_STRIKE_FILTER, grantsFreeStrike } from "../action-rules/free-strike";
 import { spendMovement } from "../movement/conditions";
 import { getSpeed } from "../movement/speed";
-import { onStateChange } from "../conditions";
+import { onStateChange } from "../state-changes";
 import { ENHANCED_SYSTEM } from "../enhanced-system";
 import { checkForbiddenAction } from "../turn-states";
 

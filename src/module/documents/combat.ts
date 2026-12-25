@@ -28,8 +28,7 @@ export class AdvancedCosmereCombat extends Combat {
         if (game.release!.generation >= 14) {
             await (ActiveEffect as any).registry.refresh('combatStart', { combat: this });
         }
-        // Les actions sont remises à zéro par le MJ actif, après les règles du socle (../turns.ts)
-        await ces().turns.settled(this as never);
+        await this.turnSettled();
         return this;
     }
 
@@ -40,8 +39,7 @@ export class AdvancedCosmereCombat extends Combat {
         await this.update({ round: this.round, turn: null });
 
         const next = await super.nextRound();
-        // Fin du tour en cours, puis début du round : réglés par le MJ actif, dans cet ordre (../turns.ts)
-        await ces().turns.settled(this as never);
+        await this.turnSettled();
         return next;
     }
 
@@ -68,6 +66,7 @@ export class AdvancedCosmereCombat extends Combat {
         };
 
         await this.update(updateData, updateOptions);
+        await this.turnSettled();
         return this;
     }
 
@@ -171,7 +170,16 @@ export class AdvancedCosmereCombat extends Combat {
                 updateData,
                 updateOptions as Combat.Database.UpdateOperation,
             );
+            await this.turnSettled();
         }
+    }
+
+    /**
+     * Résolue une fois le changement de tour réglé par le MJ actif (../turns.ts) : fin du tour d'avant, puis remise à zéro
+     * des actions. Une action utilisée avant serait effacée par cette remise.
+     */
+    private async turnSettled(): Promise<void> {
+        await ces().turns.settled(this as never);
     }
 
     public async resetAllCombatantActions(){
