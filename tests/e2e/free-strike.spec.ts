@@ -3,7 +3,7 @@
 import type { Page } from '@playwright/test';
 import { actionKey } from './keys';
 import { refill, systemAction } from './actions';
-import { CHARACTER, MARK, MODULE_ID } from './constants';
+import { CHARACTER, CONTENT_MODULES, MARK, MODULE_ID, PLAYER } from './constants';
 import { findContent, importContent } from './content';
 import { expect, test } from './fixtures';
 import { moduleErrors, type Session } from './foundry';
@@ -72,6 +72,47 @@ async function play(page: Page, gm: Page, fight: Fight, itemId: string, expected
     await expect.poll(() => record(gm, fight)).toEqual(expected);
     await closeWindows(page);
 }
+
+/** En-têtes des attaques cherchées, à la forme des blocs de statistiques. */
+type Attack = 'meleeStrike' | 'rangedStrike' | 'meleeOther';
+
+/**
+ * Importe le premier adversaire (non boss) du contenu qui porte une attaque d'une action de chacune de ces formes, et
+ * le confie au joueur ; rend son nom et les identifiants des actions.
+ */
+const adversary = (gm: Page, wanted: Attack[]) =>
+    gm.evaluate(
+        async ({ wanted, modules, mark, player }) => {
+            const g = game as any;
+            const formOf = (action: any): string | undefined => {
+                const text = (action.system.description?.value ?? '').replace(/<[^>]*>|&nbsp;/g, ' ').trim();
+                const header = /^Attack\b(.*?)Targets/s.exec(text)?.[1];
+                if (header === undefined || action.system.activation.cost.value !== 1) return undefined;
+                const strike = action.system.id.startsWith('strike-');
+                if (/reach/i.test(header)) return strike ? 'meleeStrike' : 'meleeOther';
+                return strike && /range/i.test(header) ? 'rangedStrike' : undefined;
+            };
+            const packs = [...g.packs]
+                .filter((p: any) => p.documentName === 'Actor' && modules.includes(p.metadata.packageName))
+                .sort((a: any, b: any) => a.collection.localeCompare(b.collection));
+            for (const pack of packs as any[]) {
+                for (const source of (await pack.getDocuments()).sort((a: any, b: any) => a.id.localeCompare(b.id))) {
+                    if (source.type !== 'adversary' || source.system.role === 'boss') continue;
+                    if (!wanted.every((w) => source.items.some((i: any) => i.type === 'action' && formOf(i) === w))) continue;
+                    const actor = await g.actors.importFromCompendium(pack, source.id, {
+                        flags: { ...source.flags, ...mark },
+                        ownership: { default: 0, [g.users.getName(player).id]: 3 },
+                    });
+                    return {
+                        name: actor.name as string,
+                        ids: wanted.map((w) => actor.items.find((i: any) => i.type === 'action' && formOf(i) === w).id as string),
+                    };
+                }
+            }
+            throw new Error(`aucun adversaire avec ${wanted.join(', ')}`);
+        },
+        { wanted, modules: CONTENT_MODULES, mark: MARK, player: PLAYER },
+    );
 
 const warnings = (page: Page) => page.locator('.notification.warning').count();
 
@@ -170,6 +211,38 @@ test.describe('frappe payée par la réaction', () => {
                     await combat.setCurrentTurnFromCombatant(combat.combatants.get(id));
                 }, fight.combatantId);
                 await expect.poll(() => record(gm, fight)).toEqual({ base: 3, reserved: [], rea: 1, taken: 0 });
+            });
+        });
+    }
+
+    for (const role of ['MJ', 'joueur'] as const) {
+        test(`adversaire : la frappe à distance coûte une action, la frappe de mêlée est payée par la réaction, en ${role}`, async ({ gmSession, playerSession }) => {
+            const gm = gmSession.page;
+            const session: Session = role === 'MJ' ? gmSession : playerSession;
+            await scenario(session, gm, 'warn', async () => {
+                const foe = await adversary(gm, ['meleeStrike', 'rangedStrike']);
+                const [melee, ranged] = foe.ids;
+                const reaction = await systemAction(gm, REACTION, foe.name);
+                const fight = await newFight(gm, foe.name);
+                await offTurn(gm, fight, 3);
+                await play(session.page, gm, fight, reaction, { base: 3, reserved: [1], rea: 0, taken: 0 });
+                await play(session.page, gm, fight, ranged, { base: 2, reserved: [1], rea: 0, taken: 1 });
+                await play(session.page, gm, fight, melee, { base: 2, reserved: [0], rea: 0, taken: 2 });
+            });
+        });
+
+        test(`adversaire : une attaque à allonge sans préfixe de frappe est payée par la réaction, en ${role}`, async ({ gmSession, playerSession }) => {
+            const gm = gmSession.page;
+            const session: Session = role === 'MJ' ? gmSession : playerSession;
+            await scenario(session, gm, 'block', async () => {
+                const foe = await adversary(gm, ['meleeOther']);
+                const reaction = await systemAction(gm, REACTION, foe.name);
+                const fight = await newFight(gm, foe.name);
+                await offTurn(gm, fight, 0);
+                await play(session.page, gm, fight, reaction, { base: 0, reserved: [1], rea: 0, taken: 0 });
+                const warned = await warnings(session.page);
+                await play(session.page, gm, fight, foe.ids[0], { base: 0, reserved: [0], rea: 0, taken: 1 });
+                expect(await warnings(session.page)).toBe(warned);
             });
         });
     }

@@ -23,10 +23,23 @@ const STRIKES: ReadonlySet<string> = new Set([
 ]);
 
 interface Item {
-    system: { id?: string };
+    system: { id?: string; description?: { value?: string | null } | null };
     /** Frappe créée par le système pour une arme ; son parent est l'arme. */
     isStrikeAction?: boolean;
     parent?: unknown;
+    actor?: unknown;
+}
+
+/**
+ * Attaque d'adversaire : son type n'est dit que par l'en-tête de sa description (« Attack +N; Reach … » ou
+ * « Range … »). `undefined` : pas d'en-tête reconnu (action sans attaque, texte réécrit ou traduit).
+ */
+function statBlockAttack(item: Item): 'melee' | 'ranged' | undefined {
+    const text = (item.system.description?.value ?? '').replace(/<[^>]*>|&nbsp;/g, ' ').trim();
+    const header = /^Attack\b(.*?)(?:Targets?\b|Graze\b|Hit\b|$)/s.exec(text)?.[1];
+    if (header === undefined) return undefined;
+    if (/\breach\b/i.test(header)) return 'melee';
+    return /\brange\b/i.test(header) ? 'ranged' : undefined;
 }
 
 const key = (item: Item) => (item.system.id ? sha256Hex(PREFIX + item.system.id) : '');
@@ -35,13 +48,17 @@ export function grantsFreeStrike(item: Item): boolean {
     return GRANTERS.has(key(item));
 }
 
-/** Frappe de mêlée ou à mains nues. Les frappes d'un adversaire (`strike-…`) n'ont pas de type d'attaque. */
+/**
+ * Frappe de mêlée ou à mains nues. Un adversaire n'a pas d'arme : ses attaques à allonge en sont, préfixe `strike-` ou
+ * non ; un `strike-` sans en-tête reconnu est admis.
+ */
 export function isFreeStrike(item: Item): boolean {
-    const id = item.system.id ?? '';
-    if (item.isStrikeAction || id.startsWith('strike-')) {
-        return (item.parent as any)?.system?.attack?.type !== 'ranged';
-    }
-    return STRIKES.has(key(item));
+    if (STRIKES.has(key(item))) return true;
+    const strike = item.isStrikeAction || (item.system.id ?? '').startsWith('strike-');
+    const weapon = (item.parent as any)?.system?.attack?.type;
+    if (strike && weapon) return weapon !== 'ranged';
+    const attack = (item.actor as any)?.type === 'adversary' ? statBlockAttack(item) : undefined;
+    return strike ? attack !== 'ranged' : attack === 'melee';
 }
 
 /** La frappe réservée pas encore prise. */
