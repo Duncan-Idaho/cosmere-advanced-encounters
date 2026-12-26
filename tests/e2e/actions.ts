@@ -7,7 +7,7 @@ import { CHARACTER, MARK } from './constants';
 export const SYSTEM_FULL_SPEED = 'a192d6c73cbae6e076a32e0bb33114a66ff8cdf346d9b36fe87316f5a5bba04c';
 
 /** Copie sur le personnage l'action du système de cette empreinte ; rend son identifiant d'objet. */
-export async function systemAction(gm: Page, key: string): Promise<string> {
+export async function systemAction(gm: Page, key: string, actorName = CHARACTER): Promise<string> {
     const found: { id: string; systemId: string }[] = await gm.evaluate(async () => {
         const documents = await game.packs.get('cosmere-rpg.actions').getDocuments();
         return documents.map((d: any) => ({ id: d.id as string, systemId: d.system.id as string }));
@@ -24,7 +24,7 @@ export async function systemAction(gm: Page, key: string): Promise<string> {
             const [item] = await actor.createEmbeddedDocuments('Item', [{ ...document.toObject(), flags: { ...document.flags, ...mark } }]);
             return item.id as string;
         },
-        { id: source.id, name: CHARACTER, mark: MARK },
+        { id: source.id, name: actorName, mark: MARK },
     );
 }
 

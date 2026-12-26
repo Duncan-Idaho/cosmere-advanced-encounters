@@ -1,3 +1,16 @@
+### Patch 2.0.1
+<sup>2026-12-26</sup>
+
+Adversaries and the strike paid by the opportunity-attack reaction:
+
+- Fixed: an adversary's ranged strike was paid by the reaction; it now costs an action
+- Fixed: an adversary's melee attack without a strike id cost an action on top of the reaction; it is now paid by it
+
+For other modules: `combatant.canUseItem(item)` is now documented in the README.
+
+<br>
+
+----
 ### Release 2.0.0
 <sup>2026-12-25</sup>
 

@@ -58,8 +58,12 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > The system's opportunity-attack reaction has no roll: the attack is made with a weapon or unarmed. After using it, the
 > combatant's next melee weapon strike (or unarmed strike) is paid by that reaction: it takes no action, raises no
 > warning and is allowed by “block” even with no action left. The tracker shows it as a reserved action. It is lost if
-> not used before the combatant's next turn, or if the reaction is given back. Ranged weapon strikes are not covered
-> (an adversary's own strike actions have no attack type, so all of them are).
+> not used before the combatant's next turn, or if the reaction is given back. Ranged weapon strikes are not covered.
+>
+> An adversary's own attacks have no weapon, so the module reads the start of their description (`Attack +…; Reach …` or
+> `Range …`): an attack with a reach is covered, with or without a strike id; a ranged one is not. The reaction pays one
+> action only. If the description has no such start (rewritten or translated text), only the actions whose id starts
+> with `strike-` are covered, ranged ones included.
 >
 > ### Triggered actions
 >
@@ -155,6 +159,10 @@ if (api.getRemainingReactions(combatant) > 0) await api.useReaction(combatant, {
 >   split between groups. A cost of 0 takes nothing from a reserved group.
 > - In the tracker, reserved actions and reactions have their own color and, once used, stay in it, greyed. An action
 >   included in the one that triggered it shows the same way. Tooltips say which is which.
+> - `combatant.canUseItem(item)` (a method of the module's combatant, not of `api`): `true` if this combatant has the
+  actions or reactions that the item costs, with the cost modifiers applied, reserved groups included. A free or special
+  action and a cost of 0 give `true`. It only counts: it ignores conditions (`ces.usable` tells what they forbid) and the
+  “Action usability check type” setting. A boss has two combatants, each with its own actions.
 > - `getRemainingReactions(combatant)`: the ordinary reactions left, reserved ones excluded (a reaction without an item
   cannot be taken from them). `null` while the combatant has no reaction count yet: the caller decides what to do then.
 - `useReaction(combatant, { name })`: for a reaction that uses no item (a skill test…). Takes one ordinary reaction,
