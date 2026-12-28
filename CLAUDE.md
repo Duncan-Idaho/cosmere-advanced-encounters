@@ -181,7 +181,9 @@ Pendant qu'il tourne, le banc envoie son avancement (le reporter du kit). Avec l
     `git remote add upstream-readonly https://github.com/posadist-revolution/cosmere-advanced-encounters.git`, puis
     `git remote set-url --push upstream-readonly DESACTIVE-pas-de-push-vers-l-amont` ;
   - `gh repo set-default Duncan-Idaho/cosmere-advanced-encounters`, et vérifier `gh repo set-default --view` ;
-  - passer `--repo Duncan-Idaho/cosmere-advanced-encounters` à toute commande `gh` qui écrit.
+  - passer `--repo Duncan-Idaho/cosmere-advanced-encounters` à toute commande `gh` qui écrit, sauf la publication du
+    brouillon (`gh release edit`, voir le contrat) : l'accord de publication la refuse avec `--repo` ou `-R` ;
+    `gh repo set-default --view`, vérifié juste avant, garantit alors le dépôt.
 - Une release amont se reporte par une issue de ce dépôt (fusion de `upstream-readonly/main`, essai, release).
 - Les règles des états sont au socle (`src/module/enhanced-system.ts` y donne accès) : ce module n'a ni liste d'états, ni
   règle de fin, ni message d'état. Son travail de tour s'inscrit dans la file du socle (`src/module/turns.ts`), chez le MJ
