@@ -5,6 +5,10 @@ merge: auto
 close:
   default: agent
 central: false
+publish:
+  commands:
+    - run: gh release edit
+      label: Publier le brouillon de release préparé par GitHub
 ---
 
 # Contrat du projet
@@ -15,8 +19,12 @@ Ce fichier est importé par le `CLAUDE.md` du dépôt (ligne `@.claude/contract.
 
 Une session livre par une **release stable** GitHub, à la méthode de l'amont : PR vers `main`, fusion, puis branche
 `release-<version>` et sa PR vers `main` (`validate-release.yml`), dont la fusion lance `release.yml` ; la session
-publie ensuite le brouillon :
-`gh release edit release-<version> --repo Duncan-Idaho/cosmere-advanced-encounters --draft=false --latest`.
+publie ensuite le brouillon, dès que `release.yml` l'a créé :
+`gh release edit release-<version> --draft=false --latest`.
+La clé `publish` de l'en-tête le prévoit : une fois accordée par l'humain dans la web du gouverneur, la
+session publie sans redemander. La commande se lance depuis le clone du dépôt, sans `--repo` ni `-R`.
+Sans `--repo`, vérifier avant que `gh repo set-default --view` rend `Duncan-Idaho/cosmere-advanced-encounters`
+(jamais l'amont).
 Pas de pré-release : `prerelease.yml` reste dans le dépôt comme chez l'amont, mais le fork ne s'en sert plus (lancement
 manuel seulement). Rien n'est publié sur foundryvtt.com. Un travail sans effet sur le module construit ne donne pas
 de release.
