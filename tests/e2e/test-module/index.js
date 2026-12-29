@@ -45,6 +45,23 @@ let offset = 0;
 function advanceClock(ms) {
     offset += ms;
 }
+// La vue de chaque scène (position et zoom) telle que le canevas l'a ouverte : un essai la déplace, la remise à zéro la
+// rend.
+const views = new Map();
+globalThis.Hooks.on('canvasReady', (canvas) => {
+    if (views.has(canvas.scene.id)) return;
+    const { x, y } = canvas.stage.pivot;
+    views.set(canvas.scene.id, { x, y, scale: canvas.stage.scale.x });
+});
+async function restoreView() {
+    const { canvas, game, foundry } = globalThis;
+    if (!canvas?.ready) return;
+    const active = game.scenes.active;
+    if (active && canvas.scene.id !== active.id) await active.view();
+    foundry.canvas.animation.CanvasAnimation.terminateAnimation('canvas.animatePan');
+    const view = views.get(canvas.scene.id);
+    if (view) canvas.pan(view);
+}
 // Sans limite : jusqu'au repos. Avec une limite (ms) : rend false si le repos n'est pas venu à temps (un gestionnaire
 // qui attend la réponse à un dialogue ne finit qu'une fois le dialogue répondu).
 const enhancedSystem = () => globalThis.game.modules.get('cosmere-enhanced-system')?.api;
@@ -80,16 +97,17 @@ globalThis.Hooks.once('cosmere-advanced-encounters.registerActions', (api) => {
         await api.addActionGroup(combatant, { name: 'Banc réserve', count: 1, filter: 'cae-e2e.reserved' });
     });
 });
-// Remise à zéro du kit de banc, après chaque essai (session MJ) : l'état que le module d'essai garde hors des
-// documents.
+// Remise à zéro du kit de banc, après chaque essai, dans chaque session : la vue et l'état que le module d'essai garde
+// hors des documents. La vision n'est pas à rendre : aucun essai ne change celle des jetons ni de la scène préparée.
 globalThis.Hooks.once('init', () => {
     globalThis.game.modules.get('cae-e2e-fixtures').api = {
         idle,
         advanceClock,
-        remiseAZero() {
+        async remiseAZero() {
             globalThis.caeE2eEachTurn = false;
             // Un gestionnaire resté en attente (dialogue fermé sans réponse) ne bloque pas l'essai suivant.
             pending.clear();
+            await restoreView();
         },
     };
 });

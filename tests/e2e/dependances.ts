@@ -1,8 +1,9 @@
-// Modules du banc qui ne viennent pas du service (Quench, Cosmere Enhanced System, Cosmere Advanced Cards) :
-// téléchargés une fois dans .cache/, somme SHA256 vérifiée, puis liés dans l'instance.
+// Modules du banc que le service ne sert pas (Quench, Cosmere Advanced Cards, la version d'avant le socle) :
+// téléchargés une fois dans .cache/, somme SHA256 vérifiée, puis liés dans l'instance. Le socle, lui, est servi par
+// l'instance à sa dernière release : le banc le nomme sans le lier.
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { installDir } from './cache';
 
@@ -17,8 +18,6 @@ function extract(zip: Buffer, folder: string): void {
     execFileSync(TAR, ['-xf', path.join(folder, 'module.zip'), '-C', folder]);
 }
 
-/** Le socle, à la version minimale exigée par le manifeste ou plus récente. */
-const ENHANCED_SYSTEM = { version: '1.1.0', sha256: '49d847cff695d6d7f8438e856aa6595db0ee2fef1d1b5b52ccc8e50b6ff33a9c' };
 /** La dernière version stable d'avant le socle, jouée côte à côte (`playwright.baseline.config.ts`). */
 const BASELINE = { version: '1.3.1.20', sha256: 'd0b6200caddb6058bab889032f04e294a322b685e8070b68f8a4f3a14eaadd79' };
 
@@ -67,25 +66,6 @@ export const fetchCards = () =>
         folder: `cards-${CARDS.version}`,
         url: `${RELEASES}/cosmere-advanced-cards/releases/download/${CARDS.tag}/module.zip`,
         sha256: CARDS.sha256,
-    });
-
-/**
- * Une copie du socle pour ce seul banc : Foundry écrit dans son compendium (la 14 le convertit, et la 13 n'y lit plus les
- * effets), et deux bancs ne peuvent pas l'ouvrir en même temps. À supprimer par `remove` à la fin.
- */
-export async function enhancedSystemCopy(): Promise<{ folder: string; remove(): void }> {
-    mkdirSync('.cache', { recursive: true });
-    const folder = mkdtempSync(path.resolve('.cache', 'socle-'));
-    cpSync(await fetchEnhancedSystem(), folder, { recursive: true });
-    return { folder, remove: () => rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) };
-}
-
-const fetchEnhancedSystem = () =>
-    fetchRelease({
-        name: 'Cosmere Enhanced System',
-        folder: `enhanced-system-${ENHANCED_SYSTEM.version}`,
-        url: `${RELEASES}/cosmere-enhanced-system/releases/download/v${ENHANCED_SYSTEM.version}/module.zip`,
-        sha256: ENHANCED_SYSTEM.sha256,
     });
 
 export const fetchBaseline = () =>
