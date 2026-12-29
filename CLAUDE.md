@@ -13,7 +13,7 @@ Le suivi du travail est dans les issues de ce dépôt.
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 (vérifiée) | code non public : pas de lien |
 | Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
-| Socle `cosmere-enhanced-system` | 1.1.0 (minimum exigé par `module.json`, sans repli ; pas de `verified` : Foundry 13 avertit alors à tort quand la version convient) | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
+| Socle `cosmere-enhanced-system` | 1.1.0 minimum, exigé par `module.json`, sans repli (pas de `verified` : Foundry 13 avertit alors à tort quand la version convient) ; le banc joue la dernière release, servie par l'instance | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
 | Cosmere Advanced Cards (banc `cards`) | 0.9.1 (tag `v0.9.1`, pré-version de sa 1.0 ; les 0.5.x sont en conflit avec le socle) | `Duncan-Idaho/cosmere-advanced-cards`, release |
 | Amont | 1.3.1 | `posadist-revolution/cosmere-advanced-encounters`, tag `release-1.3.1` (lecture seule) |
 
@@ -54,19 +54,18 @@ Environnement de l'utilisateur Windows (jamais dans le dépôt) : `FOUNDRY_BANCS
 `127.0.0.1:47300`, sauf `FOUNDRY_BANCS_URL` ou `FOUNDRY_BANCS_PORT`.
 
 - `playwright.config.ts` : `workers: 1`, reporter du kit (`tests/e2e/kit/reporter.mjs`), traces gardées en échec.
-- `tests/e2e/global-setup.ts` : `miseEnPlace` du kit. Liens : `build/` (le module construit), une copie du
-  socle par banc (Foundry écrit dans son compendium : partagée entre deux bancs, ou entre la 13 et la 14, elle perd des
-  effets), Quench 0.10.0 et, pour
-  la variante cards, Cosmere Advanced Cards (téléchargés une fois dans `.cache/`, somme SHA256 vérifiée :
-  `tests/e2e/dependances.ts`), et le module d'essai `tests/e2e/test-module` (`cae-e2e-fixtures`). Modules activés :
-  ceux-là et les quatre modules de règles (`CONTENT_MODULES`), copiés par le service depuis son cache. Joueur
-  `Joueur démo` ; le monde est préparé par `seedWorld` (`tests/e2e/seed.ts`).
+- `tests/e2e/global-setup.ts` : `miseEnPlace` du kit. Liens : `build/` (le module construit, qui remplace la release
+  servie), Quench 0.10.0 et, pour la variante cards, Cosmere Advanced Cards (téléchargés une fois dans `.cache/`, somme
+  SHA256 vérifiée : `tests/e2e/dependances.ts`), et le module d'essai `tests/e2e/test-module` (`cae-e2e-fixtures`).
+  Modules activés : ceux-là, le socle (servi par l'instance à sa dernière release : nommé, jamais lié ; la version jouée
+  est dans la sortie du banc) et les quatre modules de règles (`CONTENT_MODULES`), copiés par le service depuis son
+  cache. Joueur `Joueur démo` ; le monde est préparé par `seedWorld` (`tests/e2e/seed.ts`).
 - `tests/e2e/fixtures.ts` : `creerFixtures` du kit (MJ puis joueur, avec le canevas, une fois par worker), lues par les
   essais sous les noms `gmSession` et `playerSession`. Le lot Quench (`quench.spec.ts`) passe par la session MJ du
   worker.
 - Marque : les aides et les essais posent `MARK` (`tests/e2e/constants.ts`, `flags.world.banc`) sur chaque acteur,
   jeton et objet qu'ils créent ; la remise à zéro du kit les supprime après chaque essai, ferme les combats et appelle
-  `api.remiseAZero()` du module d'essai.
+  `api.remiseAZero()` du module d'essai (attentes en cours, et vue de la scène : position et zoom).
 - `parity.spec.ts` compare chaque tour au relevé de la 1.3.1.20 (`parity.json`) ; `alone.spec.ts` démarre le module sans le
   module d'essai, qui peut masquer une panne au démarrage.
 - `no-gm.spec.ts` joue sans MJ : sa page quitte le monde, un second joueur vérifie qu'il n'y a qu'une écriture.
