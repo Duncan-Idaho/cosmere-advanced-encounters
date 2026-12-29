@@ -27,13 +27,13 @@ versions sont tenues à jour par des issues de ce dépôt.
 
 ## Connaissances nouvelles
 
-Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) s'écrit dans une section « Pour le pilote » de l'état de l'issue en
-cours, ou d'une issue sans label.
+Ce qui servirait au-delà de ce module (Foundry, système, modules tiers) se fait savoir aussitôt par l'outil `remonter`
+du gouverneur (skill `remontee`) : un sujet par appel, compréhensible seul.
 
 ## Bancs
 
 Kit de banc copié tel quel dans `tests/e2e/kit/` (version dans `tests/e2e/kit/VERSION`) ; on ne le modifie pas ici :
-un écart se signale dans « Pour le pilote », et une nouvelle copie arrive par une issue de ce dépôt.
+un écart se signale par l'outil `remonter`, et une nouvelle copie arrive par une issue de ce dépôt.
 
 Les essais e2e passent par le **service de bancs** du poste : il tient la file d'attente, lance une instance Foundry
 prête (système, modules publiés de référence, contenu premium déjà en cache, monde ouvert), la suit et la nettoie. Le
@@ -246,4 +246,4 @@ Les règles de ce module pour les bancs d'essai, les défauts rapportés par l'h
 - Les modules de règles viennent du cache du service de bancs (dernière version, rafraîchie chaque jour) ; rien de
   leur contenu n'entre dans le dépôt.
 - Une demande se reformule et se fait valider avant de coder ; une recette reçoit un tableau « attendu / livré ».
-- Une leçon apprise ici qui vaut ailleurs se signale dans « Pour le pilote ».
+- Une leçon apprise ici qui vaut ailleurs se signale par l'outil `remonter`.
