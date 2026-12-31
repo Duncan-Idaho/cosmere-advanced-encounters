@@ -9,7 +9,7 @@ A personal module, shared publicly in case it helps someone else. It is written 
 > All credit for the module goes to its original author; this fork only aims to fix the movement that actions add
 > to a combatant.
 >
-> - Requires the **Cosmere RPG system 3** (verified on 3.1.2). Worlds still on system 2.x should keep the original.
+> - Requires the **Cosmere RPG system 3** (verified on 3.2.1). Worlds still on system 2.x should keep the original.
 > - Requires the module [Cosmere Enhanced System](https://github.com/Duncan-Idaho/cosmere-enhanced-system) 1.1.0 or later,
 >   which holds the rules of conditions (Foundry offers to install it). There is no fallback without it.
 > - Runs on Foundry 13 and 14. On Foundry 14 it is tested with a Cosmere system ported to that version (3.2.0.1, not an
