@@ -1,3 +1,14 @@
+### Patch 2.0.3
+<sup>2026-12-31</sup>
+
+Moving a token further than its actions allow:
+
+- Fixed: on Foundry 14, the browser froze. The token now moves, or is refused if “Block movement without action usage” is on, with a single warning
+- Fixed (Foundry 13 and 14): one long drag could use the automatic Move twice for a single action
+
+<br>
+
+----
 ### Patch 2.0.2
 <sup>2026-12-31</sup>
 
