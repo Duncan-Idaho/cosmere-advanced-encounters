@@ -1,3 +1,11 @@
+### Patch 2.0.2
+<sup>2026-12-31</sup>
+
+Verified on the Cosmere RPG system 3.2.1 (Foundry 13). No change in behaviour.
+
+<br>
+
+----
 ### Patch 2.0.1
 <sup>2026-12-26</sup>
 
