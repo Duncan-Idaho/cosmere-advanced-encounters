@@ -11,6 +11,7 @@ import { AdvancedCosmereCombatTracker } from '@module/applications/combat';
 import { AdvancedCosmereCombatant } from '@module/documents/combatant';
 import { initializeTestHooks } from '@module/tests';
 import { QueuedMoveData } from './module/helpers/movement';
+import { moveAgainOptions } from '@module/movement/requeue';
 import { callRegisterActionsHook, exposeActionsApi } from '@module/action-rules';
 import { ENHANCED_SYSTEM, warnIfMissing } from '@module/enhanced-system';
 import { registerTurnWork } from '@module/turns';
@@ -76,13 +77,6 @@ Hooks.on("updateCombatant", async (
         console.log("Attempting queued move:");
         console.log(movementData);
         globalThis.queuedMoveData = undefined; // We're handling the queued move now, so reset it to undefined
-        let moveOptions: TokenDocument.MoveOptions = {
-                method: movementData.method,
-                autoRotate: movementData.autoRotate,
-                showRuler: movementData.showRuler,
-                constrainOptions: movementData.constrainOptions,
-                ...movementData.updateOptions
-        }
-        await combatant.token?.move(movementData.passed.waypoints, moveOptions);
+        await combatant.token?.move(movementData.passed.waypoints, moveAgainOptions(movementData, { free: false }));
     }
 });
