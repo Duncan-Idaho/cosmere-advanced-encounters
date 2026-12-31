@@ -14,6 +14,7 @@ import { actionRules, triggerChains } from "../action-rules";
 import { itemCost, UsageCosts } from "../action-rules/engine";
 import { FREE_STRIKE_FILTER, grantsFreeStrike } from "../action-rules/free-strike";
 import { spendMovement } from "../movement/conditions";
+import { isFreeMove, moveAgainOptions } from "../movement/requeue";
 import { getSpeed } from "../movement/speed";
 import { onStateChange } from "../state-changes";
 import { ENHANCED_SYSTEM } from "../enhanced-system";
@@ -170,7 +171,7 @@ export function activateCombatantHooks(){
             return true;
         }
 
-        if(movementData.constrainOptions.ignoreCost){
+        if(movementData.constrainOptions.ignoreCost || isFreeMove(options)){
             return true;
         }
 
@@ -288,17 +289,7 @@ async function requeueMoveAfter(combatant: AdvancedCosmereCombatant, movementDat
         let moveType = combatant.token?.movementAction as MovementType | "blink";
         if(combatantNotEnoughMovement(combatant, moveType)){
             // If this returns true, we should reattempt the move with ignore cost on
-            let moveOptions: TokenDocument.MoveOptions = {
-                    method: movementData.method,
-                    autoRotate: movementData.autoRotate,
-                    showRuler: movementData.showRuler,
-                    constrainOptions: {
-                        ignoreWalls: movementData.constrainOptions.ignoreWalls,
-                        ignoreCost: true,
-                    },
-                    ...movementData.updateOptions
-            }
-            await combatant.token?.move(movementData.passed.waypoints, moveOptions);
+            await combatant.token?.move(movementData.passed.waypoints, moveAgainOptions(movementData, { free: true }));
         }
     }
 }
@@ -337,9 +328,11 @@ async function handleReaction(combatant: AdvancedCosmereCombatant, cosmereItem: 
 }
 
 async function handleUseAction(combatant: AdvancedCosmereCombatant, cosmereItem: CosmereItem, options: CosmereItem.UseOptions, cost: number){
-    await applyMovementFromItem(combatant, cosmereItem);
     let usedAction = new UsedAction(cost, cosmereItem.name, undefined, cosmereItem);
     usedAction.triggered = (options as TriggerOptions)._eti !== undefined;
     if(usedAction.triggered && cost === 0) usedAction.included = true;
+    // Le décompte d'abord : le budget relance le déplacement en attente, qui prendrait sinon un second Move avec la même
+    // action.
     await combatant.useAction(usedAction);
+    await applyMovementFromItem(combatant, cosmereItem);
 }

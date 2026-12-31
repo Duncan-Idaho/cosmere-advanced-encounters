@@ -192,7 +192,8 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
     const points = await page.evaluate(async ({ squares, tokenId }) => {
         const win = globalThis as any;
         const token = tokenId ? win.canvas.tokens.get(tokenId) : win.canvas.tokens.placeables[0];
-        await win.canvas.animatePan({ x: token.center.x + 200, y: token.center.y, scale: 1, duration: 0 });
+        // Un long glissé reste centré : son arrivée ne passe pas sous la barre latérale.
+        await win.canvas.animatePan({ x: token.center.x + Math.max(200, (squares * win.canvas.grid.size) / 2), y: token.center.y, scale: 1, duration: 0 });
         win.canvas.tokens.activate();
         // Seul ce jeton est glissé : un autre resté sélectionné serait glissé avec lui.
         win.canvas.tokens.releaseAll();
