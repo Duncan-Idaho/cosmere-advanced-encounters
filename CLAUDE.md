@@ -12,7 +12,7 @@ Le suivi du travail est dans les issues de ce dépôt.
 | Dépendance | Version | Source |
 | --- | --- | --- |
 | Foundry VTT | 13.351 (travail) ; 14.371 (vérifiée) | code non public : pas de lien |
-| Système `cosmere-rpg` | 3.1.2 (minimum déclaré 3.0.0) | `the-metalworks/cosmere-rpg`, tag `release-3.1.2` |
+| Système `cosmere-rpg` | 3.2.1 (minimum déclaré 3.0.0) ; contenu officiel : Stormlight Handbook 3.1.1 (jamais la 3.1.0, qui casse sous Windows) | `the-metalworks/cosmere-rpg`, tag `release-3.2.1` |
 | Socle `cosmere-enhanced-system` | 1.1.0 minimum, exigé par `module.json`, sans repli (pas de `verified` : Foundry 13 avertit alors à tort quand la version convient) ; le banc joue la dernière release, servie par l'instance | `Duncan-Idaho/cosmere-enhanced-system`, tag `v1.1.0` |
 | Cosmere Advanced Cards (banc `cards`) | 0.9.1 (tag `v0.9.1`, pré-version de sa 1.0 ; les 0.5.x sont en conflit avec le socle) | `Duncan-Idaho/cosmere-advanced-cards`, release |
 | Amont | 1.3.1 | `posadist-revolution/cosmere-advanced-encounters`, tag `release-1.3.1` (lecture seule) |
