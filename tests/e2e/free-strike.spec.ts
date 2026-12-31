@@ -99,10 +99,9 @@ const adversary = (gm: Page, wanted: Attack[]) =>
                 for (const source of (await pack.getDocuments()).sort((a: any, b: any) => a.id.localeCompare(b.id))) {
                     if (source.type !== 'adversary' || source.system.role === 'boss') continue;
                     if (!wanted.every((w) => source.items.some((i: any) => i.type === 'action' && formOf(i) === w))) continue;
-                    const actor = await g.actors.importFromCompendium(pack, source.id, {
-                        flags: { ...source.flags, ...mark },
-                        ownership: { default: 0, [g.users.getName(player).id]: 3 },
-                    });
+                    const actor = await g.actors.importFromCompendium(pack, source.id, { flags: { ...source.flags, ...mark } });
+                    // Foundry 14 remplace à l’import les droits passés ici par ceux de l’importateur : posés ensuite.
+                    await actor.update({ ownership: { [g.users.getName(player).id]: 3 } });
                     return {
                         name: actor.name as string,
                         ids: wanted.map((w) => actor.items.find((i: any) => i.type === 'action' && formOf(i) === w).id as string),
