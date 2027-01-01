@@ -1,3 +1,14 @@
+### Patch 2.0.4
+<sup>2027-01-01</sup>
+
+Maintaining an action (Cosmere Enhanced System 1.22.0 or later):
+
+- Fixed: using an action again while its effect lasts now counts as a free action, as the enhanced system says, instead of one action. This also holds when the start-of-turn window maintains it
+- Changed: an action whose item carries no cost now counts the one the enhanced system’s catalogue gives for it (actions or a reaction)
+
+<br>
+
+----
 ### Patch 2.0.3
 <sup>2026-12-31</sup>
 
