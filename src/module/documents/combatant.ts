@@ -14,7 +14,7 @@ import { ActionCost, chooseGroup } from '../action-rules/engine';
 import { applyConditions } from '../movement/conditions';
 import { actorMovementConditions } from '../movement/speed';
 import { losses } from '../conditions';
-import { ENHANCED_SYSTEM } from '../enhanced-system';
+import { baseCost, ENHANCED_SYSTEM } from '../enhanced-system';
 import { allowFastTurn } from '../turn-states';
 import { TEST_HOOKS } from '../tests/helpers/test-hooks';
 
@@ -650,7 +650,7 @@ export class AdvancedCosmereCombatant extends Combatant {
 
     /** Coût effectif de cet objet pour ce combattant, modules compris. */
     public getItemCost(item: CosmereItem): ActionCost{
-        return actionRules.costOf({ item, actor: this.actor, combatant: this, triggered: false });
+        return actionRules.costOf({ item, actor: this.actor, combatant: this, triggered: false }, true, baseCost(item));
     }
 
     public canUseItem(item: CosmereItem, cost: ActionCost = this.getItemCost(item), triggered = false): boolean{

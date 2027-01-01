@@ -86,6 +86,12 @@ globalThis.Hooks.once('cosmere-enhanced-system.init', (ces) => {
     ces.catalog.register('cae-e2e-fixtures', {
         'cae-e2e-fixed': { movement: { distance: { feet: 35 } } },
         'cae-e2e-ask': { movement: { distance: { feet: 20 }, ask: true } },
+
+        // Réutilisée tant que dure son effet, elle le maintient pour une action gratuite.
+        'cae-e2e-maintain': {
+            applies: [{ status: 'focused', target: 'self', on: 'use', duration: { value: 1, units: 'rounds' } }],
+            maintain: { cost: { type: 'fre' } },
+        },
     });
 });
 globalThis.Hooks.once('cosmere-advanced-encounters.registerActions', (api) => {

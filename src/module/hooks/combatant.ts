@@ -11,13 +11,13 @@ import { AdvancedCosmereCombatant } from "@module/documents/combatant";
 import { applyMovementFromItem, getDefaultMovementItemForType, QueuedMoveData, resetRemainingMovement } from "../helpers/movement";
 import { CostForCombatant, getCombatantForAction } from "../helpers/combatant";
 import { actionRules, triggerChains } from "../action-rules";
-import { itemCost, UsageCosts } from "../action-rules/engine";
+import { UsageCosts } from "../action-rules/engine";
 import { FREE_STRIKE_FILTER, grantsFreeStrike } from "../action-rules/free-strike";
 import { spendMovement } from "../movement/conditions";
 import { isFreeMove, moveAgainOptions } from "../movement/requeue";
 import { getSpeed } from "../movement/speed";
 import { onStateChange } from "../state-changes";
-import { ENHANCED_SYSTEM } from "../enhanced-system";
+import { baseCost, ENHANCED_SYSTEM } from "../enhanced-system";
 import { checkForbiddenAction } from "../turn-states";
 
 
@@ -38,7 +38,9 @@ export function activateCombatantHooks(){
         if(eti === undefined && game.combat.getCombatantsByActor(options.actor).length > 0 && !checkForbiddenAction(options.actor, item)){
             return false;
         }
-        const costFor = costForUsage(actionRules.startUsage(item, eti, keepCost), item, eti !== undefined);
+        // Pris maintenant : l'usage pose l'effet maintenu, qui change le coût que dit le catalogue
+        const base = baseCost(item);
+        const costFor = costForUsage(actionRules.startUsage(item, eti, keepCost, base), item, eti !== undefined);
 
         // Check the settings for what level of control the module has over using actions
         let checkActionUsability = getModuleSetting(SETTINGS.CHECK_ACTION_USABILITY);
@@ -86,7 +88,7 @@ export function activateCombatantHooks(){
                     ui.notifications?.warn(
                         game.i18n?.format(`${MODULE_ID}.warning.notEnoughActionType`, {
                             actor: options.actor.name,
-                            actionCostType: game.i18n.localize(`${MODULE_ID}.actionCostType.${(combatants[0] ? costFor(combatants[0]) : itemCost(item)).type}`),
+                            actionCostType: game.i18n.localize(`${MODULE_ID}.actionCostType.${(combatants[0] ? costFor(combatants[0]) : base).type}`),
                             actionName: item.name
                         }),
                     );
@@ -108,7 +110,7 @@ export function activateCombatantHooks(){
             return;
         }
         const { eti, keepCost } = triggerOf(options);
-        const costFor = costForUsage(actionRules.takeUsage(item, eti, keepCost), item, eti !== undefined);
+        const costFor = costForUsage(actionRules.takeUsage(item, eti, keepCost, baseCost(item)), item, eti !== undefined);
 
         // Tout ce qui suit jusqu'au premier `await` passe avant que le système ne lise les options (`_eti`) pour
         // déclencher l'action suivante.
