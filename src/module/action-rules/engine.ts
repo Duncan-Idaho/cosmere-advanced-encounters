@@ -23,10 +23,15 @@ export type ActionFilter = (ctx: ActionContext) => boolean;
 /** Rend ce qui change dans le coût (`type`, `value` ou les deux) ; rien : coût inchangé. */
 export type ActionCostModifier = (ctx: ActionContext & { cost: Readonly<ActionCost> }) => Partial<ActionCost> | null | undefined | void;
 
-/** Le coût écrit sur l'objet. Une réaction en vaut toujours une, quelle que soit la valeur saisie. */
-export function itemCost(item: any): ActionCost {
-    const { type, value } = item.system.activation.cost;
-    return { type, value: type === 'rea' ? 1 : value };
+/**
+ * Coût de base d'un usage : `catalogCost` (ce que le catalogue du socle dit à ce moment, gratuit tant que dure l'effet
+ * que l'action maintient), sinon celui écrit sur l'objet. Une réaction en vaut toujours une, quelle que soit la valeur ;
+ * une action du catalogue sans valeur en vaut une.
+ */
+export function itemCost(item: any, catalogCost?: ActionCost | null): ActionCost {
+    const { type, value }: ActionCost = catalogCost ?? item.system.activation?.cost ?? {};
+    if (type === 'rea') return { type, value: 1 };
+    return { type, value: catalogCost && type === 'act' ? (value ?? 1) : value };
 }
 
 function checkRegistration(method: string, id: unknown, fn: unknown): void {
@@ -43,12 +48,12 @@ function isValid({ type, value }: ActionCost): boolean {
 /** Coûts d'un même usage : calculés une fois par combattant, au contrôle, et repris au décompte. */
 export class UsageCosts {
     private readonly costs = new Map<any, ActionCost>();
-    constructor(private readonly rules: ActionRules, private readonly keepCost?: boolean) {}
+    constructor(private readonly rules: ActionRules, private readonly keepCost?: boolean, private readonly base?: ActionCost) {}
 
     for(ctx: ActionContext): ActionCost {
         let cost = this.costs.get(ctx.combatant);
         if (!cost) {
-            cost = this.rules.costOf(ctx, this.keepCost);
+            cost = this.rules.costOf(ctx, this.keepCost, this.base);
             this.costs.set(ctx.combatant, cost);
         }
         return cost;
@@ -88,11 +93,11 @@ export class ActionRules {
     }
 
     /**
-     * Coût effectif : celui de l'objet (0 pour une action déclenchée, sauf `keepCost`), puis chaque modificateur, dans
+     * Coût effectif : le coût de base, `base` ou à défaut celui de l'objet (0 pour une action déclenchée, sauf `keepCost`), puis chaque modificateur, dans
      * l'ordre d'enregistrement.
      */
-    costOf(ctx: ActionContext, keepCost: boolean = !ctx.triggered): ActionCost {
-        let cost = itemCost(ctx.item);
+    costOf(ctx: ActionContext, keepCost: boolean = !ctx.triggered, base: ActionCost = itemCost(ctx.item)): ActionCost {
+        let cost = base;
         if (!keepCost) cost = { ...cost, value: 0 };
         for (const [id, modifier] of this.modifiers) {
             try {
@@ -108,17 +113,20 @@ export class ActionRules {
         return cost;
     }
 
-    /** Au contrôle, avant l'usage : un usage précédent annulé ne laisse rien. */
-    startUsage(item: object, chain = '', keepCost?: boolean): UsageCosts {
-        const usage = new UsageCosts(this, keepCost);
+    /**
+     * Au contrôle, avant l'usage : un usage précédent annulé ne laisse rien. Le coût de base est pris ici, même si les
+     * coûts ne sont calculés qu'à la demande : l'usage change ce que le catalogue dit.
+     */
+    startUsage(item: any, chain = '', keepCost?: boolean, base: ActionCost = itemCost(item)): UsageCosts {
+        const usage = new UsageCosts(this, keepCost, base);
         const byChain = this.usages.get(item) ?? new Map<string, UsageCosts>();
         this.usages.set(item, byChain.set(chain, usage));
         return usage;
     }
 
     /** Au décompte, après l'usage : les coûts du contrôle. */
-    takeUsage(item: object, chain = '', keepCost?: boolean): UsageCosts {
-        const usage = this.usages.get(item)?.get(chain) ?? new UsageCosts(this, keepCost);
+    takeUsage(item: object, chain = '', keepCost?: boolean, base?: ActionCost): UsageCosts {
+        const usage = this.usages.get(item)?.get(chain) ?? new UsageCosts(this, keepCost, base);
         this.usages.get(item)?.delete(chain);
         return usage;
     }

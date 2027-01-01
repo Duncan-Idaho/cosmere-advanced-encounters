@@ -123,6 +123,12 @@ action removes Prone and slows the character until the start of its next turn. I
 - Like any action, it posts the system's card in the chat, and is listed in the tracker only with “Pull actions from chat”.
 - There is no button while a condition forbids standing up.
 
+### Cost of an action
+
+The cost of a use is the one the Cosmere Enhanced System catalogue gives for the item at that moment (`api.catalog.find(item).cost`),
+when it gives one, else the one written on the item. So an action maintained by using it again (Cosmere Enhanced System 1.22.0 or
+later) counts as a free action while its effect lasts, and an action whose item carries no cost counts the catalogue’s.
+
 ### Reserved actions and action cost
 >
 > Another module can give a combatant actions reserved for some uses, and change what an action costs. Register
