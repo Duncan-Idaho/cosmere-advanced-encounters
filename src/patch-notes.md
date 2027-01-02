@@ -1,3 +1,14 @@
+### Patch 2.0.5
+<sup>2027-01-02</sup>
+
+Moving a token that has to stop on the way (a Region with a behavior on its edge, or a waypoint added while dragging):
+
+- Fixed: when the module refused such a move and restarted it (no movement left, or the automatic Move action), the token stopped at that point instead of reaching its destination
+- Changed: the remaining movement and actions are now checked against the whole trip, not only its first part
+
+<br>
+
+----
 ### Patch 2.0.4
 <sup>2027-01-01</sup>
 
