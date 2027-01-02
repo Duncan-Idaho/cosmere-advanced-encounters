@@ -28,3 +28,19 @@ export function moveAgainOptions(movement: MovedData, { free }: { free: boolean 
         ...(free && { [MODULE_ID]: { [FREE_MOVE]: true } }),
     } as TokenDocument.MoveOptions;
 }
+
+type SplitMovement = Pick<MovedData, 'passed' | 'pending'>;
+
+/**
+ * Le trajet entier d'un déplacement : Foundry le coupe au premier point de passage (posé par l'utilisateur, ou ajouté au
+ * bord d'une région à comportement), `passed` n'en a alors que le début. Sans les étapes intermédiaires, comme la reprise
+ * de Foundry.
+ */
+export function wholePath({ passed, pending }: SplitMovement) {
+    return [...passed.waypoints, ...pending.waypoints].filter((waypoint) => !waypoint.intermediate);
+}
+
+/** Coût du trajet entier : le budget doit le couvrir dès le premier tronçon. Chaque tronçon débite ensuite le sien. */
+export function wholeCost({ passed, pending }: SplitMovement): number {
+    return passed.cost + pending.cost;
+}

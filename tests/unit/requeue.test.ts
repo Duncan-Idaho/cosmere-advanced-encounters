@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isFreeMove, moveAgainOptions } from '@module/movement/requeue';
+import { isFreeMove, moveAgainOptions, wholeCost, wholePath } from '@module/movement/requeue';
 
 /** Un déplacement refusé, comme le hook le garde ; `updateOptions` : les options d'origine, celles de Foundry 14. */
 const refused = (updateOptions: object) =>
@@ -39,5 +39,29 @@ describe('relance d’un déplacement', () => {
     it('un déplacement ordinaire n’a pas la marque', () => {
         expect(isFreeMove({})).toBe(false);
         expect(isFreeMove(undefined)).toBe(false);
+    });
+});
+
+/** Un déplacement découpé : le tronçon fait, la suite, et leurs coûts. */
+const split = (passed: object[], pending: object[], costs: [number, number] = [0, 0]) =>
+    ({
+        passed: { waypoints: passed, cost: costs[0] },
+        pending: { waypoints: pending, cost: costs[1] },
+    }) as unknown as Parameters<typeof wholePath>[0];
+
+describe('trajet d’un déplacement découpé par Foundry', () => {
+    it('le tronçon fait, puis la suite, sans les étapes intermédiaires', () => {
+        const step = { x: 600, intermediate: true };
+        const border = { x: 699, checkpoint: true, explicit: false, intermediate: false };
+        const end = { x: 900, checkpoint: true, explicit: true, intermediate: false };
+        expect(wholePath(split([step, border], [{ x: 800, intermediate: true }, end]))).toEqual([border, end]);
+    });
+
+    it('sans découpage : le tronçon seul', () => {
+        expect(wholePath(split([{ x: 900 }], []))).toEqual([{ x: 900 }]);
+    });
+
+    it('son coût est celui de tous les tronçons', () => {
+        expect(wholeCost(split([{ x: 699 }], [{ x: 900 }], [10, 15]))).toBe(25);
     });
 });

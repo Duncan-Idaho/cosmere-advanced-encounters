@@ -182,8 +182,11 @@ export async function closeWindows(page: Page): Promise<void> {
     });
 }
 
-/** Glisse le jeton (le premier, sans `tokenId`) de `squares` cases vers la droite, à la souris. */
-export async function dragToken(page: Page, squares: number, tokenId?: string): Promise<void> {
+/**
+ * Glisse le jeton (le premier, sans `tokenId`) de `squares` cases vers la droite, à la souris. `waypoint` : à mi-chemin,
+ * pose un point de passage (Ctrl + clic pendant le glissé).
+ */
+export async function dragToken(page: Page, squares: number, tokenId?: string, { waypoint = false } = {}): Promise<void> {
     await closeWindows(page);
     // La fiche, restée ouverte après l'action, recouvre le canevas.
     await page.evaluate(async () => {
@@ -229,6 +232,15 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
     const preview = (id: string) =>
         (globalThis as any).canvas.tokens.preview.children.find((c: any) => c._original?.id === id)?.document.x ?? null;
     await page.waitForFunction(`(${preview})(${JSON.stringify(points.id)}) !== null`, null, { timeout: 10_000 });
+    if (waypoint) {
+        // Lâcher avec Ctrl ne dépose pas le jeton : le clic suivant, Ctrl tenu, pose le point. Le jeton reste alors porté
+        // par la souris, bouton relâché, jusqu'au prochain clic.
+        await page.keyboard.down('Control');
+        await page.mouse.up();
+        await page.mouse.down();
+        await page.mouse.up();
+        await page.keyboard.up('Control');
+    }
     await page.mouse.move(points.to.x, points.to.y, { steps: 3 });
     // Foundry ne traite pas un mouvement trop proche du précédent pendant un glissé : le dernier peut être ignoré et
     // l'aperçu rester en chemin. Il est redonné (un pixel de côté, puis la cible) jusqu'à l'arrivée de l'aperçu.
@@ -245,5 +257,6 @@ export async function dragToken(page: Page, squares: number, tokenId?: string): 
             { timeout: 10_000 },
         )
         .toBe(true);
+    if (waypoint) await page.mouse.down();
     await page.mouse.up();
 }

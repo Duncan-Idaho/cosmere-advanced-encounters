@@ -14,7 +14,7 @@ import { actionRules, triggerChains } from "../action-rules";
 import { UsageCosts } from "../action-rules/engine";
 import { FREE_STRIKE_FILTER, grantsFreeStrike } from "../action-rules/free-strike";
 import { spendMovement } from "../movement/conditions";
-import { isFreeMove, moveAgainOptions } from "../movement/requeue";
+import { isFreeMove, moveAgainOptions, wholeCost, wholePath } from "../movement/requeue";
 import { getSpeed } from "../movement/speed";
 import { onStateChange } from "../state-changes";
 import { baseCost, ENHANCED_SYSTEM } from "../enhanced-system";
@@ -195,7 +195,19 @@ export function activateCombatantHooks(){
         console.log("tokenCombatant");
         console.log(tokenCombatant);
 
+        // Foundry coupe un déplacement en tronçons et repasse ici pour chacun : le budget doit couvrir tout le reste du
+        // trajet, seul le tronçon fait est débité.
         let moveCost = movementData.passed.cost
+        const tripCost = wholeCost(movementData);
+        // Laisser ce tronçon sans le compter ne dirait rien des suivants, comptés s'ils rentrent dans le budget : le
+        // trajet entier est alors relancé libre (ou refusé entier).
+        const unaffordable = () => {
+            if(movementData.pending.waypoints.length === 0){
+                return combatantNotEnoughMovement(tokenCombatant!, moveType);
+            }
+            requeueMoveAfter(tokenCombatant!, requeueMoveData, () => false);
+            return false;
+        };
         let moveType = token.movementAction as MovementType | "blink";
         console.log("moveCost");
         console.log(moveCost);
@@ -210,13 +222,13 @@ export function activateCombatantHooks(){
             requeueMoveAfter(tokenCombatant, requeueMoveData, resetRemainingMovement, tokenCombatant);
         }
 
-        if(tokenCombatant.getFlag(MODULE_ID, "remainingMovementFromLastAction")[moveType] < moveCost){
+        if(tokenCombatant.getFlag(MODULE_ID, "remainingMovementFromLastAction")[moveType] < tripCost){
             //TODO: Get movement item from actor sheet or from compendium
             console.log("Not enough remaining movement:");
             console.log((tokenCombatant.getFlag(MODULE_ID, "remainingMovementFromLastAction")[moveType]));
             switch(getModuleSetting(SETTINGS.BASIC_MOVE_ACTION_WHEN)){
                 case BasicMoveActionWhenOptions.never:
-                    return combatantNotEnoughMovement(tokenCombatant, moveType);
+                    return unaffordable();
 
                 // case BasicMoveActionWhenOptions.prompt:
                 //     //TODO: Create "Use basic movement action" prompt
@@ -226,13 +238,13 @@ export function activateCombatantHooks(){
                 case BasicMoveActionWhenOptions.auto:
                     // Vitesse ramenée à 0 : l'action Move ne donnerait rien, on ne la dépense pas.
                     if(getSpeed(tokenCombatant, moveType) === 0){
-                        return combatantNotEnoughMovement(tokenCombatant, moveType);
+                        return unaffordable();
                     }
                     requeueMoveAfter(tokenCombatant, requeueMoveData, useDefaultMoveAction, tokenCombatant, moveType);
                     return false;
 
                 default:
-                    return combatantNotEnoughMovement(tokenCombatant, moveType);
+                    return unaffordable();
             }
         }
 
@@ -291,7 +303,7 @@ async function requeueMoveAfter(combatant: AdvancedCosmereCombatant, movementDat
         let moveType = combatant.token?.movementAction as MovementType | "blink";
         if(combatantNotEnoughMovement(combatant, moveType)){
             // If this returns true, we should reattempt the move with ignore cost on
-            await combatant.token?.move(movementData.passed.waypoints, moveAgainOptions(movementData, { free: true }));
+            await combatant.token?.move(wholePath(movementData), moveAgainOptions(movementData, { free: true }));
         }
     }
 }
